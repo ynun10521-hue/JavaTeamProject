@@ -1,0 +1,7 @@
+# Compiled class files
+/bin/
+
+# Eclipse configuration files
+.classpath
+.project
+.settings/
