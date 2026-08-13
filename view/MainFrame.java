@@ -1,4 +1,4 @@
-package injimaru;
+package view;
 
 import java.awt.CardLayout;
 import java.awt.Color;
