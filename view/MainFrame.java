@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import game.picture.PictureGamePanel;
+import game.memory.MemoryPanel;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
@@ -46,6 +47,8 @@ public class MainFrame extends JFrame {
         
         //picture게임 패널
         PictureGamePanel pictureGamePanel = new PictureGamePanel();
+        //memory게임 패널
+        MemoryPanel memoryPanel = new MemoryPanel();
         
         // 2. 만들어두신 registerScreen 메서드로 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -53,7 +56,9 @@ public class MainFrame extends JFrame {
         
         //카드 이름표("PICTURE_GAME")로 등록
         registerScreen(pictureGamePanel, "PICTURE_GAME");
-
+        //카드 이름표("MEMORY_GAME")으로 등록
+        registerScreen(memoryPanel, "MEMORY_GAME");
+        
         // 3. 프로그램이 켜지자마자 "LOGIN" 화면을 보여주라고 명령
         showScreen("ADMIN_LOGIN");
         

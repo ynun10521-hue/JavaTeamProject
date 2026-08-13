@@ -1,0 +1,129 @@
+package game.memory;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.ArrayList;
+import java.util.Collections;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+public class ListMemoryPanel extends JPanel {
+	
+	private MemoryPanel memoryPanel;
+	private JPanel itemPanel;
+	
+	Color mainGreen = new Color(46, 117, 89);
+	Color creamBg = new Color(250, 248, 242);
+	Color darkBg = new Color(235, 230, 220);
+	
+	public ListMemoryPanel(MemoryPanel memoryPanel) {
+		
+		this.memoryPanel = memoryPanel;
+		
+		//바깥배경생성
+		setLayout(new BorderLayout());
+		setBackground(darkBg);
+		
+		//내부배경생성
+		JPanel innerPanel = new JPanel(new BorderLayout());
+		innerPanel.setBackground(creamBg);
+		
+		//바깥 여백
+		setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));//위, 왼쪽, 아래, 오른쪽 순서
+		innerPanel.setBorder(BorderFactory.createEmptyBorder(0, 250, 0, 250));//위, 왼쪽, 아래, 오른쪽 순서
+		
+		//제목 생성
+		JLabel titleLabel = new JLabel("물품 목록", SwingConstants.CENTER);
+		titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 32));
+		
+		//제목 틀 생성
+		JPanel titlePanel = new JPanel();
+		titlePanel.setBackground(creamBg);
+		titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 20, 0));
+		
+		// 장보러 가기 버튼 생성
+		JButton shoppingBtn = new JButton("장보러 가기");
+		shoppingBtn.setFont(new Font("맑은 고딕", Font.BOLD, 28));
+		shoppingBtn.setBackground(mainGreen);
+		shoppingBtn.setForeground(Color.WHITE);
+		shoppingBtn.setFocusPainted(false);
+		shoppingBtn.addActionListener(e -> {
+		    memoryPanel.startShoppingScreen();
+		});
+		
+		//장보러 가기 버튼 틀 생성
+		JPanel buttonPanel = new JPanel();
+		buttonPanel.setBackground(creamBg);
+		buttonPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
+		
+		//리스트생성
+		itemPanel = new JPanel();
+		itemPanel.setBackground(Color.WHITE);
+		//테두리 두께
+		itemPanel.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+		
+		titlePanel.add(titleLabel);
+		buttonPanel.add(shoppingBtn);
+		
+		innerPanel.add(titlePanel, BorderLayout.NORTH);
+		innerPanel.add(itemPanel, BorderLayout.CENTER);
+		innerPanel.add(buttonPanel, BorderLayout.SOUTH);
+		
+		add(innerPanel, BorderLayout.CENTER);
+	}
+
+	private void createRandomList() {
+
+	    String[] allItems = memoryPanel.getAllItems();
+	    
+	    ArrayList<String> items = new ArrayList<>();
+	    
+	    for (String item : allItems) {
+	        items.add(item);
+	    }
+	    
+	    Collections.shuffle(items);
+
+	    int listCount = memoryPanel.getListCount();
+
+	    ArrayList<String> selectedItems = new ArrayList<>();
+
+	    for (int i = 0; i < listCount; i++) {
+	        selectedItems.add(items.get(i));
+	    }
+
+	    //ShoppingPanel 에서도 사용할 수 있도록 저장
+	    memoryPanel.setShoppingList(selectedItems);
+
+	    // 기존에 표시된 목록 제거
+	    itemPanel.removeAll();
+
+	    // 난이도에 맞춰 세로로 표시
+	    itemPanel.setLayout(new GridLayout(listCount, 1, 0, 10));
+
+	    for (String item : selectedItems) {
+
+	        JLabel itemLabel = new JLabel(item, SwingConstants.CENTER);
+
+	        itemLabel.setFont(new Font("맑은 고딕", Font.BOLD, 28));
+
+	        itemPanel.add(itemLabel);
+	    }
+
+	    // 화면 새로고침
+	    itemPanel.revalidate();
+	    itemPanel.repaint();
+	}
+	
+	//ListMemoryPanel이 처음 만들어질 때 바로 실행되는 것을 방지
+	public void startList() {
+		createRandomList();
+	}
+}
