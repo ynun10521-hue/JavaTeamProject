@@ -1,5 +1,6 @@
 # Compiled class files
 /bin/
+out/
 
 # Eclipse configuration files
 .classpath
