@@ -43,13 +43,17 @@ public class MainFrame extends JFrame {
         // 1. 로그인 패널 객체 생성 (MainFrame 자신을 통째로 넘겨줍니다)
         AdminLoginPanel adminLoginPanel = new AdminLoginPanel(this);
         AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
-        
+
+        // 1-1. 게임 관련 패널 객체
+        GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
+
         //picture게임 패널
         PictureGamePanel pictureGamePanel = new PictureGamePanel();
         
         // 2. 만들어두신 registerScreen 메서드로 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
         registerScreen(adminDashboardPanel, "DASHBOARD");
+        registerScreen(gameSelectPanel,"GAME_SELECT");
         
         //카드 이름표("PICTURE_GAME")로 등록
         registerScreen(pictureGamePanel, "PICTURE_GAME");

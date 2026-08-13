@@ -35,6 +35,13 @@ public class AdminDashboardPanel extends JPanel {
             button.setForeground(Color.BLACK);
             button.setFocusPainted(false);
 
+            if (title.equals("게임 전환")) {
+                button.addActionListener(e -> {
+                    // MainFrame의 카드 레이아웃 전환 메서드 호출
+                    mainFrame.showScreen("GAME_SELECT");
+                });
+            }
+
             add(button);
         }
     }
