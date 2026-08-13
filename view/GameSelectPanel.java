@@ -37,7 +37,7 @@ public class GameSelectPanel extends JPanel {
             if (title.equals("그림카드 짝 맞추기")) {
                 button.addActionListener(e -> {
                     // MainFrame의 카드 레이아웃 전환 메서드 호출
-                    mainFrame.showScreen("PICTURE_GAME");
+                    mainFrame.showScreen("DIFFICULTY");
                 });
             }
 
