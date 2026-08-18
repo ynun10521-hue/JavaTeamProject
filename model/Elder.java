@@ -99,12 +99,12 @@ public class Elder implements Serializable {
         this.active = active;
     }
  
-    /** 프로필 카드 등에 표시할 이름 (별명이 있으면 별명, 없으면 본명) */
+    // 프로필 카드 등에 표시할 이름 (별명이 있으면 별명, 없으면 본명)
     public String getDisplayName() {
         return (nickname != null && !nickname.isBlank()) ? nickname : name;
     }
  
-    /** S-00 초성 검색 버튼에서 사용: 표시 이름의 첫 글자 초성 반환 */
+    // S-00 초성 검색 버튼에서 사용: 표시 이름의 첫 글자 초성 반환
     public String getInitialConsonant() {
         String display = getDisplayName();
         if (display == null || display.isEmpty()) {
