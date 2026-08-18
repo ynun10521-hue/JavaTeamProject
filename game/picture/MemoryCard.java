@@ -1,93 +1,137 @@
 package game.picture;
 
 import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.RenderingHints;
 import java.net.URL;
-import javax.swing.ImageIcon;
+import javax.imageio.ImageIO; 
 import javax.swing.JButton;
+import javax.swing.border.Border;
+import javax.swing.border.LineBorder;
 
 public class MemoryCard extends JButton {
-	private String cardImageName;
-	private boolean isFlipped = false;
-	private ImageIcon backIcon;
+    private String imageName;
+    private boolean isMatched = false;
+    private boolean isFlipped = false;
+    
+    private Image backImg;
+    private Image frontImg;
+    
+    private Color customBorderColor = null;
 
-	public MemoryCard(String cardImageName) {
-		this.cardImageName = cardImageName;
+    public MemoryCard(String imageName) {
+        this.imageName = imageName;
 
-		setPreferredSize(new Dimension(110, 150));
-		setMargin(new java.awt.Insets(0, 0, 0, 0));
-        setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 0, 0));
-		URL backImgUrl = getClass().getResource("/images/images.picturegame/cardback.gif");
-
-		if (backImgUrl != null) {
-			// 🌟 1. 원본 아이콘을 먼저 생성
-			ImageIcon originalIcon = new ImageIcon(backImgUrl);
-
-			// 🌟 2. SCALE_SMOOTH 대신 SCALE_DEFAULT를 쓰거나 이미지 로딩을 안전하게 처리
-			Image img = originalIcon.getImage();
-			Image updateImg = img.getScaledInstance(110, 150, Image.SCALE_DEFAULT);
-
-			// 🌟 3. 새로운 ImageIcon 객체에 담기
-			backIcon = new ImageIcon(updateImg);
-
-			setIcon(backIcon);
-		} else {
-			setText("?");
-		}
-
-		setBackground(Color.WHITE);
-		setFocusPainted(false);
-
-		addActionListener(e -> flipCard());
-	}
-	
-	// 크기를 외부에서 받을 수 있는 생성자 추가
-	public MemoryCard(String cardImageName, int width, int height) {
-        this.cardImageName = cardImageName;
-        
-        setPreferredSize(new Dimension(width, height));
-        
-        URL backImgUrl = getClass().getResource("/images/images.picturegame/cardback.gif");
-        
-        if (backImgUrl != null) {
-            ImageIcon originalIcon = new ImageIcon(backImgUrl);
-            Image img = originalIcon.getImage();
-            Image updateImg = img.getScaledInstance(width, height, Image.SCALE_DEFAULT);
-            backIcon = new ImageIcon(updateImg);
-            setIcon(backIcon);
-        } else {
-            setText("?");
+        try {
+            URL backImgUrl = getClass().getResource("/images/images.picturegame/cardback.gif");
+            if (backImgUrl != null) {
+                backImg = ImageIO.read(backImgUrl); 
+            }
+            
+            URL frontImgUrl = getClass().getResource("/images/images.picturegame/images.picturegame.item/" + imageName + ".png");
+            if (frontImgUrl != null) {
+                frontImg = ImageIO.read(frontImgUrl);
+            }
+        } catch (Exception e) {
+            System.out.println("이미지 로드 실패: " + e.getMessage());
         }
-        
-        // 🌟 이 설정들이 핵심이야! 버튼의 기본 흰 배경과 여백을 싹 없애기
-        setContentAreaFilled(false); // 버튼 배경 채우기 끄기 (흰 박스 제거)
-        setOpaque(false);            // 투명하게 설정
-        setBorderPainted(false);     // 기본 버튼 테두리 제거
-        setFocusPainted(false);      // 클릭했을 때 생기는 포커스 테두리 제거
-        
-        setMargin(new java.awt.Insets(0, 0, 0, 0));
-        
-        addActionListener(e -> flipCard());
+
+        setContentAreaFilled(false);
+        setOpaque(false);
+        setFocusPainted(false);
+        setBorderPainted(false);
     }
-	
-	
-	public void flipCard() {
-		if (!isFlipped) {
-			setIcon(null);
-			setText(cardImageName);
-			setBackground(Color.LIGHT_GRAY);
-			isFlipped = true;
-		} else {
-			if (backIcon != null) {
-				setIcon(backIcon);
-			} else {
-				setText("?");
-			}
-			setText("");
-			setBackground(Color.WHITE);
-			isFlipped = false;
-		}
-	}
+
+    @Override
+    public void setBorder(Border border) {
+        super.setBorder(border);
+        if (border instanceof LineBorder) {
+            customBorderColor = ((LineBorder) border).getLineColor();
+        } else {
+            customBorderColor = null;
+        }
+    }
+
+    public String getImageName() { return imageName; }
+    public boolean isMatched() { return isMatched; }
+    public void setMatched(boolean matched) { this.isMatched = matched; }
+    public boolean isFlipped() { return isFlipped; }
+
+    public void showFront() {
+        isFlipped = true;
+        repaint();
+    }
+
+    public void showBack() {
+        if (!isMatched) {
+            isFlipped = false;
+            repaint();
+        }
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        Graphics2D g2 = (Graphics2D) g.create();
+        
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+
+        int panelW = getWidth();
+        int panelH = getHeight();
+
+        // 🌟 카드의 황금 비율 (가로 1 : 세로 1.4)
+        double targetRatio = 1.4;
+        int cardW = panelW;
+        int cardH = (int)(panelW * targetRatio);
+
+        if (cardH > panelH) {
+            cardH = panelH;
+            cardW = (int)(panelH / targetRatio);
+        }
+
+        int cardX = (panelW - cardW) / 2;
+        int cardY = (panelH - cardH) / 2;
+
+        // [1] 하얀색 카드 배경 그리기
+        g2.setColor(Color.WHITE);
+        g2.fillRoundRect(cardX, cardY, cardW, cardH, 15, 15);
+
+        // [2] 🌟 앞면과 뒷면 그리는 방식을 분리!
+        if (isFlipped && frontImg != null) {
+            // ✅ 앞면 (과일/물건): 찌그러지지 않게 원본 비율 유지 + 여백(10px)을 주고 가운데 정렬!
+            int imgW = frontImg.getWidth(null);
+            int imgH = frontImg.getHeight(null);
+            
+            int padding = 10; // 여백을 15에서 10으로 줄여서 그림을 좀 더 크게 키웠어!
+            int maxImgW = cardW - (padding * 2);
+            int maxImgH = cardH - (padding * 2);
+            
+            double imgRatio = Math.min((double) maxImgW / imgW, (double) maxImgH / imgH);
+            int newW = (int) (imgW * imgRatio);
+            int newH = (int) (imgH * imgRatio);
+            
+            int imgX = cardX + (cardW - newW) / 2;
+            int imgY = cardY + (cardH - newH) / 2;
+            
+            g2.drawImage(frontImg, imgX, imgY, newW, newH, null);
+
+        } else if (!isFlipped && backImg != null) {
+            // ✅ 뒷면 (카드 뒷장): 비율 상관없이 하얀색 카드를 꽉꽉 채워버리기!
+            int padding = 0; // 초록색/빨간색 테두리에만 안 닿게 아주 살짝 3px만 띄움
+            g2.drawImage(backImg, cardX + padding, cardY + padding, cardW - (padding * 2), cardH - (padding * 2), null);
+        }
+
+        // [3] 정답/오답 테두리 그리기
+        if (customBorderColor != null) {
+            g2.setColor(customBorderColor);
+            g2.setStroke(new java.awt.BasicStroke(5));
+            g2.drawRoundRect(cardX + 2, cardY + 2, cardW - 4, cardH - 4, 15, 15);
+        }
+
+        g2.dispose();
+    }
+    
+    
 }

@@ -39,9 +39,9 @@ public class PictureDifficultyPanel extends JPanel {
         centerPanel.setOpaque(false);
 
         // 쉬움, 보통, 어려움 버튼 생성
-        centerPanel.add(createDifficultyCard("쉬움", "6", new Color(192, 227, 189), "EASY"));
-        centerPanel.add(createDifficultyCard("보통", "10", new Color(249, 227, 179), "NORMAL"));
-        centerPanel.add(createDifficultyCard("어려움", "15", new Color(234, 176, 176), "HARD"));
+        centerPanel.add(createDifficultyCard("쉬움", "6짝", new Color(192, 227, 189), "EASY"));
+        centerPanel.add(createDifficultyCard("보통", "8짝", new Color(249, 227, 179), "NORMAL"));
+        centerPanel.add(createDifficultyCard("어려움", "10짝", new Color(234, 176, 176), "HARD"));
 
         add(centerPanel, BorderLayout.CENTER);
     }
