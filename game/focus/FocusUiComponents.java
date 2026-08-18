@@ -7,8 +7,7 @@ import java.awt.geom.RoundRectangle2D;
 /**
  * 집중 타겟 화면들(Intro/Difficulty/Play/Result)이 공통으로 쓰는
  * 색상 팔레트 + 둥근 UI 부품 모음. 인스턴스를 만들 필요 없이
- * 상수/중첩 클래스만 꺼내 쓰는 용도라 생성자는 막아둠.
- */
+ * 상수/중첩 클래스만 꺼내 쓰는 용도라 생성자는 막아둠. */
 public class FocusUiComponents {
  
     private FocusUiComponents() {
@@ -34,7 +33,7 @@ public class FocusUiComponents {
     static final int ARC_MID = 22;
     static final int ARC_SMALL = 14;
  
-    /** 둥근 배경 + 테두리 패널 (전체 화면을 감싸는 큰 카드용) */
+    // 둥근 배경 + 테두리 패널 (전체 화면을 감싸는 큰 카드용)
     static class RoundedPanel extends JPanel {
         private final Color bg;
         private final Color borderColor;
@@ -67,7 +66,7 @@ public class FocusUiComponents {
         }
     }
  
-    /** 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음) */
+    // 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음)
     static class RoundedLabel extends JLabel {
         private Color bg;
         private final int arc;
@@ -95,7 +94,7 @@ public class FocusUiComponents {
         }
     }
  
-    /** 둥근 버튼 (게임시작/다시하기/다른게임 등) */
+    // 둥근 버튼 (게임시작/다시하기/다른게임 등)
     static class RoundedButton extends JButton {
         RoundedButton(String text, Color bg, Color fg) {
             super(text);
@@ -118,7 +117,7 @@ public class FocusUiComponents {
         }
     }
  
-    /** 게임판의 둥근 타일 버튼 */
+    // 게임판의 둥근 타일 버튼
     static class RoundedTileButton extends JButton {
         RoundedTileButton() {
             setFocusPainted(false);
@@ -141,7 +140,7 @@ public class FocusUiComponents {
         }
     }
  
-    /** 점수/신기록을 함께 그리는 막대그래프 (얇은 막대 + 공통 축선 + 연결선) */
+    // 점수/신기록을 함께 그리는 막대그래프 (얇은 막대 + 공통 축선 + 연결선)
     static class ScoreRecordChart extends JPanel {
         private int scoreVal = 0;
         private int recordVal = 0;
