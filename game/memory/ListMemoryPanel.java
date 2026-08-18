@@ -5,12 +5,15 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.util.ArrayList;
 import java.util.Collections;
 
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -54,8 +57,25 @@ public class ListMemoryPanel extends JPanel {
 		shoppingBtn.setBackground(mainGreen);
 		shoppingBtn.setForeground(Color.WHITE);
 		shoppingBtn.setFocusPainted(false);
+		//다음 화면으로 넘어가기 전 알림창
 		shoppingBtn.addActionListener(e -> {
-		    memoryPanel.startShoppingScreen();
+			
+			Object[] options = {"네", "아니요"};
+			
+			int result = JOptionPane.showOptionDialog(
+			    this,
+			    "목록 확인을 마치고 장보기를 시작하시겠습니까?",
+			    "알림",
+			    JOptionPane.YES_NO_OPTION,
+			    JOptionPane.QUESTION_MESSAGE,
+			    null,
+			    options,
+			    null
+			);
+		
+			if (result == 0) {
+			    memoryPanel.startShoppingScreen();
+			}
 		});
 		
 		//장보러 가기 버튼 틀 생성
@@ -108,15 +128,27 @@ public class ListMemoryPanel extends JPanel {
 	    // 난이도에 맞춰 세로로 표시
 	    itemPanel.setLayout(new GridLayout(listCount, 1, 0, 10));
 
+	    //물품 목록에서 랜덤한 물품을 나열
 	    for (String item : selectedItems) {
 
-	        JLabel itemLabel = new JLabel(item, SwingConstants.CENTER);
+	    	String imagePath = memoryPanel.getItemImagePath(item);
 
+	    	ImageIcon originIcon = new ImageIcon(getClass().getResource(imagePath));
+
+	    	Image resizedImage = originIcon.getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH);
+
+	    	ImageIcon itemIcon = new ImageIcon(resizedImage);
+
+	    	JLabel itemLabel = new JLabel(item, itemIcon, SwingConstants.CENTER);
+
+	    	itemLabel.setHorizontalTextPosition(SwingConstants.LEFT);
+	    	itemLabel.setIconTextGap(10);
+	        
+	        // 기존 폰트 유지
 	        itemLabel.setFont(new Font("맑은 고딕", Font.BOLD, 28));
-
-	        itemPanel.add(itemLabel);
+	    	
+	    	itemPanel.add(itemLabel);
 	    }
-
 	    // 화면 새로고침
 	    itemPanel.revalidate();
 	    itemPanel.repaint();

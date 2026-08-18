@@ -16,6 +16,10 @@ public class MemoryPanel extends JPanel {
     private ArrayList<String> shoppingList;
     private ListMemoryPanel listMemoryPanel;
     private ShoppingPanel shoppingPanel;
+    private ResultPanel resultPanel;
+    private int score;
+    private ArrayList<String> wrongItems;
+    private ArrayList<String> missingItems;
     
     private String[] allItems = {
     	"사과", "바나나", "우유", "계란", "빵", 
@@ -37,12 +41,14 @@ public class MemoryPanel extends JPanel {
         DifficultyPanel difficultyPanel = new DifficultyPanel(this);
         listMemoryPanel = new ListMemoryPanel(this);
         shoppingPanel = new ShoppingPanel(this);
+        resultPanel = new ResultPanel(this);
 
         // 화면 등록
         container.add(new IntroPanel(this), "INTRO");
         container.add(new DifficultyPanel(this), "DIFFICULTY");
         container.add(listMemoryPanel, "LIST");
         container.add(shoppingPanel, "SHOPPING");
+        container.add(resultPanel, "RESULT");
         add(container, BorderLayout.CENTER);
 
         // 처음 들어왔을 때 인트로 화면
@@ -79,6 +85,36 @@ public class MemoryPanel extends JPanel {
     	return allItems;
     }
     
+    //점수 계산 setter
+    public void setScore(int score) {
+        this.score = score;
+    }
+
+    //점수 계산 getter
+    public int getScore() {
+        return score;
+    }
+
+    //잘못 골라온 물품 목록 setter
+    public void setWrongItems(ArrayList<String> wrongItems) {
+        this.wrongItems = wrongItems;
+    }
+
+    //잘못 골라온 물품 목록 getter
+    public ArrayList<String> getWrongItems() {
+        return wrongItems;
+    }
+
+    //놓친 물품 목록 setter
+    public void setMissingItems(ArrayList<String> missingItems) {
+        this.missingItems = missingItems;
+    }
+
+    //놓친 물품 목록 getter
+    public ArrayList<String> getMissingItems() {
+        return missingItems;
+    }
+    
     //난이도에 따른 목록 암기 물품 개수
     public int getListCount() {
     	if(difficulty.equals("EASY")) return 3;
@@ -103,6 +139,92 @@ public class MemoryPanel extends JPanel {
     public void startShoppingScreen() {
         shoppingPanel.startShopping();
         showScreen("SHOPPING");
+    }
+    
+    //결과 화면 전환
+    public void showResultScreen() {
+        resultPanel.showResult();
+        showScreen("RESULT");
+    }
+    
+    //다시하기를 누를 시 이전 게임 기록 초기화
+    public void resetGame() {
+    	difficulty = null;
+    	shoppingList = null;
+    	score = 0;
+    	wrongItems = null;
+    	missingItems = null;
+    	shoppingPanel.resetShopping();
+    }
+    
+    //이미지 소스 저장
+    public String getItemImagePath(String item) {
+
+        switch (item) {
+
+        case "사과":
+            return "/images/images.memorygame/apple.png";
+
+        case "바나나":
+            return "/images/images.memorygame/banana.png";
+
+        case "우유":
+            return "/images/images.memorygame/milk.png";
+
+        case "계란":
+            return "/images/images.memorygame/egg.png";
+
+        case "빵":
+            return "/images/images.memorygame/bread.png";
+
+        case "두부":
+            return "/images/images.memorygame/tofu.png";
+
+        case "당근":
+            return "/images/images.memorygame/carrot.png";
+
+        case "생수":
+            return "/images/images.memorygame/water.png";
+
+        case "휴지":
+            return "/images/images.memorygame/tissue.png";
+
+        case "비누":
+            return "/images/images.memorygame/soap.png";
+
+        case "치약":
+            return "/images/images.memorygame/toothpaste.png";
+
+        case "샴푸":
+            return "/images/images.memorygame/shampoo.png";
+
+        case "라면":
+            return "/images/images.memorygame/ramen.png";
+
+        case "과자":
+            return "/images/images.memorygame/cracker.png";
+
+        case "콜라":
+            return "/images/images.memorygame/cola.png";
+
+        case "오렌지":
+            return "/images/images.memorygame/orange.png";
+
+        case "양파":
+            return "/images/images.memorygame/onion.png";
+
+        case "감자":
+            return "/images/images.memorygame/potato.png";
+
+        case "쌀":
+            return "/images/images.memorygame/rice.png";
+
+        case "세제":
+            return "/images/images.memorygame/detergent.png";
+
+        default:
+            return null;
+        }
     }
     
     public static void main(String[] args) {

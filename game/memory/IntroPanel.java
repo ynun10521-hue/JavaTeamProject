@@ -29,7 +29,7 @@ public class IntroPanel extends JPanel {
 		this.game = game;
 		
 		//제목 옆에 추가할 미니카드 이미지
-		ImageIcon originIcon = new ImageIcon(getClass().getResource("images/mini-cart.png"));
+		ImageIcon originIcon = new ImageIcon(getClass().getResource("/images/images.memorygame/mini-cart.png"));
 		Image cartImage = originIcon.getImage();
 		Image resizedImage = cartImage.getScaledInstance(50, 50, Image.SCALE_SMOOTH);
 		ImageIcon cartIcon = new ImageIcon(resizedImage);
