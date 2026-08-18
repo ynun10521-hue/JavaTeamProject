@@ -15,11 +15,10 @@ import static game.focus.FocusUiComponents.*;
  * CardLayout으로 인트로/난이도/플레이/결과 4개 화면(각각 별도 클래스)을 전환하고,
  * 게임 진행 로직(타일 채우기, 정오답 판정, 타이머, 점수 계산)을 전부 여기서 관리함.
  * 각 화면 패널(FocusPlayPanel, FocusResultPanel 등)은 UI 뼈대만 갖고 있고,
- * 이 컨트롤러가 그 안의 라벨/격자 패널 필드를 직접 갱신하는 방식으로 동작함.
- */
+ * 이 컨트롤러가 그 안의 라벨/격자 패널 필드를 직접 갱신하는 방식으로 동작함. */
 public class FocusPanel {
  
-    /** 난이도 정의: 격자 크기, 제한시간, 목표 개수, 색상 */
+    // 난이도 정의: 격자 크기, 제한시간, 목표 개수, 색상
     public enum Difficulty {
         EASY("쉬움", 3, 30, 10, DIFF_EASY),
         NORMAL("보통", 4, 30, 15, DIFF_NORMAL),
@@ -88,7 +87,7 @@ public class FocusPanel {
         cardContent.add(resultPanel, "RESULT");
     }
  
-    /** 바깥 창 배경(회색톤) + 크림색 둥근 카드(테두리 #EBE6DC)로 감싼 최종 패널 */
+    // 바깥 창 배경(회색톤) + 크림색 둥근 카드(테두리 #EBE6DC)로 감싼 최종 패널
     public JPanel getPanel() {
         JPanel outer = new JPanel(new BorderLayout());
         outer.setBackground(COLOR_OUTER_BG);
@@ -106,17 +105,17 @@ public class FocusPanel {
         ((CardLayout) cardContent.getLayout()).show(cardContent, name);
     }
  
-    /** 결과 화면의 "다른 게임" 버튼 -> 게임 선택 화면으로 나가기 */
+    // 결과 화면의 "다른 게임" 버튼 -> 게임 선택 화면으로 나가기
     void onOtherGameClicked() {
         if (onExit != null) onExit.run();
     }
  
-    /** 결과 화면의 "다시하기" 버튼 -> 같은 난이도로 재시작 */
+    // 결과 화면의 "다시하기" 버튼 -> 같은 난이도로 재시작
     void onRestartClicked() {
         initGame(difficulty);
     }
  
-    /** 난이도 선택 시 호출: 해당 난이도로 게임을 초기화하고 플레이 화면으로 전환 */
+    // 난이도 선택 시 호출: 해당 난이도로 게임을 초기화하고 플레이 화면으로 전환
     void initGame(Difficulty d) {
         difficulty = d;
         score = 0;
@@ -203,7 +202,7 @@ public class FocusPanel {
         }
     }
  
-    /** 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 로직 적용) */
+    // 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 로직 적용)
     private void assignRandomItemToTile(int index, boolean forceTarget) {
         String name;
         String imagePath;
@@ -326,7 +325,7 @@ public class FocusPanel {
         flashTimer.start();
     }
  
-    /** 단어의 마지막 글자 받침 유무로 "을"/"를" 조사를 판별 */
+    // 단어의 마지막 글자 받침 유무로 "을"/"를" 조사를 판별
     private String particleEulReul(String word) {
         if (word == null || word.isEmpty()) return "을";
         char last = word.charAt(word.length() - 1);
@@ -346,7 +345,7 @@ public class FocusPanel {
                 "점수 " + score + " · " + correctCount + "/" + difficulty.targetCount + " 찾음 · 오답 " + wrongCount);
     }
  
-    /** G1-03 결과 화면: 난이도 상관없이 100점 만점으로 환산해서 표시 */
+    // G1-03 결과 화면: 난이도 상관없이 100점 만점으로 환산해서 표시
     private void endGame() {
         int maxRawForDifficulty = difficulty.targetCount * SCORE_CORRECT;
         int displayScore = Math.max(0, Math.min(100, Math.round(score * 100f / maxRawForDifficulty)));
