@@ -92,7 +92,7 @@ public class GameRecord implements Serializable {
         this.detailData = detailData;
     }
  
-    /** 예: 202608111624G1 -> "2026년 8월 11일 16시 24분" + 게임번호(G1 등) */
+    // 예: 202608111624G1 -> "2026년 8월 11일 16시 24분" + 게임번호(G1 등)
     public String getRecordCode() {
         String timePart = (playDateTime != null) ? playDateTime.format(CODE_FORMAT) : "000000000000";
         return timePart + gameShortCode();
