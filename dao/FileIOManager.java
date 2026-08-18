@@ -31,7 +31,7 @@ public final class FileIOManager {
         }
     }
 
-    /** 파일에서 리스트를 읽어옴. 파일이 없으면 빈 리스트 반환 */
+    // 파일에서 리스트를 읽어옴. 파일이 없으면 빈 리스트 반환
     @SuppressWarnings("unchecked")
     public static <T> List<T> readObjectList(String fileName) {
         Path path = resolvePath(fileName);
