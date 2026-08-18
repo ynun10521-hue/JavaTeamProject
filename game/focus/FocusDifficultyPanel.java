@@ -5,7 +5,7 @@ import java.awt.*;
  
 import static game.focus.FocusUiComponents.*;
  
-/** G1-01. 난이도 선택 화면 */
+// G1-01. 난이도 선택 화면
 public class FocusDifficultyPanel extends JPanel {
  
     public FocusDifficultyPanel(FocusPanel controller) {
