@@ -13,8 +13,7 @@ import java.util.List;
 /**
  * S-03 회원 관리 화면.
  * 왼쪽: 활성/비활성 회원 목록. 오른쪽: 선택한 회원 정보 폼(이름/별명/성별/생년월일) + 수정/확인/비활성화.
- * 목록에서 아무것도 선택 안 하고 "확인"을 누르면 새 회원으로 등록됨.
- */
+ * 목록에서 아무것도 선택 안 하고 "확인"을 누르면 새 회원으로 등록됨. */
 public class MemberManagePanel extends JPanel {
 
     private final MainFrame mainFrame;
@@ -165,7 +164,7 @@ public class MemberManagePanel extends JPanel {
         birthField.setEditable(editable);
     }
 
-    /** 목록에서 회원 클릭 시 폼에 정보 채워넣기 */
+    // 목록에서 회원 클릭 시 폼에 정보 채워넣기
     public void onMemberSelected(Elder m) {
         selectedElder = m;
         nameField.setText(m.getName());
@@ -175,7 +174,7 @@ public class MemberManagePanel extends JPanel {
         setFieldsEditable(false);
     }
 
-    /** "확인" 버튼: 선택된 회원 있으면 수정 저장, 없으면 신규 등록 */
+    // "확인" 버튼: 선택된 회원 있으면 수정 저장, 없으면 신규 등록
     public void onSaveClicked() {
         String name = nameField.getText().trim();
         String nickname = nicknameField.getText().trim();
@@ -215,7 +214,7 @@ public class MemberManagePanel extends JPanel {
         reloadLists();
     }
 
-    /** "비활성화" 버튼 */
+    // "비활성화" 버튼
     public void onDeactivateClicked() {
         if (selectedElder == null) {
             JOptionPane.showMessageDialog(this, "비활성화할 회원을 먼저 선택해주세요.",
