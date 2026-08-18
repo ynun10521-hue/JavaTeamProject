@@ -5,7 +5,7 @@ import java.awt.*;
  
 import static game.focus.FocusUiComponents.*;
  
-/** G1-03. 결과 화면 (난이도 배지 + 점수/신기록 막대그래프) */
+// G1-03. 결과 화면 (난이도 배지 + 점수/신기록 막대그래프)
 public class FocusResultPanel extends JPanel {
  
     RoundedLabel resultDifficultyBadge;
