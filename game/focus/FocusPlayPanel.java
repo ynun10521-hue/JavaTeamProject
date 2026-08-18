@@ -9,8 +9,7 @@ import static game.focus.FocusUiComponents.*;
  * G1-02. 게임 플레이 화면.
  * 이 클래스는 화면 뼈대(라벨/격자 패널)만 만들고, 실제 게임 진행 로직
  * (타일 채우기, 정오답 판정, 타이머 등)은 FocusPanel(컨트롤러)이
- * 이 안의 필드(guideLabel, gridPanel 등)를 직접 갱신하는 방식으로 동작함.
- */
+ * 이 안의 필드(guideLabel, gridPanel 등)를 직접 갱신하는 방식으로 동작함. */
 public class FocusPlayPanel extends JPanel {
  
     JLabel guideLabel;
