@@ -16,7 +16,7 @@ public abstract class GenericFileDAO<T> {
         this.filePath = filePath;
     }
 
-    /** 이 타입에서 고유 id를 어떻게 뽑아낼지 (하위 클래스가 구현) */
+    // 이 타입에서 고유 id를 어떻게 뽑아낼지 (하위 클래스가 구현)
     protected abstract String extractId(T item);
 
     public List<T> findAll() {
