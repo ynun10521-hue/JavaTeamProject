@@ -6,8 +6,7 @@ package service;
  *
  * 아직 DB/파일(FacilityDao) 연동 전이라, 관리자 계정을 임시로 하드코딩해뒀음.
  * 나중에 FacilityDao가 만들어지면 ADMIN_ID/ADMIN_PW/FACILITY_NO 상수 대신
- * facilityDao.findByFacilityNo(facilityNo) 같은 조회로 교체하면 됨.
- */
+ * facilityDao.findByFacilityNo(facilityNo) 같은 조회로 교체하면 됨. */
 public class AuthService {
  
     private static final String ADMIN_ID = "admin";
@@ -23,8 +22,7 @@ public class AuthService {
  
     /**
      * 관리자 로그인 검증.
-     * 성공하면 그냥 정상 반환하고, 실패하면 사유가 담긴 LoginException을 던짐.
-     */
+     * 성공하면 그냥 정상 반환하고, 실패하면 사유가 담긴 LoginException을 던짐. */
     public void loginAdmin(String id, String pw, String facilityNo) throws LoginException {
         if (id == null || id.isBlank()) {
             throw new LoginException("ID를 입력해주세요.");
