@@ -3,3 +3,12 @@
 /AdminDashboardPanel.class
 /AdminLoginPanel.class
 /GameSelectPanel.class
+/MemberManagePanel.class
+/ProfileSelectPanel$1.class
+/ProfileSelectPanel$2.class
+/ProfileSelectPanel$ProfileCardButton.class
+/ProfileSelectPanel$RoundedBackground.class
+/ProfileSelectPanel$RoundedButton.class
+/ProfileSelectPanel$RoundedScrollBarUI.class
+/ProfileSelectPanel.class
+/SessionContext.class

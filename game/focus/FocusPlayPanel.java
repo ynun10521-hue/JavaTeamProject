@@ -1,0 +1,74 @@
+package game.focus;
+ 
+import javax.swing.*;
+import java.awt.*;
+ 
+import static game.focus.FocusUiComponents.*;
+ 
+/**
+ * G1-02. 게임 플레이 화면.
+ * 이 클래스는 화면 뼈대(라벨/격자 패널)만 만들고, 실제 게임 진행 로직
+ * (타일 채우기, 정오답 판정, 타이머 등)은 FocusPanel(컨트롤러)이
+ * 이 안의 필드(guideLabel, gridPanel 등)를 직접 갱신하는 방식으로 동작함. */
+public class FocusPlayPanel extends JPanel {
+ 
+    JLabel guideLabel;
+    JLabel clockLabel;
+    JLabel statusLabel;
+    JLabel targetImageLabel;
+    JPanel gridPanel;
+ 
+    public FocusPlayPanel(FocusPanel controller) {
+        setLayout(new BorderLayout(0, 20));
+        setOpaque(false);
+        setBorder(BorderFactory.createEmptyBorder(24, 40, 30, 40));
+ 
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+ 
+        guideLabel = new JLabel("", SwingConstants.CENTER);
+        guideLabel.setFont(new Font("맑은 고딕", Font.BOLD, 26));
+        guideLabel.setForeground(COLOR_TEXT);
+ 
+        clockLabel = new JLabel("남은시간: 30", SwingConstants.RIGHT);
+        clockLabel.setFont(new Font("맑은 고딕", Font.BOLD, 26));
+        clockLabel.setForeground(COLOR_TEXT);
+ 
+        statusLabel = new JLabel("", SwingConstants.RIGHT);
+        statusLabel.setFont(new Font("맑은 고딕", Font.PLAIN, 15));
+        statusLabel.setForeground(COLOR_MAIN_DARK);
+        statusLabel.setPreferredSize(new Dimension(260, 20)); // 게임 중 텍스트 길이 변화에도 폭 고정
+ 
+        JPanel clockBox = new JPanel(new GridLayout(2, 1));
+        clockBox.setOpaque(false);
+        clockBox.add(clockLabel);
+        clockBox.add(statusLabel);
+ 
+        // 왼쪽 스페이서를 clockBox의 실제 측정 너비로 맞춰서, 안내문구가 한 줄 안에서도 정중앙에 오게 함
+        Dimension clockPref = clockBox.getPreferredSize();
+        JPanel leftSpacer = new JPanel();
+        leftSpacer.setOpaque(false);
+        leftSpacer.setPreferredSize(new Dimension(clockPref.width, 1));
+ 
+        top.add(guideLabel, BorderLayout.CENTER);
+        top.add(clockBox, BorderLayout.EAST);
+        top.add(leftSpacer, BorderLayout.WEST);
+ 
+        targetImageLabel = new JLabel("", SwingConstants.CENTER);
+        JPanel targetWrap = new JPanel();
+        targetWrap.setOpaque(false);
+        targetWrap.add(targetImageLabel);
+ 
+        JPanel topWrap = new JPanel(new BorderLayout());
+        topWrap.setOpaque(false);
+        topWrap.add(top, BorderLayout.NORTH);
+        topWrap.add(targetWrap, BorderLayout.CENTER);
+ 
+        gridPanel = new JPanel();
+        gridPanel.setOpaque(false);
+ 
+        add(topWrap, BorderLayout.NORTH);
+        add(gridPanel, BorderLayout.CENTER);
+    }
+}
+ 
