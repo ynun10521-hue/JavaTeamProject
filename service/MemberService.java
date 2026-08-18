@@ -8,8 +8,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
- * 회원(어르신) 관련 비즈니스 로직. S-00 프로필 선택, S-03 회원 관리 화면에서 사용.
- */
+ * 회원(어르신) 관련 비즈니스 로직. S-00 프로필 선택, S-03 회원 관리 화면에서 사용. */
 public class MemberService {
 
     private final ElderDao elderDao = new ElderDao();
@@ -42,7 +41,7 @@ public class MemberService {
                 .collect(Collectors.toList());
     }
 
-    /** 새 회원 등록. id가 비어있으면 자동 생성 */
+    // 새 회원 등록. id가 비어있으면 자동 생성
     public void register(Elder elder) {
         if (elder.getElderId() == null || elder.getElderId().isBlank()) {
             elder.setElderId(UUID.randomUUID().toString());
@@ -54,7 +53,7 @@ public class MemberService {
         elderDao.update(elder);
     }
 
-    /** 완전 삭제 대신 비활성화 처리 (데이터 이력 보존) */
+    // 완전 삭제 대신 비활성화 처리 (데이터 이력 보존)
     public void deactivate(String elderId) {
         elderDao.findById(elderId).ifPresent(e -> {
             e.setActive(false);
