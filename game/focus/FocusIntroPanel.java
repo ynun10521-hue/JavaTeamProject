@@ -5,7 +5,7 @@ import java.awt.*;
  
 import static game.focus.FocusUiComponents.*;
  
-/** G1-00. 집중 타겟 인트로 화면 */
+// G1-00. 집중 타겟 인트로 화면
 public class FocusIntroPanel extends JPanel {
  
     public FocusIntroPanel(FocusPanel controller) {
