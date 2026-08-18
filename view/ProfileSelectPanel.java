@@ -14,8 +14,7 @@ import java.util.List;
  
 /**
  * S-00 프로필 선택 화면. 어르신이 로그인 없이 자기 프로필 카드를 터치해서 게임 세션으로 들어감.
- * 검색바(실시간 필터링) + 초성 버튼(전체+ㄱ~ㅎ, 8/7 두 줄) + 프로필 카드 그리드(사진 위에 이름 표시)로 구성.
- */
+ * 검색바(실시간 필터링) + 초성 버튼(전체+ㄱ~ㅎ, 8/7 두 줄) + 프로필 카드 그리드(사진 위에 이름 표시)로 구성. */
 public class ProfileSelectPanel extends JPanel {
  
     private final MainFrame mainFrame;
@@ -178,7 +177,7 @@ public class ProfileSelectPanel extends JPanel {
         return btn;
     }
  
-    /** 검색창 입력이 바뀔 때마다 실시간 필터링 (전부 초성이면 초성검색, 아니면 일반 키워드검색) */
+    // 검색창 입력이 바뀔 때마다 실시간 필터링 (전부 초성이면 초성검색, 아니면 일반 키워드검색)
     public void onSearchTextChanged() {
         String query = searchField.getText();
         List<Elder> all = memberService.getActiveMembers(TEMP_FACILITY_ID);
@@ -199,12 +198,12 @@ public class ProfileSelectPanel extends JPanel {
         reloadCards(filtered);
     }
  
-    /** 초성 버튼 클릭 시 검색창에 이어붙이기 (덮어쓰지 않음) */
+    // 초성 버튼 클릭 시 검색창에 이어붙이기 (덮어쓰지 않음)
     public void onInitialButtonClicked(String chosung) {
         searchField.setText(searchField.getText() + chosung);
     }
  
-    /** 문자열이 전부 초성(ㄱ~ㅎ)으로만 이루어져 있는지 검사 */
+    // 문자열이 전부 초성(ㄱ~ㅎ)으로만 이루어져 있는지 검사
     private boolean isChosungOnly(String text) {
         if (text.isEmpty()) {
             return false;
@@ -217,7 +216,7 @@ public class ProfileSelectPanel extends JPanel {
         return true;
     }
  
-    /** 한글 문자열을 초성만 뽑아낸 문자열로 변환 (예: "김수자" -> "ㄱㅅㅈ") */
+    // 한글 문자열을 초성만 뽑아낸 문자열로 변환 (예: "김수자" -> "ㄱㅅㅈ")
     private String toChosungString(String text) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
@@ -232,13 +231,13 @@ public class ProfileSelectPanel extends JPanel {
         return sb.toString();
     }
  
-    /** 프로필 카드 클릭 -> 세션에 선택된 어르신 저장 후 게임 선택 화면(S-12)으로 즉시 이동 */
+    // 프로필 카드 클릭 -> 세션에 선택된 어르신 저장 후 게임 선택 화면(S-12)으로 즉시 이동
     public void onProfileCardClicked(Elder m) {
         SessionContext.getInstance().setCurrentMember(m);
         mainFrame.showScreen("GAME_SELECT");
     }
  
-    /** 카드 그리드 다시 그리기. 결과가 없으면 안내 문구, 있으면 결과 카드만 표시(남는 자리는 그냥 배경색) */
+    // 카드 그리드 다시 그리기. 결과가 없으면 안내 문구, 있으면 결과 카드만 표시
     private void reloadCards(List<Elder> elders) {
         cardGrid.removeAll();
  
@@ -279,7 +278,7 @@ public class ProfileSelectPanel extends JPanel {
         return new ImageIcon(url).getImage();
     }
  
-    /** 흰 배경 + 테두리를 진짜로 둥글게 채워 그리는 배경 패널 (검색창 밑에 깔림) */
+    // 흰 배경 + 테두리를 진짜로 둥글게 채워 그리는 배경 패널 (검색창 밑에 깔림)
     private static class RoundedBackground extends JPanel {
         private final Color bg;
         private final Color borderColor;
@@ -306,7 +305,7 @@ public class ProfileSelectPanel extends JPanel {
         }
     }
  
-    /** 배경/테두리를 직접 둥글게 그리는 버튼 (초성 버튼, 지우기 버튼 등에 사용) */
+    // 배경/테두리를 직접 둥글게 그리는 버튼 (초성 버튼, 지우기 버튼 등에 사용)
     private static class RoundedButton extends JButton {
         private final Color bg;
         private final Color borderColor;
@@ -338,7 +337,7 @@ public class ProfileSelectPanel extends JPanel {
         }
     }
  
-    /** 사진을 꽉 채우고 그 위에 이름을 흰색+검은 외곽선으로 표시하는 프로필 카드 버튼 */
+    // 사진을 꽉 채우고 그 위에 이름을 흰색+검은 외곽선으로 표시하는 프로필 카드 버튼
     private static class ProfileCardButton extends JButton {
         private final Image photo;
         private final String displayName;
@@ -399,7 +398,7 @@ public class ProfileSelectPanel extends JPanel {
         }
     }
  
-    /** 얇고 둥근 초록색 스크롤바 (팀 메인 컬러 톤에 맞춤) */
+    // 얇고 둥근 초록색 스크롤바 (팀 메인 컬러 톤에 맞춤)
     private static class RoundedScrollBarUI extends BasicScrollBarUI {
         private final Color thumbColor = new Color(46, 117, 89, 170);
  
