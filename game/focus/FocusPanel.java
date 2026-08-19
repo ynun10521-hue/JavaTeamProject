@@ -44,9 +44,9 @@ public class FocusPanel {
  
     // 아이템 풀 (이클립스 프로젝트 구조 기준: /images/...)
     private static final String[][] ITEM_POOL = {
-            {"사과", "/images/apple.png"}, {"바나나", "/images/banana.png"}, {"맥주", "/images/beer.png"},
-            {"비빔밥", "/images/bibimbap.png"}, {"치킨", "/images/chicken.png"}, {"커피", "/images/coffee.png"},
-            {"햄버거", "/images/hamberger.png"}, {"라면", "/images/ramen.png"}, {"소주", "/images/soju.png"}, {"수박", "/images/watermelon.png"}
+            {"사과", "/images/images.focusgame/apple.png"}, {"바나나", "/images/images.focusgame/banana.png"}, {"맥주", "/images/images.focusgame/beer.png"},
+            {"비빔밥", "/images/images.focusgame/bibimbap.png"}, {"치킨", "/images/images.focusgame/chicken.png"}, {"커피", "/images/images.focusgame/coffee.png"},
+            {"햄버거", "/images/images.focusgame/hamberger.png"}, {"라면", "/images/images.focusgame/ramen.png"}, {"소주", "/images/images.focusgame/soju.png"}, {"수박", "/images/images.focusgame/watermelon.png"}
     };
  
     private final JPanel cardContent = new JPanel(new CardLayout());

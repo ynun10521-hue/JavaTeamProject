@@ -42,6 +42,10 @@ public class GameSelectPanel extends JPanel {
             } else if (title.equals("마트에서 장보기")) {
             	button.addActionListener(e -> {
                     mainFrame.startMemoryGame();
+            	});
+            } else if (title.equals("청기 백기")){
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("FLAG_GAME");
                 });
             }
             add(button);
