@@ -39,6 +39,14 @@ public class GameSelectPanel extends JPanel {
                     // MainFrame의 카드 레이아웃 전환 메서드 호출
                     mainFrame.showScreen("DIFFICULTY");
                 });
+            } else if (title.equals("마트에서 장보기")){
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("MEMORY_GAME");
+                });
+            } else if (title.equals("청기 백기")){
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("FLAG_GAME");
+                });
             }
 
             add(button);

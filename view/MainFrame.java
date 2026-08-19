@@ -11,6 +11,9 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
+import game.flag.FlagGamePanel;
+import game.focus.FocusPanel;
+import game.focus.FocusPlayPanel;
 import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
 import game.memory.MemoryPanel;
@@ -60,8 +63,13 @@ public class MainFrame extends JFrame {
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
 
+        // 집중타겟 게임
+
         // 기억력 게임
         MemoryPanel memoryPanel = new MemoryPanel();
+
+        // 청기백기 게임(임시)
+        FlagGamePanel flagGamePanel = new FlagGamePanel(this);
         
         // 2. 화면 관리 컨테이너에 등록[cite: 2]
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -70,8 +78,9 @@ public class MainFrame extends JFrame {
         registerScreen(profileSelectPanel, "PROFILE_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
 
-        // 기억력 게임 등록
-        registerScreen(memoryPanel, "MEMORY_GAME");
+        // 게임 등록
+        registerScreen(memoryPanel, "MEMORY_GAME"); // 기억력 게임
+        registerScreen(flagGamePanel, "FLAG_GAME"); // 청기백기 게임
         
         // 3. 프로그램 시작 시 보여줄 화면[cite: 2]
         // (주의: 로그인 화면부터 시작하게 설정함. 바로 게임을 보고 싶다면 "DIFFICULTY"로 수정하세요!)
