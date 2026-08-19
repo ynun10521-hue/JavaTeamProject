@@ -59,9 +59,6 @@ public class MainFrame extends JFrame {
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
-
-        // 기억력 게임
-        MemoryPanel memoryPanel = new MemoryPanel();
         
         // 2. 화면 관리 컨테이너에 등록[cite: 2]
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -69,9 +66,6 @@ public class MainFrame extends JFrame {
         registerScreen(gameSelectPanel, "GAME_SELECT");
         registerScreen(profileSelectPanel, "PROFILE_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
-
-        // 기억력 게임 등록
-        registerScreen(memoryPanel, "MEMORY_GAME");
         
         // 3. 프로그램 시작 시 보여줄 화면[cite: 2]
         // (주의: 로그인 화면부터 시작하게 설정함. 바로 게임을 보고 싶다면 "DIFFICULTY"로 수정하세요!)
@@ -91,6 +85,12 @@ public class MainFrame extends JFrame {
         showScreen("GAME_SCREEN");
     }
 
+    public void startMemoryGame() {
+    	MemoryPanel memoryPanel = new MemoryPanel();
+    	registerScreen(memoryPanel, "MEMORY_GAME");
+    	showScreen("MEMORY_GAME");
+    }
+    
     public void showScreen(String screenId) {
         cardLayout.show(screenContainer, screenId);
     }
