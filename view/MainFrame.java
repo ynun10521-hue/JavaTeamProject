@@ -58,6 +58,7 @@ public class MainFrame extends JFrame {
         AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
+        ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
 
         // 기억력 게임
         MemoryPanel memoryPanel = new MemoryPanel();
@@ -66,6 +67,7 @@ public class MainFrame extends JFrame {
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
         registerScreen(adminDashboardPanel, "DASHBOARD");
         registerScreen(gameSelectPanel, "GAME_SELECT");
+        registerScreen(profileSelectPanel, "PROFILE_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
 
         // 기억력 게임 등록

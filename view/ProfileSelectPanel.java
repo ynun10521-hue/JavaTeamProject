@@ -156,12 +156,24 @@ public class ProfileSelectPanel extends JPanel {
         for (String c : CHOSUNG_ROW2) {
             chosungRow2.add(chosungButton(c));
         }
+
+        JPanel tempButtonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
+        tempButtonRow.setOpaque(false);
+
+        RoundedButton tempBtn = new RoundedButton("임시버튼", Color.WHITE, new Color(0x2b, 0x2b, 0x28), BORDER_GRAY, 14);
+        tempBtn.setFont(new Font("맑은 고딕", Font.BOLD, 18));
+        tempBtn.setPreferredSize(new Dimension(140, 56)); // 크기를 넓게 하고 싶다면 조절 가능
+        tempBtn.addActionListener(e -> {
+            mainFrame.showScreen("GAME_SELECT");
+        });
+        tempButtonRow.add(tempBtn);
  
         top.add(Box.createVerticalStrut(10));
         top.add(searchWrap);
         top.add(Box.createVerticalStrut(20));
         top.add(chosungRow1);
         top.add(chosungRow2);
+        top.add(tempButtonRow);
         return top;
     }
  
