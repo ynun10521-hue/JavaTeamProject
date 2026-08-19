@@ -268,7 +268,7 @@ public class PictureGamePanel extends JPanel {
     private void saveScoreToDB(int score, int time) {
         // 1. 세션에서 현재 어르신 ID 가져오기
         model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
-        String seniorId = (currentElder != null) ? currentElder.getElderId() : "1";
+        Integer seniorId = (currentElder != null) ? currentElder.getSeniorId() : 1;
 
         // 2. base_score, converted_score 등 필수 컬럼들을 모두 SQL문에 포함시킴
         String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, error_count, base_score, final_score, converted_score, is_valid, played_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
@@ -281,7 +281,7 @@ public class PictureGamePanel extends JPanel {
             else if (this.difficulty.equals("HARD")) diffCode = 3;
 
             //Todo 임시
-            pstmt.setString(1, seniorId); // senior_id (문자열인 경우) 혹은 setInt
+            pstmt.setInt(1, seniorId); // senior_id (문자열인 경우) 혹은 setInt
             pstmt.setInt(2, 1);               // game_id (그림 맞추기 게임 번호)
             pstmt.setInt(3, diffCode);        // difficulty
             pstmt.setInt(4, 100 - time);      // play_time_sec (걸린 시간)

@@ -18,9 +18,9 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
     }
 
     // 특정 어르신의 게임 기록만 조회 (S-05/S-06 게임 기록 화면에서 사용)
-    public List<GameRecord> findByElder(String elderId) {
+    public List<GameRecord> findByElder(Integer seniorId) {
         return findAll().stream()
-                .filter(r -> elderId.equals(r.getElderId()))
+                .filter(r -> seniorId.equals(r.getSeniorId()))
                 .collect(Collectors.toList());
     }
 }

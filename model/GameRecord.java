@@ -16,7 +16,7 @@ public class GameRecord implements Serializable {
     private static final DateTimeFormatter CODE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
  
     private String recordId;
-    private String elderId;
+    private Integer seniorId;
     private GameType gameType;
     private Difficulty difficulty;
     private int score;
@@ -26,9 +26,9 @@ public class GameRecord implements Serializable {
     public GameRecord() {
     }
  
-    public GameRecord(String elderId, GameType gameType, Difficulty difficulty,
+    public GameRecord(Integer seniorId, GameType gameType, Difficulty difficulty,
                        int score, LocalDateTime playDateTime) {
-        this.elderId = elderId;
+        this.seniorId = seniorId;
         this.gameType = gameType;
         this.difficulty = difficulty;
         this.score = score;
@@ -44,12 +44,12 @@ public class GameRecord implements Serializable {
         this.recordId = recordId;
     }
  
-    public String getElderId() {
-        return elderId;
+    public Integer getSeniorId() {
+        return seniorId;
     }
  
-    public void setElderId(String elderId) {
-        this.elderId = elderId;
+    public void setElderId(Integer seniorId) {
+        this.seniorId = seniorId;
     }
  
     public GameType getGameType() {

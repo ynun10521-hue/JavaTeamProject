@@ -34,7 +34,8 @@ public class MemberManagePanel extends JPanel {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     // TODO: 로그인 세션(SessionContext) 생기면 로그인한 시설 id로 교체
-    private static final String TEMP_FACILITY_ID = "default";
+    //private static final String TEMP_FACILITY_ID = "default";
+    private static final Integer TEMP_ADMIN_ID = 1;
 
     public MemberManagePanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
@@ -205,7 +206,7 @@ public class MemberManagePanel extends JPanel {
             selectedElder.setBirthDate(birthDate);
             memberService.updateInfo(selectedElder);
         } else {
-            Elder newElder = new Elder(null, TEMP_FACILITY_ID, name, nickname, gender, birthDate, null);
+            Elder newElder = new Elder(null, name, birthDate, gender, nickname, null);
             memberService.register(newElder);
         }
 
@@ -221,7 +222,7 @@ public class MemberManagePanel extends JPanel {
                     "알림", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        memberService.deactivate(selectedElder.getElderId());
+        memberService.deactivate(selectedElder.getSeniorId());
         clearForm();
         reloadLists();
     }
@@ -237,8 +238,8 @@ public class MemberManagePanel extends JPanel {
     private void reloadLists() {
         activeModel.clear();
         inactiveModel.clear();
-        List<Elder> active = memberService.getActiveMembers(TEMP_FACILITY_ID);
-        List<Elder> inactive = memberService.getInactiveMembers(TEMP_FACILITY_ID);
+        List<Elder> active = memberService.getActiveMembers(TEMP_ADMIN_ID);
+        List<Elder> inactive = memberService.getInactiveMembers(TEMP_ADMIN_ID);
         for (Elder e : active) activeModel.addElement(e);
         for (Elder e : inactive) inactiveModel.addElement(e);
     }

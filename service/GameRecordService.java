@@ -25,14 +25,14 @@ public class GameRecordService {
             return;
         }
         GameRecord record = new GameRecord(
-                elder.getElderId(), gameType, difficulty, result.getScore(), LocalDateTime.now());
+                elder.getSeniorId(), gameType, difficulty, result.getScore(), LocalDateTime.now());
         record.getDetailData().putAll(result.getDetail());
         gameRecordDao.save(record);
     }
 
     // 특정 어르신의 게임 기록 전체 조회
-    public List<GameRecord> getRecordsOf(String elderId) {
-        return gameRecordDao.findByElder(elderId);
+    public List<GameRecord> getRecordsOf(Integer seniorId) {
+        return gameRecordDao.findByElder(seniorId);
     }
 
     // 기록 삭제 (관리자가 이상치 기록 보정할 때 사용)

@@ -39,7 +39,8 @@ public class ProfileSelectPanel extends JPanel {
     };
  
     // TODO: 관리자 로그인 세션 생기면 로그인한 시설 id로 교체
-    private static final String TEMP_FACILITY_ID = "default";
+    //private static final String TEMP_FACILITY_ID = "default";
+    private static final Integer TEMP_ADMIN_ID = 1;
  
     public ProfileSelectPanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
@@ -66,7 +67,7 @@ public class ProfileSelectPanel extends JPanel {
         scroll.getVerticalScrollBar().setOpaque(false);
         add(scroll, BorderLayout.CENTER);
  
-        reloadCards(memberService.getActiveMembers(TEMP_FACILITY_ID));
+        reloadCards(memberService.getActiveMembers(TEMP_ADMIN_ID));
     }
  
     private JPanel buildTopArea() {
@@ -192,7 +193,7 @@ public class ProfileSelectPanel extends JPanel {
     // 검색창 입력이 바뀔 때마다 실시간 필터링 (전부 초성이면 초성검색, 아니면 일반 키워드검색)
     public void onSearchTextChanged() {
         String query = searchField.getText();
-        List<Elder> all = memberService.getActiveMembers(TEMP_FACILITY_ID);
+        List<Elder> all = memberService.getActiveMembers(TEMP_ADMIN_ID);
  
         List<Elder> filtered;
         if (query.isEmpty()) {
@@ -205,7 +206,7 @@ public class ProfileSelectPanel extends JPanel {
                 }
             }
         } else {
-            filtered = memberService.searchByKeyword(TEMP_FACILITY_ID, query);
+            filtered = memberService.searchByKeyword(TEMP_ADMIN_ID, query);
         }
         reloadCards(filtered);
     }
@@ -273,7 +274,7 @@ public class ProfileSelectPanel extends JPanel {
     }
  
     private ProfileCardButton buildProfileCard(Elder elder) {
-        Image photo = loadCharacterImage(elder.getCharacterIconPath());
+        Image photo = loadCharacterImage(elder.getProfileAvatar());
         ProfileCardButton card = new ProfileCardButton(photo, elder.getDisplayName());
         card.addActionListener(e -> onProfileCardClicked(elder));
         return card;
