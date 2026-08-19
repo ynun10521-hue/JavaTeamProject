@@ -2,53 +2,54 @@ package model;
  
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
  
 /**
- * 어르신(회원) 정보. 클래스설계서의 Member에 대응하되, 팀 저장소 관례에 맞춰 이름은 Elder로 둠.
- * 관리자가 S-03 회원 관리 화면에서 등록/수정하고, S-00 프로필 선택 화면에서 카드로 표시됨.
+ * 어르신(회원) 정보. DB의 user_senior 테이블에 그대로 대응.
+ * senior_id(PK), admin_id(FK), name, birth_date, gender, nickname, profile_avatar, is_active, created_at
  */
 public class Elder implements Serializable {
  
     private static final long serialVersionUID = 1L;
  
-    private String elderId;
-    private String facilityId;
+    private Integer seniorId;
+    private Integer adminId;
     private String name;
-    private String nickname;
-    private String gender;
     private LocalDate birthDate;
-    private String characterIconPath;
+    private String gender;
+    private String nickname;
+    private String profileAvatar;
     private boolean active = true;
+    private LocalDateTime createdAt;
  
     public Elder() {
     }
  
-    public Elder(String elderId, String facilityId, String name, String nickname,
-                 String gender, LocalDate birthDate, String characterIconPath) {
-        this.elderId = elderId;
-        this.facilityId = facilityId;
+    public Elder(Integer adminId, String name, LocalDate birthDate, String gender,
+                 String nickname, String profileAvatar) {
+        this.adminId = adminId;
         this.name = name;
-        this.nickname = nickname;
-        this.gender = gender;
         this.birthDate = birthDate;
-        this.characterIconPath = characterIconPath;
+        this.gender = gender;
+        this.nickname = nickname;
+        this.profileAvatar = profileAvatar;
         this.active = true;
     }
  
-    public String getElderId() {
-        return elderId;
+    public Integer getSeniorId() {
+        return seniorId;
     }
  
-    public void setElderId(String elderId) {
-        this.elderId = elderId;
+    public void setSeniorId(Integer seniorId) {
+        this.seniorId = seniorId;
     }
  
-    public String getFacilityId() {
-        return facilityId;
+    public Integer getAdminId() {
+        return adminId;
     }
  
-    public void setFacilityId(String facilityId) {
-        this.facilityId = facilityId;
+    public void setAdminId(Integer adminId) {
+        this.adminId = adminId;
     }
  
     public String getName() {
@@ -59,12 +60,12 @@ public class Elder implements Serializable {
         this.name = name;
     }
  
-    public String getNickname() {
-        return nickname;
+    public LocalDate getBirthDate() {
+        return birthDate;
     }
  
-    public void setNickname(String nickname) {
-        this.nickname = nickname;
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
     }
  
     public String getGender() {
@@ -75,20 +76,20 @@ public class Elder implements Serializable {
         this.gender = gender;
     }
  
-    public LocalDate getBirthDate() {
-        return birthDate;
+    public String getNickname() {
+        return nickname;
     }
  
-    public void setBirthDate(LocalDate birthDate) {
-        this.birthDate = birthDate;
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
     }
  
-    public String getCharacterIconPath() {
-        return characterIconPath;
+    public String getProfileAvatar() {
+        return profileAvatar;
     }
  
-    public void setCharacterIconPath(String characterIconPath) {
-        this.characterIconPath = characterIconPath;
+    public void setProfileAvatar(String profileAvatar) {
+        this.profileAvatar = profileAvatar;
     }
  
     public boolean isActive() {
@@ -99,12 +100,20 @@ public class Elder implements Serializable {
         this.active = active;
     }
  
-    // 프로필 카드 등에 표시할 이름 (별명이 있으면 별명, 없으면 본명)
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+ 
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+ 
+    /** 프로필 카드 등에 표시할 이름 (별명이 있으면 별명, 없으면 본명) */
     public String getDisplayName() {
         return (nickname != null && !nickname.isBlank()) ? nickname : name;
     }
  
-    // S-00 초성 검색 버튼에서 사용: 표시 이름의 첫 글자 초성 반환
+    /** S-00 초성 검색 버튼에서 사용: 표시 이름의 첫 글자 초성 반환 */
     public String getInitialConsonant() {
         String display = getDisplayName();
         if (display == null || display.isEmpty()) {

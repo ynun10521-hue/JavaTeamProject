@@ -1,19 +1,20 @@
 package service;
  
+import dao.DBUtil;
+ 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+ 
 /**
- * 관리자 로그인 검증 서비스.
- * 클래스설계서 상 "AuthService.loginAdmin() → S-01 로그인 예외 처리(ID/PW/시설번호 불일치)"에 대응.
- *
- * 아직 DB/파일(FacilityDao) 연동 전이라, 관리자 계정을 임시로 하드코딩해뒀음.
- * 나중에 FacilityDao가 만들어지면 ADMIN_ID/ADMIN_PW/FACILITY_NO 상수 대신
- * facilityDao.findByFacilityNo(facilityNo) 같은 조회로 교체하면 됨. */
+ * 관리자 로그인 검증 서비스. DB의 user_admin 테이블(admin_id, facility_name, login_id, login_pw)로 검증함.
+ * 화면에서 입력받는 "시설번호"는 실제로는 user_admin의 PK인 admin_id 값임
+ * (예: 동의대 = admin_id 1, login_id "admin1").
+ */
 public class AuthService {
  
-    private static final String ADMIN_ID = "admin";
-    private static final String ADMIN_PW = "1234";
-    private static final String FACILITY_NO = "1001";
- 
-    /** 로그인 실패 사유를 구분해서 알려주기 위한 전용 예외 */
+    // 로그인 실패 사유를 구분해서 알려주기 위한 전용 예외
     public static class LoginException extends Exception {
         public LoginException(String message) {
             super(message);
@@ -22,28 +23,43 @@ public class AuthService {
  
     /**
      * 관리자 로그인 검증.
-     * 성공하면 그냥 정상 반환하고, 실패하면 사유가 담긴 LoginException을 던짐. */
-    public void loginAdmin(String id, String pw, String facilityNo) throws LoginException {
+     * 성공하면 로그인한 관리자의 admin_id를 반환하고, 실패하면 사유가 담긴 LoginException을 던짐.
+     */
+    public int loginAdmin(String id, String pw, String facilityNoText) throws LoginException {
         if (id == null || id.isBlank()) {
             throw new LoginException("ID를 입력해주세요.");
         }
         if (pw == null || pw.isBlank()) {
             throw new LoginException("비밀번호를 입력해주세요.");
         }
-        if (facilityNo == null || facilityNo.isBlank()) {
+        if (facilityNoText == null || facilityNoText.isBlank()) {
             throw new LoginException("시설번호를 입력해주세요.");
         }
  
-        if (!id.equals(ADMIN_ID)) {
-            throw new LoginException("존재하지 않는 ID입니다.");
+        int facilityNo;
+        try {
+            facilityNo = Integer.parseInt(facilityNoText.trim());
+        } catch (NumberFormatException ex) {
+            throw new LoginException("시설번호는 숫자로 입력해주세요.");
         }
-        if (!pw.equals(ADMIN_PW)) {
-            throw new LoginException("비밀번호가 일치하지 않습니다.");
+ 
+        String sql = "SELECT admin_id, login_pw FROM user_admin WHERE admin_id = ? AND login_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, facilityNo);
+            pstmt.setString(2, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (!rs.next()) {
+                    throw new LoginException("존재하지 않는 ID이거나 시설번호가 일치하지 않습니다.");
+                }
+                String dbPw = rs.getString("login_pw");
+                if (!pw.equals(dbPw)) {
+                    throw new LoginException("비밀번호가 일치하지 않습니다.");
+                }
+                return rs.getInt("admin_id");
+            }
+        } catch (SQLException e) {
+            throw new LoginException("DB 연결에 실패했습니다: " + e.getMessage());
         }
-        if (!facilityNo.equals(FACILITY_NO)) {
-            throw new LoginException("등록되지 않은 시설번호입니다.");
-        }
-        // 여기까지 왔으면 로그인 성공 (예외 없이 정상 종료)
     }
 }
- 
