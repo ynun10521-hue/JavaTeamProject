@@ -47,6 +47,10 @@ public class GameSelectPanel extends JPanel {
                 button.addActionListener(e -> {
                     mainFrame.showScreen("FLAG_GAME");
                 });
+            }else if (title.equals("집중 타겟")) {
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("FOCUS_GAME");
+                });
             }
             add(button);
         }
