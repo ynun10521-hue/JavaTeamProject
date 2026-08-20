@@ -16,11 +16,15 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
 
 public class ListMemoryPanel extends JPanel {
 	
 	private MemoryPanel memoryPanel;
 	private JPanel itemPanel;
+	private JLabel timerLabel;
+	private Timer timer;
+	private int elapsedSeconds = 0;
 	
 	Color mainGreen = new Color(46, 117, 89);
 	Color creamBg = new Color(250, 248, 242);
@@ -40,7 +44,7 @@ public class ListMemoryPanel extends JPanel {
 		
 		//바깥 여백
 		setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));//위, 왼쪽, 아래, 오른쪽 순서
-		innerPanel.setBorder(BorderFactory.createEmptyBorder(0, 250, 0, 250));//위, 왼쪽, 아래, 오른쪽 순서
+		innerPanel.setBorder(BorderFactory.createEmptyBorder(0, 70, 0, 250));//위, 왼쪽, 아래, 오른쪽 순서
 		
 		//제목 생성
 		JLabel titleLabel = new JLabel("물품 목록", SwingConstants.CENTER);
@@ -50,6 +54,16 @@ public class ListMemoryPanel extends JPanel {
 		JPanel titlePanel = new JPanel();
 		titlePanel.setBackground(creamBg);
 		titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 20, 0));
+		
+		//타이머 생성
+		timerLabel = new JLabel("00 : 00", SwingConstants.CENTER);
+		timerLabel.setFont(new Font("맑은 고딕", Font.BOLD, 36));
+		
+		//타이머 틀 생성
+		JPanel timerPanel = new JPanel(new BorderLayout());
+		timerPanel.setBackground(creamBg);
+		timerPanel.setPreferredSize(new Dimension(160, 100));
+		timerPanel.add(timerLabel, BorderLayout.NORTH);
 		
 		// 장보러 가기 버튼 생성
 		JButton shoppingBtn = new JButton("장보러 가기");
@@ -64,7 +78,7 @@ public class ListMemoryPanel extends JPanel {
 			
 			int result = JOptionPane.showOptionDialog(
 			    this,
-			    "목록 확인을 마치고 장보기를 시작하시겠습니까?",
+			    "목록 확인을 마치고 장보기를 시작하실건가요?",
 			    "알림",
 			    JOptionPane.YES_NO_OPTION,
 			    JOptionPane.QUESTION_MESSAGE,
@@ -74,6 +88,8 @@ public class ListMemoryPanel extends JPanel {
 			);
 		
 			if (result == 0) {
+				timer.stop();
+				memoryPanel.setMemoryTime(elapsedSeconds);
 			    memoryPanel.startShoppingScreen();
 			}
 		});
@@ -96,6 +112,7 @@ public class ListMemoryPanel extends JPanel {
 		innerPanel.add(itemPanel, BorderLayout.CENTER);
 		innerPanel.add(buttonPanel, BorderLayout.SOUTH);
 		
+		add(timerPanel, BorderLayout.WEST);
 		add(innerPanel, BorderLayout.CENTER);
 	}
 
@@ -157,5 +174,20 @@ public class ListMemoryPanel extends JPanel {
 	//ListMemoryPanel이 처음 만들어질 때 바로 실행되는 것을 방지
 	public void startList() {
 		createRandomList();
+		startTimer();
+	}
+	
+	private void startTimer() {
+	    elapsedSeconds = 0;
+	    timerLabel.setText("00 : 00");
+	    timer = new Timer(1000, e -> {
+	        elapsedSeconds++;
+
+	        int minute = elapsedSeconds / 60;
+	        int second = elapsedSeconds % 60;
+
+	        timerLabel.setText(String.format("%02d : %02d", minute, second));
+	    });
+	    timer.start();
 	}
 }

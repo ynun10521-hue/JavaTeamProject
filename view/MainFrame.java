@@ -65,9 +65,6 @@ public class MainFrame extends JFrame {
 
         // 집중타겟 게임
 
-        // 기억력 게임
-        MemoryPanel memoryPanel = new MemoryPanel();
-
         // 청기백기 게임(임시)
         FlagGamePanel flagGamePanel = new FlagGamePanel(this);
         
@@ -79,7 +76,6 @@ public class MainFrame extends JFrame {
         registerScreen(difficultyPanel, "DIFFICULTY");
 
         // 게임 등록
-        registerScreen(memoryPanel, "MEMORY_GAME"); // 기억력 게임
         registerScreen(flagGamePanel, "FLAG_GAME"); // 청기백기 게임
         
         // 3. 프로그램 시작 시 보여줄 화면[cite: 2]
@@ -100,6 +96,12 @@ public class MainFrame extends JFrame {
         showScreen("GAME_SCREEN");
     }
 
+    public void startMemoryGame() {
+    	MemoryPanel memoryPanel = new MemoryPanel(this);
+    	registerScreen(memoryPanel, "MEMORY_GAME");
+    	showScreen("MEMORY_GAME");
+    }
+    
     public void showScreen(String screenId) {
         cardLayout.show(screenContainer, screenId);
     }
