@@ -17,6 +17,7 @@ import game.focus.FocusPlayPanel;
 import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
 import game.memory.MemoryPanel;
+import game.word.WordGameContainer;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
@@ -62,6 +63,7 @@ public class MainFrame extends JFrame {
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
+        WordGameContainer wordGameContainer = new WordGameContainer(this);
 
         // 집중타겟 게임
 
@@ -77,6 +79,7 @@ public class MainFrame extends JFrame {
         registerScreen(gameSelectPanel, "GAME_SELECT");
         registerScreen(profileSelectPanel, "PROFILE_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
+        registerScreen(wordGameContainer, "WORD_GAME");
 
         // 게임 등록
         registerScreen(memoryPanel, "MEMORY_GAME"); // 기억력 게임
