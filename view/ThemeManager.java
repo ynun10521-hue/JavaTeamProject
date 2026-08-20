@@ -1,5 +1,139 @@
 package view;
 
+import javax.swing.*;
+import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
+
+/**
+ * 앱 전체 공용 디자인 토큰(색상/폰트) + 재사용 가능한 둥근 UI 부품 모음.
+ * 팀 확정 컬러 팔레트를 한 곳에 모아둬서, 나중에 디자인 바꿀 때 여기만 고치면 되게 함.
+ *
+ * RoundedPanel / RoundedLabel / RoundedButton은 다른 화면(로그인/대시보드/게임선택 등)에서도
+ * 그대로 갖다 써도 되는 공용 부품임. 예: new ThemeManager.RoundedButton("확인", ThemeManager.MAIN_GREEN, Color.WHITE)
+ */
 public class ThemeManager {
 
+    private ThemeManager() {
+    }
+
+    // ===== 색상 =====
+    public static final Color MAIN_GREEN = new Color(46, 117, 89);
+    public static final Color MAIN_GREEN_DARK = MAIN_GREEN.darker();
+    public static final Color CREAM_BG = new Color(250, 248, 242);
+    public static final Color DARK_BG = new Color(235, 230, 220);
+
+    public static final Color DF_GREEN = new Color(192, 227, 189);  // 쉬움 / 정답 이펙트
+    public static final Color DF_YELLOW = new Color(249, 227, 179); // 보통
+    public static final Color DF_RED = new Color(234, 176, 176);    // 어려움 / 오답 이펙트
+
+    public static final Color LINE_GRAY = new Color(219, 219, 219);
+    public static final Color TEXT_DARK = new Color(0x2b, 0x2b, 0x28);
+
+    // ===== 모서리 둥근 정도 =====
+    public static final int ARC_LARGE = 40; // 화면 전체를 감싸는 큰 카드용
+    public static final int ARC_MID = 22;   // 버튼/카드용
+    public static final int ARC_SMALL = 14; // 작은 타일용
+
+    // ===== 폰트 =====
+    public static final String FONT_NAME = "맑은 고딕";
+
+    // 자주 쓰는 크기 기준값 (화면마다 상황 봐서 titleFont(원하는크기)로 자유롭게 조절 가능)
+    public static final int SIZE_TITLE = 32;
+    public static final int SIZE_SUBTITLE = 22;
+    public static final int SIZE_BODY = 18;
+    public static final int SIZE_BUTTON = 20;
+
+    public static Font titleFont(int size) {
+        return new Font(FONT_NAME, Font.BOLD, size);
+    }
+
+    public static Font bodyFont(int size) {
+        return new Font(FONT_NAME, Font.PLAIN, size);
+    }
+
+    // ===================== 공용 둥근 UI 부품 =====================
+
+    /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 (카드/박스 감쌀 때 사용) */
+    public static class RoundedPanel extends JPanel {
+        private final Color bg;
+        private final Color borderColor;
+        private final int borderWidth;
+        private final int arc;
+
+        public RoundedPanel(Color bg, Color borderColor, int borderWidth, int arc) {
+            this.bg = bg;
+            this.borderColor = borderColor;
+            this.borderWidth = borderWidth;
+            this.arc = arc;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+            g2.setColor(bg);
+            g2.fill(new RoundRectangle2D.Double(0, 0, w, h, arc, arc));
+            if (borderColor != null && borderWidth > 0) {
+                g2.setStroke(new BasicStroke(borderWidth));
+                g2.setColor(borderColor);
+                g2.draw(new RoundRectangle2D.Double(borderWidth / 2.0, borderWidth / 2.0,
+                        w - borderWidth, h - borderWidth, arc, arc));
+            }
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    /** 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음) */
+    public static class RoundedLabel extends JLabel {
+        private Color bg;
+        private final int arc;
+
+        public RoundedLabel(String text, Color bg, int arc) {
+            super(text, SwingConstants.CENTER);
+            this.bg = bg;
+            this.arc = arc;
+            setOpaque(false);
+        }
+
+        public void setBg(Color c) {
+            this.bg = c;
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(bg);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    /** 배경/테두리까지 둥글게 채워 그리는 버튼 */
+    public static class RoundedButton extends JButton {
+        public RoundedButton(String text, Color bg, Color fg) {
+            super(text);
+            setFont(titleFont(SIZE_BUTTON));
+            setForeground(fg);
+            setBackground(bg);
+            setFocusPainted(false);
+            setContentAreaFilled(false);
+            setBorder(BorderFactory.createEmptyBorder(14, 34, 14, 34));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(getBackground());
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), ARC_MID, ARC_MID);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
 }

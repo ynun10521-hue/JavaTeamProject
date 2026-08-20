@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import view.MainFrame;
+
 public class MemoryPanel extends JPanel {
 
     private CardLayout cardLayout;
@@ -18,8 +20,11 @@ public class MemoryPanel extends JPanel {
     private ShoppingPanel shoppingPanel;
     private ResultPanel resultPanel;
     private int score;
+    private int shoppingTime;
+    private int memoryTime;
     private ArrayList<String> wrongItems;
     private ArrayList<String> missingItems;
+    private MainFrame mainFrame;
     
     private String[] allItems = {
     	"사과", "바나나", "우유", "계란", "빵", 
@@ -28,7 +33,9 @@ public class MemoryPanel extends JPanel {
     	"오렌지", "양파", "감자", "쌀", "세제"
     };
     
-    public MemoryPanel() {
+    public MemoryPanel(MainFrame mainFrame) {
+    	
+    	this.mainFrame = mainFrame;
     	
         setLayout(new BorderLayout());
 
@@ -113,6 +120,26 @@ public class MemoryPanel extends JPanel {
     //놓친 물품 목록 getter
     public ArrayList<String> getMissingItems() {
         return missingItems;
+    }
+    
+    //쇼핑 시간 setter
+    public void setShoppingTime(int shoppingTime) {
+    	this.shoppingTime = shoppingTime;
+    }
+    
+    //쇼핑 시간 getter
+    public int getShoppingTime() {
+    	return shoppingTime;
+    }
+    
+    //목록 암기 시간 setter
+    public void setMemoryTime(int memoryTime) {
+    	this.memoryTime = memoryTime;
+    }
+    
+    //목록 암기 시간 getter
+    public int getMemoryTime() {
+    	return memoryTime;
     }
     
     //난이도에 따른 목록 암기 물품 개수
@@ -227,16 +254,8 @@ public class MemoryPanel extends JPanel {
         }
     }
     
-    public static void main(String[] args) {
-    	//임시 실행용 코드(MainFrame 완성되면 없어도 됨)
-        JFrame frame = new JFrame("인지마루 v1.0");
-
-        frame.setSize(850, 550);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        frame.add(new MemoryPanel());
-
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
+    public void goToGameSelect() {
+    	resetGame();
+    	mainFrame.showScreen("GAME_SELECT");
     }
 }

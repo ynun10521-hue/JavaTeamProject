@@ -28,23 +28,27 @@ public class GameSelectPanel extends JPanel {
 			button.setFocusPainted(false);
 
 			if (title.equals("그림카드 짝 맞추기")) {
-				button.addActionListener(e -> {
-					// MainFrame의 카드 레이아웃 전환 메서드 호출
-					mainFrame.showScreen("DIFFICULTY");
-				});
-			} else if (title.equals("마트에서 장보기")) {
-				button.addActionListener(e -> {
-					mainFrame.showScreen("MEMORY_GAME");
-				});
-			} else if (title.equals("청기 백기")) {
-				button.addActionListener(e -> {
-					mainFrame.showScreen("FLAG_GAME");
-				});
-			} else if (title.equals("낱말 초성카드 맞추기")) {
-				button.addActionListener(e -> {
-					mainFrame.showScreen("WORD_GAME");
-				});
-			}
+                button.addActionListener(e -> {
+                    // MainFrame의 카드 레이아웃 전환 메서드 호출
+                    mainFrame.showScreen("DIFFICULTY");
+                });
+            } else if (title.equals("마트에서 장보기")) {
+                button.addActionListener(e -> {
+                    mainFrame.startMemoryGame();
+                });
+            } else if (title.equals("청기 백기")) {
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("FLAG_GAME");
+                });
+            } else if (title.equals("집중 타겟")) {
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("FOCUS_GAME");
+                });
+            } else if (title.equals("낱말 초성카드 맞추기")) {
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("WORD_GAME");
+                });
+            }
 
 			add(button);
 		}

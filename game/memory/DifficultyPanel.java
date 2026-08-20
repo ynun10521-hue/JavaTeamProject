@@ -2,11 +2,14 @@ package game.memory;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -49,13 +52,21 @@ public class DifficultyPanel extends JPanel {
         // 난이도 버튼 영역
         JPanel buttonPanel = new JPanel(new GridLayout(1, 3, 20, 0));
         buttonPanel.setBackground(creamBg);
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(40, 60, 100, 60));
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(40, 60, 180, 60));
 
         //난이도 버튼 생성
-        JButton easyBtn = new JButton("쉬움");
-        JButton normalBtn = new JButton("보통");
-        JButton hardBtn = new JButton("어려움");
-
+        JButton easyBtn = new JButton();
+        easyBtn.setLayout(new BorderLayout());
+        easyBtn.add(createDifficultyContent("쉬움", 3, 7), BorderLayout.CENTER);
+        
+        JButton normalBtn = new JButton();
+        normalBtn.setLayout(new BorderLayout());
+        normalBtn.add(createDifficultyContent("보통", 4, 10), BorderLayout.CENTER);
+        
+        JButton hardBtn = new JButton();
+        hardBtn.setLayout(new BorderLayout());
+        hardBtn.add(createDifficultyContent("어려움", 5, 12), BorderLayout.CENTER);
+        
         //난이도 버튼 색깔지정
         easyBtn.setBackground(dfGreen);
         normalBtn.setBackground(dfYellow);
@@ -99,5 +110,35 @@ public class DifficultyPanel extends JPanel {
         innerPanel.add(buttonPanel, BorderLayout.CENTER);
 		
 		add(innerPanel, BorderLayout.CENTER);
+	}
+	
+	private JPanel createDifficultyContent(String difficulty, int listCount, int shelfCount) {
+
+	    JPanel panel = new JPanel();
+	    panel.setOpaque(false);
+	    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+	    // 난이도 이름
+	    JLabel difficultyLabel = new JLabel(difficulty);
+	    difficultyLabel.setFont(new Font("맑은 고딕", Font.BOLD, 30));
+	    difficultyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+	    // 목록 물품 개수
+	    JLabel listLabel = new JLabel("목록 물품 : " + listCount + "개");
+	    listLabel.setFont(new Font("맑은 고딕", Font.PLAIN, 18));
+	    listLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+	    // 진열대 물품 개수
+	    JLabel shelfLabel = new JLabel("진열대 물품 : " + shelfCount + "개");
+	    shelfLabel.setFont(new Font("맑은 고딕", Font.PLAIN, 18));
+	    shelfLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+	    panel.add(difficultyLabel);
+	    panel.add(Box.createVerticalStrut(15));
+	    panel.add(listLabel);
+	    panel.add(Box.createVerticalStrut(5));
+	    panel.add(shelfLabel);
+
+	    return panel;
 	}
 }

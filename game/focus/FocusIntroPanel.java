@@ -22,7 +22,7 @@ public class FocusIntroPanel extends JPanel {
                 "<html><center>집중 타겟은 제시된 그림과 <br>같은 그림을 <b>모두</b> 선택하는 게임!<br><br>"
                         + "제한 시간 안에 목표 개수를 다 찾으면 <b>성공!</b></center></html>",
                 SwingConstants.CENTER);
-        rule.setFont(new Font("맑은 고딕", Font.PLAIN, 40));
+        rule.setFont(new Font("맑은 고딕", Font.PLAIN, 30));
         rule.setForeground(COLOR_TEXT);
  
         JPanel ruleWrap = new JPanel(new GridBagLayout());

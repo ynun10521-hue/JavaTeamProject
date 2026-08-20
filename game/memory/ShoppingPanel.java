@@ -12,14 +12,19 @@ import java.util.Collections;
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
 
 public class ShoppingPanel extends JPanel {
 
+	private Timer timer;
+	private int elapsedSeconds = 0;
 	private JPanel shelfPanel;
 	private JPanel basketPanel;
+	private JLabel timerLabel;
 	private MemoryPanel memoryPanel;
 	private ArrayList<String> shelfItems = new ArrayList<>();
 	private ArrayList<String> cartItems = new ArrayList<>();
@@ -54,7 +59,7 @@ public class ShoppingPanel extends JPanel {
 			Object[] options = {"네", "아니요"};
 			int result = JOptionPane.showOptionDialog(
 			    this,
-			    "선택을 완료하고 결과를 확인하시겠습니까?",
+			    "선택을 완료하고 결과를 확인하실건가요?",
 			    "알림",
 			    JOptionPane.YES_NO_OPTION,
 			    JOptionPane.QUESTION_MESSAGE,
@@ -63,16 +68,22 @@ public class ShoppingPanel extends JPanel {
 			    null
 			);
 			if (result == 0) {
+				timer.stop();
+				memoryPanel.setShoppingTime(elapsedSeconds);
 				calculateResult();
 			    memoryPanel.showResultScreen();
 			}
 		});
 		//장보기 버튼용 패널
-		JPanel resultButtonPanel = new JPanel();
+		JPanel resultButtonPanel = new JPanel(new GridLayout(2, 1, 0, 10));
 		resultButtonPanel.setBackground(creamBg);
 		resultButtonPanel.setBorder(
-		    BorderFactory.createEmptyBorder(15, 0, 10, 0)
+		    BorderFactory.createEmptyBorder(0, 20, 0, 20)
 		);
+		
+		//타이머 생성
+		timerLabel = new JLabel("00 : 00", SwingConstants.CENTER);
+		timerLabel.setFont(new Font("맑은 고딕", Font.BOLD, 36));
 		
 		// 바구니 생성
 		basketPanel = new JPanel();
@@ -115,6 +126,7 @@ public class ShoppingPanel extends JPanel {
 		innerPanel.add(gameAreaPanel, BorderLayout.CENTER);
 
 		// 장보기 완료 버튼을 패널 안에 배치
+		resultButtonPanel.add(timerLabel);
 		resultButtonPanel.add(resultBtn);
 		
 		// 내부 화면을 ShoppingPanel에 추가
@@ -345,6 +357,23 @@ public class ShoppingPanel extends JPanel {
 	public void startShopping() {
 		createShelfItems();
 		createBasket();
+		startTimer();
+	}
+	
+	//타이머 시간 기능
+	private void startTimer() {
+	    elapsedSeconds = 0;
+	    timerLabel.setText("00 : 00");
+	    timer = new Timer(1000, e -> {
+
+	        elapsedSeconds++;
+
+	        int minute = elapsedSeconds / 60;
+	        int second = elapsedSeconds % 60;
+
+	        timerLabel.setText(String.format("%02d : %02d", minute, second));
+	    });
+	    timer.start();
 	}
 	
 	//진열대, 바구니 목록 초기화

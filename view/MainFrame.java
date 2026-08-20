@@ -66,10 +66,7 @@ public class MainFrame extends JFrame {
         WordGameContainer wordGameContainer = new WordGameContainer(this);
 
         // 집중타겟 게임
-
-        // 기억력 게임
-        MemoryPanel memoryPanel = new MemoryPanel();
-
+        FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         // 청기백기 게임(임시)
         FlagGamePanel flagGamePanel = new FlagGamePanel(this);
         
@@ -82,9 +79,8 @@ public class MainFrame extends JFrame {
         registerScreen(wordGameContainer, "WORD_GAME");
 
         // 게임 등록
-        registerScreen(memoryPanel, "MEMORY_GAME"); // 기억력 게임
         registerScreen(flagGamePanel, "FLAG_GAME"); // 청기백기 게임
-        
+        registerScreen(focusPanel.getPanel(), "FOCUS_GAME"); // 집중 타겟 게임
         // 3. 프로그램 시작 시 보여줄 화면[cite: 2]
         // (주의: 로그인 화면부터 시작하게 설정함. 바로 게임을 보고 싶다면 "DIFFICULTY"로 수정하세요!)
         showScreen("ADMIN_LOGIN");
@@ -103,6 +99,12 @@ public class MainFrame extends JFrame {
         showScreen("GAME_SCREEN");
     }
 
+    public void startMemoryGame() {
+    	MemoryPanel memoryPanel = new MemoryPanel(this);
+    	registerScreen(memoryPanel, "MEMORY_GAME");
+    	showScreen("MEMORY_GAME");
+    }
+    
     public void showScreen(String screenId) {
         cardLayout.show(screenContainer, screenId);
     }

@@ -1,5 +1,5 @@
 package game.focus;
- 
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
@@ -7,29 +7,30 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
- 
+
 import static game.focus.FocusUiComponents.*;
- 
+
 /**
  * G1. 집중 타겟 - 컨트롤러.
  * CardLayout으로 인트로/난이도/플레이/결과 4개 화면(각각 별도 클래스)을 전환하고,
  * 게임 진행 로직(타일 채우기, 정오답 판정, 타이머, 점수 계산)을 전부 여기서 관리함.
  * 각 화면 패널(FocusPlayPanel, FocusResultPanel 등)은 UI 뼈대만 갖고 있고,
- * 이 컨트롤러가 그 안의 라벨/격자 패널 필드를 직접 갱신하는 방식으로 동작함. */
+ * 이 컨트롤러가 그 안의 라벨/격자 패널 필드를 직접 갱신하는 방식으로 동작함.
+ */
 public class FocusPanel {
- 
-    // 난이도 정의: 격자 크기, 제한시간, 목표 개수, 색상
+
+    /** 난이도 정의: 격자 크기, 제한시간, 목표 개수, 색상 */
     public enum Difficulty {
         EASY("쉬움", 3, 30, 10, DIFF_EASY),
         NORMAL("보통", 4, 30, 15, DIFF_NORMAL),
         HARD("어려움", 5, 25, 20, DIFF_HARD);
- 
+
         final String label;
         final int gridSize;
         final int timeLimitSec;
         final int targetCount;
         final Color color;
- 
+
         Difficulty(String label, int gridSize, int timeLimitSec, int targetCount, Color color) {
             this.label = label;
             this.gridSize = gridSize;
@@ -38,22 +39,22 @@ public class FocusPanel {
             this.color = color;
         }
     }
- 
+
     private static final int SCORE_CORRECT = 10;
     private static final int SCORE_WRONG = -5;
- 
-    // 아이템 풀 (이클립스 프로젝트 구조 기준: /images/...)
+
+    // 아이템 풀 (실제 리소스 폴더: src/images/images.focusgame/*.png)
     private static final String[][] ITEM_POOL = {
-            {"사과", "/images/apple.png"}, {"바나나", "/images/banana.png"}, {"맥주", "/images/beer.png"},
-            {"비빔밥", "/images/bibimbap.png"}, {"치킨", "/images/chicken.png"}, {"커피", "/images/coffee.png"},
-            {"햄버거", "/images/hamberger.png"}, {"라면", "/images/ramen.png"}, {"소주", "/images/soju.png"}, {"수박", "/images/watermelon.png"}
+            {"사과", "/images/images.focusgame/apple.png"}, {"바나나", "/images/images.focusgame/banana.png"}, {"맥주", "/images/images.focusgame/beer.png"},
+            {"비빔밥", "/images/images.focusgame/bibimbap.png"}, {"치킨", "/images/images.focusgame/chicken.png"}, {"커피", "/images/images.focusgame/coffee.png"},
+            {"햄버거", "/images/images.focusgame/hamberger.png"}, {"라면", "/images/images.focusgame/ramen.png"}, {"소주", "/images/images.focusgame/soju.png"}, {"수박", "/images/images.focusgame/watermelon.png"}
     };
- 
+
     private final JPanel cardContent = new JPanel(new CardLayout());
     private final Runnable onExit;
     private final Random random = new Random();
     private final Map<Difficulty, Integer> highScoreMap = new HashMap<>();
- 
+
     Difficulty difficulty = Difficulty.NORMAL;
     String targetName;
     String targetImagePath;
@@ -66,56 +67,56 @@ public class FocusPanel {
     Timer countdownTimer;
     boolean cleared = false;
     int targetsSpawnedSoFar; // 지금까지 판에 등장시킨 목표그림 누적 개수(스폰 총량 제한용)
- 
+
     private final FocusIntroPanel introPanel;
     private final FocusDifficultyPanel difficultyPanel;
     private final FocusPlayPanel playPanel;
     private final FocusResultPanel resultPanel;
- 
+
     public FocusPanel(Runnable onExit) {
         this.onExit = onExit;
         cardContent.setOpaque(false);
- 
+
         introPanel = new FocusIntroPanel(this);
         difficultyPanel = new FocusDifficultyPanel(this);
         playPanel = new FocusPlayPanel(this);
         resultPanel = new FocusResultPanel(this);
- 
+
         cardContent.add(introPanel, "INTRO");
         cardContent.add(difficultyPanel, "DIFFICULTY");
         cardContent.add(playPanel, "PLAY");
         cardContent.add(resultPanel, "RESULT");
     }
- 
-    // 바깥 창 배경(회색톤) + 크림색 둥근 카드(테두리 #EBE6DC)로 감싼 최종 패널
+
+    /** 바깥 창 배경(회색톤) + 크림색 둥근 카드(테두리 #EBE6DC)로 감싼 최종 패널 */
     public JPanel getPanel() {
         JPanel outer = new JPanel(new BorderLayout());
         outer.setBackground(COLOR_OUTER_BG);
         outer.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
- 
+
         RoundedPanel roundedCard = new RoundedPanel(COLOR_BG, COLOR_CARD, 3, ARC_LARGE);
         roundedCard.setLayout(new BorderLayout());
         roundedCard.add(cardContent, BorderLayout.CENTER);
- 
+
         outer.add(roundedCard, BorderLayout.CENTER);
         return outer;
     }
- 
+
     void showCard(String name) {
         ((CardLayout) cardContent.getLayout()).show(cardContent, name);
     }
- 
-    // 결과 화면의 "다른 게임" 버튼 -> 게임 선택 화면으로 나가기
+
+    /** 결과 화면의 "다른 게임" 버튼 -> 게임 선택 화면으로 나가기 */
     void onOtherGameClicked() {
         if (onExit != null) onExit.run();
     }
- 
-    // 결과 화면의 "다시하기" 버튼 -> 같은 난이도로 재시작
+
+    /** 결과 화면의 "다시하기" 버튼 -> 난이도부터 다시 선택하게 이동 */
     void onRestartClicked() {
-        initGame(difficulty);
+        showCard("DIFFICULTY");
     }
- 
-    // 난이도 선택 시 호출: 해당 난이도로 게임을 초기화하고 플레이 화면으로 전환
+
+    /** 난이도 선택 시 호출: 해당 난이도로 게임을 초기화하고 플레이 화면으로 전환 */
     void initGame(Difficulty d) {
         difficulty = d;
         score = 0;
@@ -124,22 +125,22 @@ public class FocusPanel {
         timeLeft = d.timeLimitSec;
         cleared = false;
         targetsSpawnedSoFar = 0;
- 
+
         int gridSize = d.gridSize;
         int cellCount = gridSize * gridSize;
         tiles = new RoundedTileButton[cellCount];
         tileName = new String[cellCount];
- 
+
         String[] targetItem = ITEM_POOL[random.nextInt(ITEM_POOL.length)];
         targetName = targetItem[0];
         targetImagePath = targetItem[1];
- 
+
         ImageIcon bigTargetIcon = getItemIcon(targetImagePath, 90, 90);
         playPanel.targetImageLabel.setIcon(bigTargetIcon);
         playPanel.guideLabel.setText(targetName + particleEulReul(targetName) + " 모두 찾으세요!");
- 
+
         updateStatusLabel();
- 
+
         playPanel.gridPanel.removeAll();
         playPanel.gridPanel.setLayout(new GridLayout(gridSize, gridSize, 12, 12));
         for (int i = 0; i < cellCount; i++) {
@@ -149,11 +150,11 @@ public class FocusPanel {
             tiles[i] = tile;
             playPanel.gridPanel.add(tile);
         }
- 
+
         // 처음 등장시킬 목표그림 개수: 쉬움은 1개, 보통/어려움은 1~2개 (총 스폰 예산=targetCount를 넘지 않게)
         int initialSpawnCount = (difficulty == Difficulty.EASY) ? 1 : (1 + random.nextInt(2));
         initialSpawnCount = Math.min(initialSpawnCount, difficulty.targetCount);
- 
+
         List<Integer> targetIndices = new ArrayList<>();
         while (targetIndices.size() < initialSpawnCount) {
             int randIdx = random.nextInt(cellCount);
@@ -162,17 +163,17 @@ public class FocusPanel {
             }
         }
         targetsSpawnedSoFar += targetIndices.size();
- 
+
         for (int i = 0; i < cellCount; i++) {
             assignRandomItemToTile(i, targetIndices.contains(i));
         }
         ensureAtLeastOneTarget();
- 
+
         playPanel.gridPanel.revalidate();
         playPanel.gridPanel.repaint();
- 
+
         updateClockLabel();
- 
+
         if (countdownTimer != null && countdownTimer.isRunning()) {
             countdownTimer.stop();
         }
@@ -186,10 +187,10 @@ public class FocusPanel {
             }
         });
         countdownTimer.start();
- 
+
         showCard("PLAY");
     }
- 
+
     private ImageIcon getItemIcon(String path, int width, int height) {
         java.net.URL imgURL = getClass().getResource(path);
         if (imgURL != null) {
@@ -201,13 +202,13 @@ public class FocusPanel {
             return null;
         }
     }
- 
-    // 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 로직 적용)
+
+    /** 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 로직 적용) */
     private void assignRandomItemToTile(int index, boolean forceTarget) {
         String name;
         String imagePath;
         int gridSize = difficulty.gridSize;
- 
+
         if (forceTarget) {
             name = targetName;
             imagePath = targetImagePath;
@@ -221,16 +222,16 @@ public class FocusPanel {
                 attempts++;
             } while (name.equals(targetName) || (isAdjacentDuplicate(index, name, gridSize) && attempts < 20));
         }
- 
+
         tileName[index] = name;
         int iconSize = 80 - (gridSize - 3) * 15;
         ImageIcon icon = getItemIcon(imagePath, iconSize, iconSize);
- 
+
         tiles[index].setText("");
         tiles[index].setIcon(icon);
         tiles[index].setBackground(COLOR_CARD);
     }
- 
+
     private boolean isAdjacentDuplicate(int index, String candidateName, int gridSize) {
         int row = index / gridSize;
         int col = index % gridSize;
@@ -248,7 +249,7 @@ public class FocusPanel {
         }
         return false;
     }
- 
+
     private void ensureAtLeastOneTarget() {
         int currentTargetCount = 0;
         for (String name : tileName) {
@@ -260,10 +261,10 @@ public class FocusPanel {
             targetsSpawnedSoFar++;
         }
     }
- 
+
     private void onTileClicked(int index) {
         if (countdownTimer == null || !countdownTimer.isRunning()) return;
- 
+
         boolean isCorrect = targetName.equals(tileName[index]);
         if (isCorrect) {
             score += SCORE_CORRECT;
@@ -273,31 +274,31 @@ public class FocusPanel {
             wrongCount++;
         }
         updateStatusLabel();
- 
+
         // 1) 먼저 정답=초록 / 오답=빨강(분홍) 색으로 잠깐 표시
         RoundedTileButton clicked = tiles[index];
         clicked.setBackground(isCorrect ? COLOR_CORRECT : COLOR_WARN);
         clicked.setEnabled(false);
- 
+
         // 2) 플래시가 눈에 보인 뒤(300ms) 처리 — 오답이면 다른 함정 그림으로, 정답이면 스폰 로직까지 진행
         Timer flashTimer = new Timer(300, e -> {
             clicked.setEnabled(true);
- 
+
             if (!isCorrect) {
                 assignRandomItemToTile(index, false);
                 return;
             }
- 
+
             if (correctCount >= difficulty.targetCount) {
                 countdownTimer.stop();
                 cleared = true;
                 endGame();
                 return;
             }
- 
+
             // 클릭한 칸은 함정 그림으로 비움 (같은 자리에 다시 정답이 뜨는 건 아래 스폰 로직이 담당)
             assignRandomItemToTile(index, false);
- 
+
             // 목표(정답) 그림을 새로 몇 개 더 등장시킬지 결정
             // 총 스폰 예산 = 목표 개수(targetCount) + 지금까지 틀린 횟수(wrongCount) -> 안 틀리면 딱 목표개수만큼만 등장
             int budget = difficulty.targetCount + wrongCount;
@@ -305,7 +306,7 @@ public class FocusPanel {
             if (remainingBudget > 0) {
                 int desired = (difficulty == Difficulty.EASY) ? 1 : (1 + random.nextInt(2)); // 쉬움=1개, 보통/어려움=1~2개
                 int spawnCount = Math.min(desired, remainingBudget);
- 
+
                 List<Integer> chosen = new ArrayList<>();
                 int guard = 0;
                 while (chosen.size() < spawnCount && guard < 50) {
@@ -318,14 +319,14 @@ public class FocusPanel {
                 }
                 targetsSpawnedSoFar += chosen.size();
             }
- 
+
             ensureAtLeastOneTarget();
         });
         flashTimer.setRepeats(false);
         flashTimer.start();
     }
- 
-    // 단어의 마지막 글자 받침 유무로 "을"/"를" 조사를 판별
+
+    /** 단어의 마지막 글자 받침 유무로 "을"/"를" 조사를 판별 */
     private String particleEulReul(String word) {
         if (word == null || word.isEmpty()) return "을";
         char last = word.charAt(word.length() - 1);
@@ -335,34 +336,75 @@ public class FocusPanel {
         }
         return "을";
     }
- 
+
     private void updateClockLabel() {
         playPanel.clockLabel.setText("남은시간: " + timeLeft);
     }
- 
+
     private void updateStatusLabel() {
         playPanel.statusLabel.setText(
                 "점수 " + score + " · " + correctCount + "/" + difficulty.targetCount + " 찾음 · 오답 " + wrongCount);
     }
- 
-    // G1-03 결과 화면: 난이도 상관없이 100점 만점으로 환산해서 표시
+
+    /** G1-03 결과 화면: 난이도 상관없이 100점 만점으로 환산해서 표시 */
     private void endGame() {
         int maxRawForDifficulty = difficulty.targetCount * SCORE_CORRECT;
         int displayScore = Math.max(0, Math.min(100, Math.round(score * 100f / maxRawForDifficulty)));
- 
+
         int previousHighScore = highScoreMap.getOrDefault(difficulty, 0);
         int highScore = Math.max(previousHighScore, displayScore);
         highScoreMap.put(difficulty, highScore);
- 
+
         resultPanel.resultDifficultyBadge.setText("난이도 " + difficulty.label);
         resultPanel.resultDifficultyBadge.setBg(difficulty.color);
- 
+
         // 막대그래프 축은 항상 100점 고정 -> 99점이어도 막대 끝~100 사이에 짧은 연결선이 항상 보임
         resultPanel.resultChart.setValues(displayScore, highScore, 100, difficulty.color);
- 
+
+        saveScoreToDB(score, displayScore);
+
         showCard("RESULT");
     }
- 
+
+    // TODO: game_master 테이블에서 "집중 타겟"의 실제 game_id 확인해서 교체 (그림맞추기=1로 확인됨)
+    private static final int FOCUS_GAME_ID = 2;
+
+    /** play_record 테이블에 이번 판 결과 저장 (그림카드 짝맞추기 게임과 같은 방식) */
+    private void saveScoreToDB(int rawScore, int convertedScore) {
+        model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
+        if (currentElder == null || currentElder.getSeniorId() == null) {
+            System.out.println("[FocusPanel] 선택된 어르신이 없어서 기록을 저장하지 않음(단독 실행 테스트 등)");
+            return;
+        }
+
+        String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, "
+                + "error_count, base_score, final_score, converted_score, is_valid, played_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            int diffCode = difficulty.ordinal() + 1; // EASY=1, NORMAL=2, HARD=3 (그림맞추기 게임과 동일한 규칙)
+            int elapsedSec = Math.max(0, difficulty.timeLimitSec - timeLeft);
+
+            pstmt.setInt(1, currentElder.getSeniorId());
+            pstmt.setInt(2, FOCUS_GAME_ID);
+            pstmt.setInt(3, diffCode);
+            pstmt.setInt(4, elapsedSec);
+            pstmt.setInt(5, correctCount);
+            pstmt.setInt(6, wrongCount);
+            pstmt.setInt(7, rawScore);
+            pstmt.setInt(8, rawScore);
+            pstmt.setInt(9, convertedScore);
+
+            pstmt.executeUpdate();
+            System.out.println("[FocusPanel] 점수 저장 성공!");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("[FocusPanel] 점수 저장 실패: " + e.getMessage());
+        }
+    }
+
     // ===================== 단독 실행 테스트용 main =====================
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -370,7 +412,7 @@ public class FocusPanel {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(1160, 900);
             frame.setLocationRelativeTo(null);
- 
+
             FocusPanel game = new FocusPanel(
                     () -> JOptionPane.showMessageDialog(frame, "게임 선택 화면(S-12)으로 이동 (아직 미구현)")
             );
@@ -379,4 +421,3 @@ public class FocusPanel {
         });
     }
 }
- 
