@@ -9,14 +9,19 @@ import javax.swing.SwingConstants;
 public class AdminDashboardPanel extends JPanel {
 
     public AdminDashboardPanel(MainFrame mainFrame) {
-        // 1. 전체 패널을 그리드로 정렬 (버튼 사이 간격 넉넉하게)
-        setLayout(new GridLayout(2, 3, 24, 24));
+        // 바깥배경생성
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // MainFrame에서 지정한 크림색 배경 적용
-        setBackground(mainFrame.creamBg);
+        // 전체를 크림색 둥근 카드로 감쌈
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        // 1. 버튼 6개를 그리드로 정렬 (버튼 사이 간격 넉넉하게)
+        card.setLayout(new GridLayout(2, 3, 24, 24));
 
         // 화면 가장자리 여백 (제 게임 FocusDifficultyPanel과 동일한 톤)
-        setBorder(javax.swing.BorderFactory.createEmptyBorder(40, 50, 50, 50));
+        card.setBorder(javax.swing.BorderFactory.createEmptyBorder(40, 50, 50, 50));
 
         // 버튼에 들어갈 텍스트 배열 정의
         String[] buttonTitles = {
@@ -47,7 +52,9 @@ public class AdminDashboardPanel extends JPanel {
                 });
             }
 
-            add(button);
+            card.add(button);
         }
+
+        add(card, BorderLayout.CENTER);
     }
 }
