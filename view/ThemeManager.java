@@ -136,4 +136,26 @@ public class ThemeManager {
             super.paintComponent(g);
         }
     }
+
+    /** 배경만 둥글게 채워주는 버튼 (안에 직접 레이아웃/컴포넌트를 넣고 싶을 때 사용 - 예: 난이도 카드) */
+    public static class RoundedCardButton extends JButton {
+        private final int arc;
+
+        public RoundedCardButton(int arc) {
+            this.arc = arc;
+            setFocusPainted(false);
+            setContentAreaFilled(false);
+            setBorderPainted(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(getBackground());
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
 }
