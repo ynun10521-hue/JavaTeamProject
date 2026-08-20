@@ -10,23 +10,24 @@ import java.util.List;
 import java.util.Random;
 
 import model.Difficulty;
+import view.ThemeManager;
 
 public class WordGamePanel extends JPanel {
 
-	// 🌟 게임 종료 신호와 점수를 메인 화면으로 전달할 리스너
+    // 🌟 게임 종료 신호와 점수를 메인 화면으로 전달할 리스너
     public interface WordGameListener {
         void onGameOver(int score);
     }
-    
+
     private WordGameListener gameListener;
 
     public void setGameListener(WordGameListener listener) {
         this.gameListener = listener;
     }
-    
+
     class WordData {
-        String imagePath; 
-        String answer;    
+        String imagePath;
+        String answer;
 
         public WordData(String imagePath, String answer) {
             this.imagePath = imagePath;
@@ -38,46 +39,50 @@ public class WordGamePanel extends JPanel {
     private List<WordData> objPool = new ArrayList<>();
     private List<WordData> sokPool = new ArrayList<>();
     private List<WordData> sajaPool = new ArrayList<>();
-    
+
     private JLayeredPane layeredPane = new JLayeredPane();
-    
+
     private JPanel infoPanel = new JPanel(new BorderLayout());
     private JLabel progressLabel = new JLabel("문제: 1 / 10");
     private JLabel timeLabel = new JLabel("남은 시간: 120초");
 
-    private JPanel mainPanel = new JPanel(new BorderLayout());
-    private JPanel questionPanel = new JPanel(new BorderLayout()); 
-    private JPanel answerPanel = new JPanel();   
-    private JPanel choicePanel = new JPanel();   
-    private JPanel bottomContainer = new JPanel(new BorderLayout()); 
+    // 🌟 게임 콘텐츠를 담는 카드 배경을 둥근 크림색 카드로 교체 (그 외 이 필드를 쓰는 로직은 전혀 안 건드림)
+    private JPanel mainPanel = new ThemeManager.RoundedPanel(
+            ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+    private JPanel questionPanel = new JPanel(new BorderLayout());
+    private JPanel answerPanel = new JPanel();
+    private JPanel choicePanel = new JPanel();
+    private JPanel bottomContainer = new JPanel(new BorderLayout());
 
     private JPanel feedbackPanel = new JPanel(new BorderLayout());
     private JLabel feedbackLabel = new JLabel("", SwingConstants.CENTER);
 
     private JLabel imageLabel = new JLabel("", SwingConstants.CENTER);
-    private Image currentImage; 
+    private Image currentImage;
 
     private static final String DECOY_CHARS = "가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호기니디리미비시이지치키티피히구누두루무부수우주추쿠투푸후";
-    
-    private final int MAX_QUESTIONS = 10;          
-    private List<WordData> problemList = new ArrayList<>(); 
-    private int currentQuestionIndex = 0;          
-    private int correctCount = 0;                  
-    private int wrongCount = 0; 
+
+    private final int MAX_QUESTIONS = 10;
+    private List<WordData> problemList = new ArrayList<>();
+    private int currentQuestionIndex = 0;
+    private int correctCount = 0;
+    private int wrongCount = 0;
     private int currentAttempt = 0;
     private int retryCount = 0;
-    
-    private Timer gameTimer;                       
-    private int timeLeft = 120;                    
-    private boolean isGameOver = false;            
 
-    private WordData currentProblem; 
-    private String currentAnswer = ""; 
-    private List<String> userInputList = new ArrayList<>(); 
+    private Timer gameTimer;
+    private int timeLeft = 120;
+    private boolean isGameOver = false;
+
+    private WordData currentProblem;
+    private String currentAnswer = "";
+    private List<String> userInputList = new ArrayList<>();
     private Difficulty currentDifficulty;
 
     public WordGamePanel() {
         setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG); // 🌟 카드 모서리가 둥글게 깎이는 부분에 비치는 바깥 배경색
+        mainPanel.setLayout(new BorderLayout()); // 🌟 RoundedPanel로 바뀌면서 레이아웃을 따로 지정해줌
         layeredPane.setPreferredSize(new Dimension(800, 600));
         add(layeredPane, BorderLayout.CENTER);
 
@@ -89,8 +94,8 @@ public class WordGamePanel extends JPanel {
         timeLabel.setForeground(Color.RED);
 
         // --- 배경색 세팅 ---
-        Color lightYellowBg = new Color(255, 253, 231); 
-        mainPanel.setBackground(lightYellowBg);
+        Color lightYellowBg = ThemeManager.CREAM_BG;
+        ((ThemeManager.RoundedPanel) mainPanel).setBg(lightYellowBg);
         questionPanel.setBackground(lightYellowBg);
         answerPanel.setBackground(lightYellowBg);
         choicePanel.setBackground(lightYellowBg);
@@ -101,22 +106,22 @@ public class WordGamePanel extends JPanel {
         bottomContainer.add(choicePanel, BorderLayout.CENTER);
 
         mainPanel.add(infoPanel, BorderLayout.NORTH);
-        mainPanel.add(questionPanel, BorderLayout.CENTER); 
+        mainPanel.add(questionPanel, BorderLayout.CENTER);
         mainPanel.add(bottomContainer, BorderLayout.SOUTH);
-        mainPanel.setBounds(0, 0, 800, 600); 
+        mainPanel.setBounds(0, 0, 800, 600);
 
         // --- [2층] 정오답 피드백 화면 세팅 ---
-        feedbackPanel.setBounds(0, 0, 800, 600); 
-        feedbackPanel.setOpaque(false); 
+        feedbackPanel.setBounds(0, 0, 800, 600);
+        feedbackPanel.setOpaque(false);
         feedbackPanel.add(feedbackLabel, BorderLayout.CENTER);
-        feedbackPanel.setVisible(false); 
+        feedbackPanel.setVisible(false);
 
-        layeredPane.add(mainPanel, Integer.valueOf(0)); 
-        layeredPane.add(feedbackPanel, Integer.valueOf(1)); 
+        layeredPane.add(mainPanel, Integer.valueOf(0));
+        layeredPane.add(feedbackPanel, Integer.valueOf(1));
 
         initGameTimer();
         initDataPools(); // 🌟 데이터 풀 초기화
-        
+
         this.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
@@ -124,7 +129,7 @@ public class WordGamePanel extends JPanel {
                 int newHeight = getHeight();
                 mainPanel.setBounds(0, 0, newWidth, newHeight);
                 feedbackPanel.setBounds(0, 0, newWidth, newHeight);
-                adjustUIForScreenSize(); 
+                adjustUIForScreenSize();
             }
         });
     }
@@ -178,7 +183,7 @@ public class WordGamePanel extends JPanel {
         sajaPool.add(new WordData("images/images.wordgame/saja/two_birds.png", "일석이조"));
         sajaPool.add(new WordData("images/images.wordgame/saja/reap_sow.png", "자업자득"));
         sajaPool.add(new WordData("images/images.wordgame/saja/three_days.png", "작심삼일"));
-        sajaPool.add(new WordData("images/images.wordgame/saja/horse_mountain.png", "주마간산")); 
+        sajaPool.add(new WordData("images/images.wordgame/saja/horse_mountain.png", "주마간산"));
         sajaPool.add(new WordData("images/images.wordgame/saja/other_stone.png", "타산지석"));
     }
 
@@ -187,9 +192,9 @@ public class WordGamePanel extends JPanel {
         int h = getHeight();
         if (w == 0 || h == 0) return;
 
-        int paddingX = w / 10; 
+        int paddingX = w / 10;
         choicePanel.setBorder(BorderFactory.createEmptyBorder(20, paddingX, 40, paddingX));
-        
+
         int titleFontSize = Math.max(20, w / 50);
         progressLabel.setFont(new Font("맑은 고딕", Font.BOLD, titleFontSize));
         timeLabel.setFont(new Font("맑은 고딕", Font.BOLD, titleFontSize));
@@ -197,7 +202,7 @@ public class WordGamePanel extends JPanel {
         int btnFontSize = Math.max(36, w / 35);
         for (Component c : choicePanel.getComponents()) {
             c.setFont(new Font("맑은 고딕", Font.BOLD, btnFontSize));
-            c.setPreferredSize(null); 
+            c.setPreferredSize(null);
         }
 
         int slotFontSize = Math.max(40, w / 30);
@@ -211,7 +216,7 @@ public class WordGamePanel extends JPanel {
         if (currentImage != null) {
             int originalW = currentImage.getWidth(null);
             int originalH = currentImage.getHeight(null);
-            
+
             if (originalW > 0 && originalH > 0) {
                 // 1. 화면에서 이미지가 차지할 수 있는 '최대 허용 공간' 지정 (너비의 70%, 높이의 45%)
                 int maxAllowedWidth = (int) (w * 0.7);
@@ -225,7 +230,7 @@ public class WordGamePanel extends JPanel {
                 // 3. 최종 크기 계산
                 int scaledW = (int) (originalW * scale);
                 int scaledH = (int) (originalH * scale);
-                
+
                 Image scaledImg = currentImage.getScaledInstance(scaledW, scaledH, Image.SCALE_SMOOTH);
                 imageLabel.setIcon(new ImageIcon(scaledImg));
             }
@@ -254,8 +259,8 @@ public class WordGamePanel extends JPanel {
         this.wrongCount = 0;
         this.timeLeft = 120;
         timeLabel.setText("남은 시간: " + timeLeft + "초");
-        
-        problemList.clear(); 
+
+        problemList.clear();
 
         // 🌟 1. 카테고리 창고 무작위 섞기
         Collections.shuffle(objPool);
@@ -279,8 +284,8 @@ public class WordGamePanel extends JPanel {
         // 🌟 3. 추출된 10문제를 한 번 더 섞기 (출제 순서 랜덤화)
         Collections.shuffle(problemList);
 
-        gameTimer.start(); 
-        loadNextProblem(); 
+        gameTimer.start();
+        loadNextProblem();
     }
 
     private void loadNextProblem() {
@@ -290,30 +295,30 @@ public class WordGamePanel extends JPanel {
         }
 
         progressLabel.setText("문제: " + (currentQuestionIndex + 1) + " / " + MAX_QUESTIONS);
-        
+
         this.currentProblem = problemList.get(currentQuestionIndex);
-        this.currentAnswer = currentProblem.answer; 
-        this.userInputList.clear();  
-        this.currentAttempt = 0; 
-        
+        this.currentAnswer = currentProblem.answer;
+        this.userInputList.clear();
+        this.currentAttempt = 0;
+
         // 원본 이미지를 메모리에 로드
         questionPanel.removeAll();
         currentImage = new ImageIcon(currentProblem.imagePath).getImage();
         questionPanel.add(imageLabel, BorderLayout.CENTER);
 
-        updateAnswerPanel();         
-        feedbackPanel.setVisible(false); 
+        updateAnswerPanel();
+        feedbackPanel.setVisible(false);
 
-        int rows = 2, cols = 4; 
-        if (currentDifficulty == Difficulty.NORMAL) { rows = 3; cols = 5; } 
+        int rows = 2, cols = 4;
+        if (currentDifficulty == Difficulty.NORMAL) { rows = 3; cols = 5; }
         else if (currentDifficulty == Difficulty.HARD) { rows = 3; cols = 6; }
 
-        choicePanel.removeAll(); 
-        choicePanel.setLayout(new GridLayout(rows, cols, 15, 15)); 
+        choicePanel.removeAll();
+        choicePanel.setLayout(new GridLayout(rows, cols, 15, 15));
 
         List<String> charList = new ArrayList<>();
         for (char c : currentAnswer.toCharArray()) { charList.add(String.valueOf(c)); }
-        
+
         int decoyCount = (rows * cols) - currentAnswer.length();
         for (int i = 0; i < decoyCount; i++) { charList.add(getRandomDecoyChar(currentAnswer)); }
 
@@ -323,26 +328,26 @@ public class WordGamePanel extends JPanel {
             JButton btn = new JButton(text);
             btn.setBackground(Color.WHITE);
             btn.setForeground(Color.BLACK);
-            btn.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 3)); 
-            btn.setFocusPainted(false); 
-            btn.addActionListener(e -> onChoiceButtonClicked(text)); 
+            btn.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 3));
+            btn.setFocusPainted(false);
+            btn.addActionListener(e -> onChoiceButtonClicked(text));
             choicePanel.add(btn);
         }
 
-        adjustUIForScreenSize(); 
+        adjustUIForScreenSize();
     }
 
     private void onChoiceButtonClicked(String text) {
         if (isGameOver) return;
         if (userInputList.size() < currentAnswer.length()) {
-            userInputList.add(text); 
-            updateAnswerPanel();     
+            userInputList.add(text);
+            updateAnswerPanel();
             if (userInputList.size() == currentAnswer.length()) { checkAnswer(); }
         }
     }
 
     private void updateAnswerPanel() {
-        answerPanel.removeAll(); 
+        answerPanel.removeAll();
         answerPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 30));
 
         for (int i = 0; i < currentAnswer.length(); i++) {
@@ -357,7 +362,7 @@ public class WordGamePanel extends JPanel {
             }
             answerPanel.add(slotBtn);
         }
-        adjustUIForScreenSize(); 
+        adjustUIForScreenSize();
     }
 
     private void undoInput(int index) {
@@ -365,32 +370,32 @@ public class WordGamePanel extends JPanel {
         while (userInputList.size() > index) {
             userInputList.remove(userInputList.size() - 1);
         }
-        updateAnswerPanel(); 
+        updateAnswerPanel();
     }
 
     private void checkAnswer() {
         String userAnswer = String.join("", userInputList);
         disableAllButtons(true);
         if (userAnswer.equals(currentAnswer)) {
-            correctCount++; 
+            correctCount++;
             showCorrectFeedback();
         } else {
-            currentAttempt++; 
-            
+            currentAttempt++;
+
             if (currentAttempt == 1) {
                 retryCount++; // 🌟 처음 틀렸을 때 감점 카운트 1 증가!
                 showRetryFeedback();
             } else {
-                wrongCount++; 
+                wrongCount++;
                 showWrongFeedback();
             }
         }
     }
-    
+
     private void showRetryFeedback() {
         // 어르신들이 당황하지 않게 다정한 안내 문구 추가
         feedbackLabel.setText("<html><div style='text-align: center;'><span style='font-size:350px; color:red;'>✕</span><br><h2 style='font-size:40px; color:black;'>한 번 더 기회를 드릴게요!</h2></div></html>");
-        feedbackPanel.setOpaque(false); 
+        feedbackPanel.setOpaque(false);
         feedbackPanel.setVisible(true);
 
         Timer timer = new Timer(1500, e -> {
@@ -409,18 +414,18 @@ public class WordGamePanel extends JPanel {
         feedbackLabel.setText("◯");
         feedbackLabel.setFont(new Font("SansSerif", Font.PLAIN, 400));
         feedbackLabel.setForeground(new Color(80, 221, 60));
-        
-        feedbackPanel.setOpaque(false); 
+
+        feedbackPanel.setOpaque(false);
         feedbackPanel.setVisible(true);
 
         Timer timer = new Timer(1500, e -> {
             if (!isGameOver) {
-                currentQuestionIndex++; 
+                currentQuestionIndex++;
                 disableAllButtons(false);
-                loadNextProblem();      
+                loadNextProblem();
             }
         });
-        timer.setRepeats(false); 
+        timer.setRepeats(false);
         timer.start();
     }
 
@@ -428,8 +433,8 @@ public class WordGamePanel extends JPanel {
         feedbackLabel.setText("✕");
         feedbackLabel.setFont(new Font("SansSerif", Font.PLAIN, 450));
         feedbackLabel.setForeground(Color.RED);
-        
-        feedbackPanel.setOpaque(false); 
+
+        feedbackPanel.setOpaque(false);
         feedbackPanel.setVisible(true);
 
         Timer blinkTimer = new Timer(400, null);
@@ -437,9 +442,9 @@ public class WordGamePanel extends JPanel {
             int blinkCount = 0;
             @Override
             public void actionPerformed(ActionEvent e) {
-                if (isGameOver) { blinkTimer.stop(); return; } 
+                if (isGameOver) { blinkTimer.stop(); return; }
                 blinkCount++;
-                feedbackLabel.setVisible(!feedbackLabel.isVisible()); 
+                feedbackLabel.setVisible(!feedbackLabel.isVisible());
                 if (blinkCount >= 3) {
                     blinkTimer.stop();
                     feedbackLabel.setVisible(true);
@@ -452,21 +457,21 @@ public class WordGamePanel extends JPanel {
 
     private void showAnswerPopup() {
         if (isGameOver) return;
-        
+
         String popupStyle = "<html><div style='text-align: center; background-color: white; padding: 40px; border: 5px solid red; border-radius: 20px;'>"
                 + "<h1 style='font-size: 50px; color: black; margin: 0;'>오답</h1>"
                 + "<h2 style='font-size: 30px; color: black;'>아쉽습니다!!</h2>"
                 + "<h2 style='font-size: 30px; color: red; margin: 0;'>정답 : " + currentAnswer + "</h2></div></html>";
-        
+
         feedbackLabel.setText(popupStyle);
-        feedbackPanel.setBackground(new Color(0, 0, 0, 120)); 
+        feedbackPanel.setBackground(new Color(0, 0, 0, 120));
         feedbackPanel.setOpaque(true);
 
         Timer timer = new Timer(2500, e -> {
             if (!isGameOver) {
-                currentQuestionIndex++; 
+                currentQuestionIndex++;
                 disableAllButtons(false);
-                loadNextProblem();      
+                loadNextProblem();
             }
         });
         timer.setRepeats(false);
@@ -486,34 +491,34 @@ public class WordGamePanel extends JPanel {
     private void endGame() {
         isGameOver = true;
         if (gameTimer != null) gameTimer.stop();
-        
+
         // 🌟 기획하신 황금 밸런스 점수 공식 적용!
-        
+
         // 1. 기본 점수 (정답 1개당 9점 = 10문제 다 맞추면 90점)
-        int baseScore = correctCount * 9; 
-        
+        int baseScore = correctCount * 9;
+
         // 2. 시간 보너스 (최대 20점)
         int timeScore = 0;
-        if (correctCount > 0) { 
+        if (correctCount > 0) {
             // 남은 시간이 90초 이상이면 스피드 만점(20점), 그 이하면 비율대로 획득
             if (timeLeft >= 90) {
                 timeScore = 20;
             } else {
-                timeScore = (int) Math.round(((double) timeLeft / 90.0) * 20.0); 
+                timeScore = (int) Math.round(((double) timeLeft / 90.0) * 20.0);
             }
         }
-        
+
         // 3. 오답 감점 (처음 오답 시 1점씩 감점)
-        int penalty = retryCount; 
-        
+        int penalty = retryCount;
+
         // 4. 최종 점수 계산 (기본 90 + 시간 20 - 감점 10)
         int finalScore = baseScore + timeScore - penalty;
-        
+
         // 🌟 최고점이 110점이 넘더라도 100점 만점으로 제한하고, 최하점은 0점으로 방어
-        finalScore = Math.min(100, Math.max(0, finalScore)); 
-        
+        finalScore = Math.min(100, Math.max(0, finalScore));
+
         if (gameListener != null) {
-            gameListener.onGameOver(finalScore); 
+            gameListener.onGameOver(finalScore);
         }
     }
 
@@ -530,6 +535,6 @@ public class WordGamePanel extends JPanel {
             if (!answer.contains(pick)) { return pick; }
         }
     }
-    
-    
+
+
 }

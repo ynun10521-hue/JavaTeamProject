@@ -4,12 +4,14 @@ import javax.swing.*;
 import java.awt.*;
 import model.Difficulty;
 
+import view.ThemeManager;
+
 public class WordResultPanel extends JPanel {
 
     public interface ResultListener {
         void onRetry();
         void onGoToMenu();
-        void onShowRanking(); 
+        void onShowRanking();
     }
 
     private ResultListener listener;
@@ -17,29 +19,30 @@ public class WordResultPanel extends JPanel {
     public WordResultPanel(int currentScore, int highScore, Difficulty difficulty, ResultListener listener) {
         this.listener = listener;
         setLayout(new BorderLayout());
-        
-        setBackground(new Color(250, 248, 240)); 
+
+        setBackground(ThemeManager.DARK_BG);
 
         JPanel mainCard = new JPanel(new BorderLayout());
-        mainCard.setBackground(new Color(242, 234, 211)); 
-        mainCard.setBorder(BorderFactory.createEmptyBorder(40, 60, 40, 60)); 
-        
-        JPanel contentPanel = new JPanel(new BorderLayout());
-        contentPanel.setBackground(new Color(250, 248, 240));
-        contentPanel.setBorder(BorderFactory.createLineBorder(new Color(80, 70, 50), 3)); 
+        mainCard.setOpaque(false);
+        mainCard.setBorder(BorderFactory.createEmptyBorder(40, 60, 40, 60));
+
+        // 실제 콘텐츠를 담는 카드를 둥근 크림색 카드로 교체
+        ThemeManager.RoundedPanel contentPanel = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        contentPanel.setLayout(new BorderLayout());
 
         // --- 1. 상단: 난이도 타이틀 ---
         String diffText = "";
         Color diffColor = Color.WHITE;
         if (difficulty == Difficulty.EASY) {
             diffText = "난이도 쉬움";
-            diffColor = new Color(180, 230, 180); 
+            diffColor = ThemeManager.DF_GREEN;
         } else if (difficulty == Difficulty.NORMAL) {
             diffText = "난이도 보통";
-            diffColor = new Color(255, 225, 160); 
+            diffColor = ThemeManager.DF_YELLOW;
         } else if (difficulty == Difficulty.HARD) {
             diffText = "난이도 어려움";
-            diffColor = new Color(255, 180, 180); 
+            diffColor = ThemeManager.DF_RED;
         }
 
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 50)); // 상단 여백 조금 더 확보
@@ -55,25 +58,25 @@ public class WordResultPanel extends JPanel {
         gbc.fill = GridBagConstraints.VERTICAL;
 
         gbc.gridx = 0; gbc.gridy = 0;
-        gbc.insets = new Insets(20, 20, 20, 30); 
+        gbc.insets = new Insets(20, 20, 20, 30);
         JLabel currentLabel = new JLabel("점수");
         currentLabel.setFont(new Font("맑은 고딕", Font.BOLD, 55));
         centerPanel.add(currentLabel, gbc);
 
         gbc.gridx = 1; gbc.gridy = 0;
-        gbc.weightx = 1.0; 
+        gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(20, 0, 20, 30);
         centerPanel.add(createScoreBar(currentScore, diffColor), gbc);
 
         gbc.gridx = 2; gbc.gridy = 0;
-        gbc.gridheight = 2; 
+        gbc.gridheight = 2;
         gbc.weightx = 0.0;
         gbc.fill = GridBagConstraints.VERTICAL;
         gbc.insets = new Insets(10, 0, 10, 30);
         JPanel verticalLine = new JPanel();
         verticalLine.setBackground(Color.BLACK);
-        verticalLine.setPreferredSize(new Dimension(3, 130)); 
+        verticalLine.setPreferredSize(new Dimension(3, 130));
         centerPanel.add(verticalLine, gbc);
 
         gbc.gridx = 3; gbc.gridy = 0;
@@ -122,10 +125,10 @@ public class WordResultPanel extends JPanel {
         bottomPanel.add(rankingBtn);
         bottomPanel.add(retryBtn);
         bottomPanel.add(menuBtn);
-        
+
         contentPanel.add(bottomPanel, BorderLayout.SOUTH);
         mainCard.add(contentPanel, BorderLayout.CENTER);
-        
+
         setLayout(new BorderLayout());
         add(mainCard, BorderLayout.CENTER);
     }
@@ -133,7 +136,7 @@ public class WordResultPanel extends JPanel {
     // =========================================================================
     // 🎨 UI 커스텀 컴포넌트
     // =========================================================================
-    
+
     class RoundedTitleLabel extends JLabel {
         Color bgColor;
         public RoundedTitleLabel(String text, Color bgColor) {
@@ -149,13 +152,13 @@ public class WordResultPanel extends JPanel {
             g2.setColor(bgColor);
             g2.fillRoundRect(2, 2, getWidth() - 4, getHeight() - 4, 25, 25);
             g2.setColor(Color.BLACK);
-            g2.setStroke(new BasicStroke(3)); 
+            g2.setStroke(new BasicStroke(3));
             g2.drawRoundRect(2, 2, getWidth() - 4, getHeight() - 4, 25, 25);
             super.paintComponent(g);
         }
     }
 
- // 🌟 가로 폭에 맞춰 꽉 차게 그려지는 '둥근 캡슐형' 반응형 막대그래프
+    // 🌟 가로 폭에 맞춰 꽉 차게 그려지는 '둥근 캡슐형' 반응형 막대그래프
     private JPanel createScoreBar(int score, Color fillColor) {
         JPanel barPanel = new JPanel() {
             @Override
@@ -163,28 +166,28 @@ public class WordResultPanel extends JPanel {
                 super.paintComponent(g);
                 Graphics2D g2 = (Graphics2D) g;
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                
+
                 int arc = 35; // 🌟 모서리를 둥글게 깎는 수치 (캡슐 모양)
-                
+
                 // 1. 게이지 배경 트랙 (빈 공간을 하얀색으로 채워줍니다)
                 g2.setColor(Color.WHITE);
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
-                
+
                 // 2. 점수만큼 색상 채우기
                 int fillWidth = (int) ((score / 100.0) * getWidth());
                 if (fillWidth > 0) { // 점수가 있을 때만 그리기
                     g2.setColor(fillColor);
                     g2.fillRoundRect(0, 0, fillWidth, getHeight() - 1, arc, arc);
                 }
-                
+
                 // 3. 굵고 선명한 검은색 테두리 덮어씌우기
                 g2.setColor(Color.BLACK);
                 g2.setStroke(new BasicStroke(3));
-                g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, arc, arc); 
+                g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, arc, arc);
             }
         };
         barPanel.setOpaque(false);
-        barPanel.setPreferredSize(new Dimension(300, 50)); 
+        barPanel.setPreferredSize(new Dimension(300, 50));
         return barPanel;
     }
 
@@ -193,7 +196,7 @@ public class WordResultPanel extends JPanel {
         public ResultButton(String text) {
             super(text);
             setFont(new Font("맑은 고딕", Font.BOLD, 45)); // 28 -> 45로 확 키움!
-            setForeground(Color.WHITE); 
+            setForeground(Color.WHITE);
             setFocusPainted(false);
             setOpaque(false);
             setContentAreaFilled(false);
@@ -205,15 +208,15 @@ public class WordResultPanel extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            
-            g2.setColor(new Color(60, 130, 100)); 
-            if (getModel().isRollover()) g2.setColor(new Color(40, 100, 80)); 
-            
+
+            g2.setColor(ThemeManager.MAIN_GREEN);
+            if (getModel().isRollover()) g2.setColor(ThemeManager.MAIN_GREEN_DARK);
+
             g2.fillRoundRect(2, 2, getWidth() - 4, getHeight() - 4, 25, 25); // 모서리도 더 둥글게
             g2.setColor(Color.BLACK);
             g2.setStroke(new BasicStroke(4)); // 버튼 테두리 굵기도 4로 살짝 강화
             g2.drawRoundRect(2, 2, getWidth() - 4, getHeight() - 4, 25, 25);
-            
+
             g2.dispose();
             super.paintComponent(g);
         }
