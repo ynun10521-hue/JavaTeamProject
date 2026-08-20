@@ -97,7 +97,7 @@ public class MainFrame extends JFrame {
     }
 
     public void startMemoryGame() {
-    	MemoryPanel memoryPanel = new MemoryPanel();
+    	MemoryPanel memoryPanel = new MemoryPanel(this);
     	registerScreen(memoryPanel, "MEMORY_GAME");
     	showScreen("MEMORY_GAME");
     }

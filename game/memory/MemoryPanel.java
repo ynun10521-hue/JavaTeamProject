@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import view.MainFrame;
+
 public class MemoryPanel extends JPanel {
 
     private CardLayout cardLayout;
@@ -22,6 +24,7 @@ public class MemoryPanel extends JPanel {
     private int memoryTime;
     private ArrayList<String> wrongItems;
     private ArrayList<String> missingItems;
+    private MainFrame mainFrame;
     
     private String[] allItems = {
     	"사과", "바나나", "우유", "계란", "빵", 
@@ -30,7 +33,9 @@ public class MemoryPanel extends JPanel {
     	"오렌지", "양파", "감자", "쌀", "세제"
     };
     
-    public MemoryPanel() {
+    public MemoryPanel(MainFrame mainFrame) {
+    	
+    	this.mainFrame = mainFrame;
     	
         setLayout(new BorderLayout());
 
@@ -247,5 +252,10 @@ public class MemoryPanel extends JPanel {
         default:
             return null;
         }
+    }
+    
+    public void goToGameSelect() {
+    	resetGame();
+    	mainFrame.showScreen("GAME_SELECT");
     }
 }

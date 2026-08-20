@@ -55,34 +55,39 @@ public class ResultPanel extends JPanel {
         resultWrapper.setBackground(creamBg);
         resultWrapper.setBorder(BorderFactory.createEmptyBorder(10, 100, 10, 100));
         
-        //다시하기, 게임종료 버튼 생성
+        //다시하기, 다른게임 버튼 생성
         JButton retryBtn = new JButton("다시 하기");
-        JButton exitBtn = new JButton("게임 종료");
+        JButton backBtn = new JButton("다른 게임 하러 가기");
         
-        //다시하기, 게임종료 텍스트
+        //다시하기, 다른게임 텍스트
         retryBtn.setFont(new Font("맑은 고딕", Font.BOLD, 24));
-        exitBtn.setFont(new Font("맑은 고딕", Font.BOLD, 24));
+        backBtn.setFont(new Font("맑은 고딕", Font.BOLD, 24));
         
-        //다시하기, 게임종료 버튼 뒷배경 생성
+        //다시하기, 다른게임 버튼 뒷배경 생성
         retryBtn.setBackground(mainGreen);
         retryBtn.setForeground(Color.WHITE);
         retryBtn.setFocusPainted(false);
-        exitBtn.setBackground(mainGreen);
-        exitBtn.setForeground(Color.WHITE);
-        exitBtn.setFocusPainted(false);
+        backBtn.setBackground(mainGreen);
+        backBtn.setForeground(Color.WHITE);
+        backBtn.setFocusPainted(false);
 
-        //다시하기, 게임종료 버튼 틀 생성
+        //다시하기, 다른게임 버튼 틀 생성
         JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 30, 0));
         buttonPanel.setBackground(creamBg);
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 200, 10, 200));
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 120, 10, 120));
         
         buttonPanel.add(retryBtn);
-        buttonPanel.add(exitBtn);
+        buttonPanel.add(backBtn);
 
         //다시하기 버튼 실행
         retryBtn.addActionListener(e -> {
             memoryPanel.resetGame();
             memoryPanel.showScreen("DIFFICULTY");
+        });
+        
+        //다른게임 버튼 실행
+        backBtn.addActionListener(e -> {
+        	memoryPanel.goToGameSelect();
         });
         
         //제목, 결과창, 버튼을 innerPanel 내부로 배치
