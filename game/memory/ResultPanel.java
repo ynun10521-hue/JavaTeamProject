@@ -14,30 +14,43 @@ import javax.swing.SwingConstants;
 
 public class ResultPanel extends JPanel {
 	
-	private MemoryPanel memoryPanel;
+	private MemoryPanel game;
 	private JPanel resultArea;
 	
 	Color mainGreen = new Color(46, 117, 89);
 	Color creamBg = new Color(250, 248, 242);
 	Color darkBg = new Color(235, 230, 220);
 	
-	public ResultPanel(MemoryPanel memoryPanel) {
+	private JLabel titleLabel;
+
+	private JButton retryBtn;
+	private JButton backBtn;
+
+	private JPanel resultWrapper;
+	private JPanel buttonPanel;
+
+	private JLabel difficultyLabel;
+	private JLabel scoreLabel;
+	private JLabel wrongLabel;
+	private JLabel missingLabel;
+	private JLabel memoryTimeLabel;
+	private JLabel shoppingTimeLabel;
+	private JLabel totalTimeLabel;
+	
+	public ResultPanel(MemoryPanel game) {
 		
-		this.memoryPanel = memoryPanel;
+		this.game = game;
 		
 		//바깥배경생성
 		setLayout(new BorderLayout());
 		setBackground(darkBg);
-		
-		//바깥 여백
-		setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));//위, 왼쪽, 아래, 오른쪽 순서
 		
 		//내부배경생성
 		JPanel innerPanel = new JPanel(new BorderLayout());
 		innerPanel.setBackground(creamBg);
 		
 		//제목 생성
-        JLabel titleLabel = new JLabel("게임 결과", SwingConstants.CENTER);
+        titleLabel = new JLabel("게임 결과", SwingConstants.CENTER);
         titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 36));
 		
         //제목 틀 생성
@@ -51,13 +64,13 @@ public class ResultPanel extends JPanel {
         resultArea.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
         
         //결과창 틀 생성
-        JPanel resultWrapper = new JPanel(new BorderLayout());
+        resultWrapper = new JPanel(new BorderLayout());
         resultWrapper.setBackground(creamBg);
-        resultWrapper.setBorder(BorderFactory.createEmptyBorder(10, 100, 10, 100));
+        resultWrapper.setBorder(BorderFactory.createEmptyBorder(10, 200, 10, 200));
         
         //다시하기, 다른게임 버튼 생성
-        JButton retryBtn = new JButton("다시 하기");
-        JButton backBtn = new JButton("다른 게임 하러 가기");
+        retryBtn = new JButton("다시 하기");
+        backBtn = new JButton("다른 게임 하러 가기");
         
         //다시하기, 다른게임 텍스트
         retryBtn.setFont(new Font("맑은 고딕", Font.BOLD, 24));
@@ -72,22 +85,22 @@ public class ResultPanel extends JPanel {
         backBtn.setFocusPainted(false);
 
         //다시하기, 다른게임 버튼 틀 생성
-        JPanel buttonPanel = new JPanel(new GridLayout(1, 2, 30, 0));
+        buttonPanel = new JPanel(new GridLayout(1, 2, 30, 0));
         buttonPanel.setBackground(creamBg);
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 120, 10, 120));
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 200, 10, 200));
         
         buttonPanel.add(retryBtn);
         buttonPanel.add(backBtn);
 
         //다시하기 버튼 실행
         retryBtn.addActionListener(e -> {
-            memoryPanel.resetGame();
-            memoryPanel.showScreen("DIFFICULTY");
+            game.resetGame();
+            game.showScreen("DIFFICULTY");
         });
         
         //다른게임 버튼 실행
         backBtn.addActionListener(e -> {
-        	memoryPanel.goToGameSelect();
+        	game.goToGameSelect();
         });
         
         //제목, 결과창, 버튼을 innerPanel 내부로 배치
@@ -99,52 +112,96 @@ public class ResultPanel extends JPanel {
         resultWrapper.add(resultArea, BorderLayout.CENTER);
         
 		add(innerPanel, BorderLayout.CENTER);
+		
+		addComponentListener(new java.awt.event.ComponentAdapter() {
+		    @Override
+		    public void componentResized(java.awt.event.ComponentEvent e) {
+		        resizeComponents();
+		    }
+		});
+	}
+	
+	private void resizeComponents() {
+
+	    double scale = game.getScale(getWidth(), getHeight());
+
+	    // 제목
+	    titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, (int)(36 * scale)));
+
+	    // 버튼 글자
+	    Font buttonFont = new Font("맑은 고딕", Font.BOLD, (int)(24 * scale));
+
+	    retryBtn.setFont(buttonFont);
+	    backBtn.setFont(buttonFont);
+
+	    // 결과창 좌우 여백
+	    resultWrapper.setBorder(BorderFactory.createEmptyBorder((int)(10 * scale), (int)(200 * scale), (int)(10 * scale), (int)(200 * scale)));
+
+	    // 버튼 영역 여백
+	    buttonPanel.setBorder(BorderFactory.createEmptyBorder((int)(10 * scale), (int)(200 * scale), (int)(10 * scale), (int)(200 * scale)));
+
+	    // showResult()가 이미 실행된 경우 결과 글자 크기도 변경
+	    Font resultFont = new Font("맑은 고딕", Font.PLAIN, (int)(22 * scale));
+
+	    if (difficultyLabel != null) difficultyLabel.setFont(resultFont);
+	    if (scoreLabel != null) scoreLabel.setFont(resultFont);
+	    if (wrongLabel != null) wrongLabel.setFont(resultFont);
+	    if (missingLabel != null) missingLabel.setFont(resultFont);
+	    if (memoryTimeLabel != null) memoryTimeLabel.setFont(resultFont);
+	    if (shoppingTimeLabel != null) shoppingTimeLabel.setFont(resultFont);
+	    if (totalTimeLabel != null) totalTimeLabel.setFont(resultFont);
+
+	    revalidate();
+	    repaint();
 	}
 	
 	//결과창에 결과물 출력
 	public void showResult() {
 
-		int memoryTime = memoryPanel.getMemoryTime();
-		int shoppingTime = memoryPanel.getShoppingTime();
+		int memoryTime = game.getMemoryTime();
+		int shoppingTime = game.getShoppingTime();
 		int totalTime = memoryTime + shoppingTime;
 		
 	    resultArea.removeAll();
 	    resultArea.setLayout(new GridLayout(7, 1, 0, 10));
 
-	    String difficulty = memoryPanel.getDifficulty();
+	    String difficulty = game.getDifficulty();
 	    String difficultyText = "";
 	    if (difficulty.equals("EASY")) difficultyText = "쉬움";
 	    else if (difficulty.equals("NORMAL")) difficultyText = "보통";
 	    else if (difficulty.equals("HARD")) difficultyText = "어려움";
 
-	    int score = memoryPanel.getScore();
+	    int score = game.getScore();
 
-	    ArrayList<String> wrongItems = memoryPanel.getWrongItems();
-	    ArrayList<String> missingItems = memoryPanel.getMissingItems();
+	    ArrayList<String> wrongItems = game.getWrongItems();
+	    ArrayList<String> missingItems = game.getMissingItems();
 
-	    JLabel difficultyLabel = new JLabel("난이도 : " + difficultyText);
+	    difficultyLabel = new JLabel("난이도 : " + difficultyText, SwingConstants.CENTER);
 
-	    JLabel scoreLabel = new JLabel("점수 : " + score + "점");
+	    scoreLabel = new JLabel("점수 : " + score + "점", SwingConstants.CENTER);
 
-	    JLabel wrongLabel = new JLabel(
+	    wrongLabel = new JLabel(
 	            "잘못 고른 물품 : "
 	           + (wrongItems.isEmpty()
 	                ? "없음"
-	                : String.join(", ", wrongItems))
+	                : String.join(", ", wrongItems)),
+	           SwingConstants.CENTER
 	        );
 
-	    JLabel missingLabel = new JLabel(
+	    missingLabel = new JLabel(
 	            "고르지 못한 물품 : "
 	            + (missingItems.isEmpty()
 	                ? "없음"
-	                : String.join(", ", missingItems))
+	                : String.join(", ", missingItems)),
+	            SwingConstants.CENTER
 	        );
 
-	    JLabel memoryTimeLabel = new JLabel("물품 암기 시간 : " + formatTime(memoryTime));
-    	JLabel shoppingTimeLabel = new JLabel("진열대 선택 시간 : " + formatTime(shoppingTime));
-    	JLabel totalTimeLabel = new JLabel("총 소요 시간 : " + formatTime(totalTime));
+	    memoryTimeLabel = new JLabel("물품 암기 시간 : " + formatTime(memoryTime), SwingConstants.CENTER);
+    	shoppingTimeLabel = new JLabel("진열대 선택 시간 : " + formatTime(shoppingTime), SwingConstants.CENTER);
+    	totalTimeLabel = new JLabel("총 소요 시간 : " + formatTime(totalTime), SwingConstants.CENTER);
 	    
-	    Font resultFont = new Font("맑은 고딕", Font.PLAIN, 22);
+    	double scale = game.getScale(getWidth(), getHeight());
+	    Font resultFont = new Font("맑은 고딕", Font.PLAIN, (int)(22 * scale));
 
 	    difficultyLabel.setFont(resultFont);
 	    scoreLabel.setFont(resultFont);

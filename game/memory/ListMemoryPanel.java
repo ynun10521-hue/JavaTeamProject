@@ -20,7 +20,7 @@ import javax.swing.Timer;
 
 public class ListMemoryPanel extends JPanel {
 	
-	private MemoryPanel memoryPanel;
+	private MemoryPanel game;
 	private JPanel itemPanel;
 	private JLabel timerLabel;
 	private Timer timer;
@@ -30,24 +30,33 @@ public class ListMemoryPanel extends JPanel {
 	Color creamBg = new Color(250, 248, 242);
 	Color darkBg = new Color(235, 230, 220);
 	
-	public ListMemoryPanel(MemoryPanel memoryPanel) {
+	private JLabel titleLabel;
+	private JButton shoppingBtn;
+
+	private JPanel innerPanel;
+	private JPanel timerPanel;
+	private JPanel buttonPanel;
+
+	private ArrayList<JLabel> itemLabels = new ArrayList<>();
+	private ArrayList<Image> itemImages = new ArrayList<>();
+	
+	public ListMemoryPanel(MemoryPanel game) {
 		
-		this.memoryPanel = memoryPanel;
+		this.game = game;
 		
 		//바깥배경생성
 		setLayout(new BorderLayout());
 		setBackground(darkBg);
 		
 		//내부배경생성
-		JPanel innerPanel = new JPanel(new BorderLayout());
+		innerPanel = new JPanel(new BorderLayout());
 		innerPanel.setBackground(creamBg);
 		
 		//바깥 여백
-		setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));//위, 왼쪽, 아래, 오른쪽 순서
 		innerPanel.setBorder(BorderFactory.createEmptyBorder(0, 70, 0, 250));//위, 왼쪽, 아래, 오른쪽 순서
 		
 		//제목 생성
-		JLabel titleLabel = new JLabel("물품 목록", SwingConstants.CENTER);
+		titleLabel = new JLabel("물품 목록", SwingConstants.CENTER);
 		titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 32));
 		
 		//제목 틀 생성
@@ -60,13 +69,13 @@ public class ListMemoryPanel extends JPanel {
 		timerLabel.setFont(new Font("맑은 고딕", Font.BOLD, 36));
 		
 		//타이머 틀 생성
-		JPanel timerPanel = new JPanel(new BorderLayout());
+		timerPanel = new JPanel(new BorderLayout());
 		timerPanel.setBackground(creamBg);
 		timerPanel.setPreferredSize(new Dimension(160, 100));
 		timerPanel.add(timerLabel, BorderLayout.NORTH);
 		
 		// 장보러 가기 버튼 생성
-		JButton shoppingBtn = new JButton("장보러 가기");
+		shoppingBtn = new JButton("장보러 가기");
 		shoppingBtn.setFont(new Font("맑은 고딕", Font.BOLD, 28));
 		shoppingBtn.setBackground(mainGreen);
 		shoppingBtn.setForeground(Color.WHITE);
@@ -89,13 +98,13 @@ public class ListMemoryPanel extends JPanel {
 		
 			if (result == 0) {
 				timer.stop();
-				memoryPanel.setMemoryTime(elapsedSeconds);
-			    memoryPanel.startShoppingScreen();
+				game.setMemoryTime(elapsedSeconds);
+			    game.startShoppingScreen();
 			}
 		});
 		
 		//장보러 가기 버튼 틀 생성
-		JPanel buttonPanel = new JPanel();
+		buttonPanel = new JPanel();
 		buttonPanel.setBackground(creamBg);
 		buttonPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
 		
@@ -114,11 +123,58 @@ public class ListMemoryPanel extends JPanel {
 		
 		add(timerPanel, BorderLayout.WEST);
 		add(innerPanel, BorderLayout.CENTER);
+		
+		addComponentListener(new java.awt.event.ComponentAdapter() {
+		    @Override
+		    public void componentResized(java.awt.event.ComponentEvent e) {
+		        resizeComponents();
+		    }
+		});
 	}
 
+	private void resizeComponents() {
+
+	    double scale = game.getScale(getWidth(), getHeight());
+
+	    // 전체 내용 영역 여백
+	    innerPanel.setBorder(BorderFactory.createEmptyBorder(0, (int)(70 * scale), 0, (int)(250 * scale)));
+
+	    // 제목
+	    titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, (int)(32 * scale)));
+
+	    // 타이머
+	    timerLabel.setFont(new Font("맑은 고딕", Font.BOLD, (int)(36 * scale)));
+
+	    timerPanel.setPreferredSize(new Dimension((int)(160 * scale), (int)(100 * scale)));
+
+	    // 장보러 가기 버튼
+	    shoppingBtn.setFont(new Font("맑은 고딕", Font.BOLD, (int)(28 * scale)));
+
+	    // 물품 목록
+	    for (int i = 0; i < itemLabels.size(); i++) {
+	        JLabel label = itemLabels.get(i);
+	        Image originalImage = itemImages.get(i);
+	        label.setFont(new Font("맑은 고딕", Font.BOLD, (int)(32 * scale)));
+
+	        int imageSize = (int)(50 * scale);
+
+	        Image resizedImage = originalImage.getScaledInstance(
+	            imageSize,
+	            imageSize,
+	            Image.SCALE_SMOOTH
+	        );
+
+	        label.setIcon(new ImageIcon(resizedImage));
+	        label.setIconTextGap((int)(10 * scale));
+	    }
+
+	    revalidate();
+	    repaint();
+	}
+	
 	private void createRandomList() {
 
-	    String[] allItems = memoryPanel.getAllItems();
+	    String[] allItems = game.getAllItems();
 	    
 	    ArrayList<String> items = new ArrayList<>();
 	    
@@ -128,7 +184,7 @@ public class ListMemoryPanel extends JPanel {
 	    
 	    Collections.shuffle(items);
 
-	    int listCount = memoryPanel.getListCount();
+	    int listCount = game.getListCount();
 
 	    ArrayList<String> selectedItems = new ArrayList<>();
 
@@ -137,10 +193,13 @@ public class ListMemoryPanel extends JPanel {
 	    }
 
 	    //ShoppingPanel 에서도 사용할 수 있도록 저장
-	    memoryPanel.setShoppingList(selectedItems);
+	    game.setShoppingList(selectedItems);
 
 	    // 기존에 표시된 목록 제거
 	    itemPanel.removeAll();
+	    
+	    itemLabels.clear();
+	    itemImages.clear();
 
 	    // 난이도에 맞춰 세로로 표시
 	    itemPanel.setLayout(new GridLayout(listCount, 1, 0, 10));
@@ -148,22 +207,31 @@ public class ListMemoryPanel extends JPanel {
 	    //물품 목록에서 랜덤한 물품을 나열
 	    for (String item : selectedItems) {
 
-	    	String imagePath = memoryPanel.getItemImagePath(item);
+	    	String imagePath = game.getItemImagePath(item);
 
 	    	ImageIcon originIcon = new ImageIcon(getClass().getResource(imagePath));
 
-	    	Image resizedImage = originIcon.getImage().getScaledInstance(40, 40, Image.SCALE_SMOOTH);
+	    	Image originalImage = originIcon.getImage();
+
+	        double scale = game.getScale(getWidth(), getHeight());
+	        int imageSize = (int)(40 * scale);
+	    	
+	    	Image resizedImage = originalImage.getScaledInstance(imageSize, imageSize, Image.SCALE_SMOOTH);
 
 	    	ImageIcon itemIcon = new ImageIcon(resizedImage);
 
 	    	JLabel itemLabel = new JLabel(item, itemIcon, SwingConstants.CENTER);
 
 	    	itemLabel.setHorizontalTextPosition(SwingConstants.LEFT);
-	    	itemLabel.setIconTextGap(10);
+	    	itemLabel.setIconTextGap((int)(10 * scale));
 	        
 	        // 기존 폰트 유지
-	        itemLabel.setFont(new Font("맑은 고딕", Font.BOLD, 28));
+	        itemLabel.setFont(new Font("맑은 고딕", Font.BOLD, (int)(32 * scale)));
 	    	
+	        // 화면 크기가 바뀔 때 다시 사용할 수 있도록 저장
+	        itemLabels.add(itemLabel);
+	        itemImages.add(originalImage);
+	        
 	    	itemPanel.add(itemLabel);
 	    }
 	    // 화면 새로고침

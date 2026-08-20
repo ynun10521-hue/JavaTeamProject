@@ -67,6 +67,14 @@ public class MemoryPanel extends JPanel {
         cardLayout.show(container, screenName);
     }
     
+    //초기화면값을 기준으로 크기에 따라 같이 조정
+    public double getScale(int width, int height) {
+    	double scaleX = width / 900.0;
+    	double scaleY = height / 600.0;
+    	
+    	return Math.min(scaleX, scaleY);
+    }
+    
     //난이도 setter
     public void setDifficulty(String difficulty) {
         this.difficulty = difficulty;
@@ -144,8 +152,8 @@ public class MemoryPanel extends JPanel {
     
     //난이도에 따른 목록 암기 물품 개수
     public int getListCount() {
-    	if(difficulty.equals("EASY")) return 3;
-    	else if(difficulty.equals("NORMAL")) return 4;
+    	if("EASY".equals(difficulty)) return 3;
+    	else if("NORMAL".equals(difficulty)) return 4;
     	else return 5;
     }
     

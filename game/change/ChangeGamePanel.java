@@ -1,4 +1,73 @@
 package game.change;
 
-public class ChangeGamePanel {
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+
+import game.memory.DifficultyPanel;
+import game.memory.IntroPanel;
+import game.memory.ListMemoryPanel;
+import game.memory.ResultPanel;
+import game.memory.ShoppingPanel;
+import view.MainFrame;
+
+public class ChangeGamePanel extends JPanel {
+	
+	private CardLayout cardLayout;
+	private JPanel container;
+	private MainFrame mainFrame;
+	
+	public ChangeGamePanel(MainFrame mainFrame) {
+		this.mainFrame = mainFrame;
+
+		setLayout(new BorderLayout());
+		
+		cardLayout = new CardLayout();
+		container = new JPanel(cardLayout);
+		
+		//각 화면 생성
+        ChangeStartPanel startPanel = new ChangeStartPanel(this);
+        ChangeDifficultyPanel difficultyPanel = new ChangeDifficultyPanel(this);
+        ChangeCashPanel cashPanel = new ChangeCashPanel(this);
+        ChangeResultPanel resultPanel = new ChangeResultPanel(this);
+
+        // 화면 등록
+        container.add(new ChangeStartPanel(this), "START");
+        container.add(new ChangeDifficultyPanel(this), "DIFFICULTY");
+        container.add(new ChangeCashPanel(this), "CASH");
+        container.add(new ChangeResultPanel(this), "RESULT");
+        add(container, BorderLayout.CENTER);
+        
+        // 처음 들어왔을 때 인트로 화면
+        showScreen("START");
+	}
+	
+	  //화면 전환 역할
+    public void showScreen(String screenName) {
+        cardLayout.show(container, screenName);
+    }
+	
+    //초기화면값을 기준으로 크기에 따라 같이 조정
+    public double getScale(int width, int height) {
+    	double scaleX = width / 900.0;
+    	double scaleY = height / 600.0;
+    	
+    	return Math.min(scaleX, scaleY);
+    }
+    
+	public static void main(String[] args) {
+		
+		JFrame frame = new JFrame("거스름돈 게임 테스트");
+	    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+	    frame.setSize(900, 600);
+	    frame.setLocationRelativeTo(null);
+
+	    // 임시 테스트 화면
+	    frame.add(new ChangeGamePanel(null));
+
+	    frame.setVisible(true);
+	}
 }
