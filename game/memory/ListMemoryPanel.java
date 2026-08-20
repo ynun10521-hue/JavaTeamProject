@@ -35,7 +35,7 @@ public class ListMemoryPanel extends JPanel {
 		setLayout(new BorderLayout());
 		setBackground(ThemeManager.DARK_BG);
 
-		//내부배경생성 (전체를 크림색 둥근 카드로 감쌈 - 제 게임 getPanel()이랑 같은 방식)
+		//내부배경생성
 		ThemeManager.RoundedPanel innerPanel = new ThemeManager.RoundedPanel(
 				ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
 		innerPanel.setLayout(new BorderLayout());
@@ -58,13 +58,13 @@ public class ListMemoryPanel extends JPanel {
 		timerLabel = new JLabel("00 : 00", SwingConstants.CENTER);
 		timerLabel.setFont(ThemeManager.titleFont(36));
 
-		//타이머 틀 생성 (더 이상 카드 밖에 따로 안 두고, 아래에서 innerPanel 안으로 넣음)
+		//타이머 틀 생성
 		JPanel timerPanel = new JPanel(new BorderLayout());
 		timerPanel.setOpaque(false);
 		timerPanel.setPreferredSize(new Dimension(160, 100));
 		timerPanel.add(timerLabel, BorderLayout.NORTH);
 
-		// 장보러 가기 버튼 생성 (ThemeManager 공용 둥근 버튼으로 교체)
+		// 장보러 가기 버튼 생성
 		ThemeManager.RoundedButton shoppingBtn = new ThemeManager.RoundedButton(
 				"장보러 가기", ThemeManager.MAIN_GREEN, Color.WHITE);
 		shoppingBtn.setFont(ThemeManager.titleFont(28));
@@ -97,13 +97,13 @@ public class ListMemoryPanel extends JPanel {
 		buttonPanel.setOpaque(false);
 		buttonPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
 
-		//리스트생성 (테두리를 각진 사각형 대신 둥근 카드로 교체)
+		//리스트생성
 		itemPanel = new ThemeManager.RoundedPanel(Color.WHITE, Color.BLACK, 2, ThemeManager.ARC_MID);
 
 		titlePanel.add(titleLabel);
 		buttonPanel.add(shoppingBtn);
 
-		// 제목/목록/버튼을 세로로 묶는 가운데 영역 (카드 안, 타이머 오른쪽에 위치)
+		// 제목/목록/버튼을 세로로 묶는 가운데 영역
 		JPanel centerArea = new JPanel(new BorderLayout());
 		centerArea.setOpaque(false);
 		centerArea.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 0));
@@ -111,7 +111,7 @@ public class ListMemoryPanel extends JPanel {
 		centerArea.add(itemPanel, BorderLayout.CENTER);
 		centerArea.add(buttonPanel, BorderLayout.SOUTH);
 
-		// 타이머까지 전부 같은 크림색 큰 카드(innerPanel) 안에 넣음 -> 카드 밖에 따로 떠있던 흰 박스 제거
+		// 타이머까지 전부 같은 크림색 큰 카드
 		innerPanel.add(timerPanel, BorderLayout.WEST);
 		innerPanel.add(centerArea, BorderLayout.CENTER);
 
