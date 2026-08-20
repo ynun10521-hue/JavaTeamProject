@@ -53,9 +53,9 @@ public class ThemeManager {
 
     // ===================== 공용 둥근 UI 부품 =====================
 
-    /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 (카드/박스 감쌀 때 사용) */
+    // 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 (카드/박스 감쌀 때 사용)
     public static class RoundedPanel extends JPanel {
-        private final Color bg;
+        private Color bg;
         private final Color borderColor;
         private final int borderWidth;
         private final int arc;
@@ -66,6 +66,12 @@ public class ThemeManager {
             this.borderWidth = borderWidth;
             this.arc = arc;
             setOpaque(false);
+        }
+
+        // 배경색을 나중에 바꿀 수 있게 (예: 시간 얼마 안 남았을 때 경고색으로 깜빡이는 효과)
+        public void setBg(Color c) {
+            this.bg = c;
+            repaint();
         }
 
         @Override
@@ -86,7 +92,7 @@ public class ThemeManager {
         }
     }
 
-    /** 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음) */
+    // 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음)
     public static class RoundedLabel extends JLabel {
         private Color bg;
         private final int arc;
@@ -114,7 +120,7 @@ public class ThemeManager {
         }
     }
 
-    /** 배경/테두리까지 둥글게 채워 그리는 버튼 */
+    // 배경/테두리까지 둥글게 채워 그리는 버튼
     public static class RoundedButton extends JButton {
         public RoundedButton(String text, Color bg, Color fg) {
             super(text);
@@ -137,7 +143,7 @@ public class ThemeManager {
         }
     }
 
-    /** 배경만 둥글게 채워주는 버튼 (안에 직접 레이아웃/컴포넌트를 넣고 싶을 때 사용 - 예: 난이도 카드) */
+    // 배경만 둥글게 채워주는 버튼
     public static class RoundedCardButton extends JButton {
         private final int arc;
 
@@ -156,6 +162,55 @@ public class ThemeManager {
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
             g2.dispose();
             super.paintComponent(g);
+        }
+    }
+
+    /**
+     * 창 크기가 바뀔 때 등록된 컴포넌트들의 폰트/크기를 비율에 맞춰 자동으로 다시 조정해주는 유틸.
+     * 사용법: 폰트/크기를 정한 직후 registerFont()/registerSize()로 "기준값(현재 창 크기 기준)"을 등록해두고,
+     * MainFrame 맨 마지막에 attach() 한 번만 불러주면 그 뒤로 창 리사이즈될 때마다 자동으로 비율 계산해서 적용해줌.
+     */
+    public static class Responsive {
+        private static final java.util.Map<Component, Font> fontBase = new java.util.IdentityHashMap<>();
+        private static final java.util.Map<JComponent, Dimension> sizeBase = new java.util.IdentityHashMap<>();
+
+        private Responsive() {
+        }
+
+        /** 지금 이 컴포넌트에 걸려있는 폰트를 "기준 폰트"로 등록 (setFont() 바로 다음 줄에서 호출) */
+        public static void registerFont(Component c) {
+            fontBase.put(c, c.getFont());
+        }
+
+        /** 지금 이 컴포넌트의 preferredSize를 "기준 크기"로 등록 (setPreferredSize() 바로 다음 줄에서 호출) */
+        public static void registerSize(JComponent c) {
+            sizeBase.put(c, c.getPreferredSize());
+        }
+
+        /** MainFrame 생성자 맨 끝에서 한 번만 호출. baseWidth/baseHeight는 지금 화면들을 디자인한 기준 창 크기 */
+        public static void attach(JFrame frame, int baseWidth, int baseHeight) {
+            frame.addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    float scale = Math.min(
+                            frame.getWidth() / (float) baseWidth,
+                            frame.getHeight() / (float) baseHeight);
+                    scale = Math.max(0.5f, Math.min(scale, 2.5f)); // 너무 작아지거나 커지는 것 방지
+
+                    for (java.util.Map.Entry<Component, Font> entry : fontBase.entrySet()) {
+                        Font base = entry.getValue();
+                        entry.getKey().setFont(base.deriveFont(base.getSize2D() * scale));
+                    }
+                    for (java.util.Map.Entry<JComponent, Dimension> entry : sizeBase.entrySet()) {
+                        Dimension base = entry.getValue();
+                        Dimension scaled = new Dimension(
+                                Math.round(base.width * scale), Math.round(base.height * scale));
+                        entry.getKey().setPreferredSize(scaled);
+                    }
+                    frame.revalidate();
+                    frame.repaint();
+                }
+            });
         }
     }
 }
