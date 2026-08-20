@@ -2,37 +2,43 @@ package view;
 
 import java.awt.*;
 
-import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 public class GameSelectPanel extends JPanel {
     public GameSelectPanel(MainFrame mainFrame) {
-        // 1. 전체 패널을 세로(Y_AXIS) 정렬로 설정
-        setLayout(new GridLayout(2,3,15,15));
+        // 바깥배경생성
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // MainFrame에서 지정한 크림색 배경 적용
-        setBackground(mainFrame.creamBg);
+        // 전체를 크림색 둥근 카드로 감쌈
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        // 1. 버튼 6개를 그리드로 정렬
+        card.setLayout(new GridLayout(2, 3, 24, 24));
+
+        // 화면 가장자리 여백
+        card.setBorder(javax.swing.BorderFactory.createEmptyBorder(40, 50, 50, 50));
 
         // 버튼에 들어갈 텍스트 배열 정의
-        String[] buttonTitles = {
-                "집중 타겟",
-                "마트에서 장보기",
-                "낱말 초성카드 맞추기",
-                "그림카드 짝 맞추기",
-                "청기 백기",
-                "거스름돈 주기"
-        };
+        String[] buttonTitles = { "집중 타겟", "마트에서 장보기", "낱말 초성카드 맞추기", "그림카드 짝 맞추기", "청기 백기", "거스름돈 주기" };
 
         // 반복문을 통해 버튼 생성 및 공통 옵션 설정 후 패널에 추가
         for (String title : buttonTitles) {
-            JButton button = new JButton(title);
+            // 각진 흰 버튼 대신, 둥근 카드 위에 큰 글씨를 얹는 방식으로 교체
+            ThemeManager.RoundedCardButton button = new ThemeManager.RoundedCardButton(ThemeManager.ARC_LARGE);
+            button.setLayout(new BorderLayout());
 
             // 공통 스타일 설정
-            button.setSize(130,130);
-            button.setFont(new Font("맑은 고딕", Font.BOLD, 14));
             button.setBackground(Color.WHITE);
-            button.setForeground(Color.BLACK);
             button.setFocusPainted(false);
+
+            JLabel label = new JLabel(title, SwingConstants.CENTER);
+            label.setFont(ThemeManager.titleFont(32));
+            label.setForeground(ThemeManager.TEXT_DARK);
+            button.add(label, BorderLayout.CENTER);
 
             if (title.equals("그림카드 짝 맞추기")) {
                 button.addActionListener(e -> {
@@ -40,15 +46,26 @@ public class GameSelectPanel extends JPanel {
                     mainFrame.showScreen("DIFFICULTY");
                 });
             } else if (title.equals("마트에서 장보기")) {
-            	button.addActionListener(e -> {
+                button.addActionListener(e -> {
                     mainFrame.startMemoryGame();
-            	});
-            } else if (title.equals("청기 백기")){
+                });
+            } else if (title.equals("청기 백기")) {
                 button.addActionListener(e -> {
                     mainFrame.showScreen("FLAG_GAME");
                 });
+            } else if (title.equals("집중 타겟")) {
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("FOCUS_GAME");
+                });
+            } else if (title.equals("낱말 초성카드 맞추기")) {
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("WORD_GAME");
+                });
             }
-            add(button);
+
+            card.add(button);
         }
+
+        add(card, BorderLayout.CENTER);
     }
 }

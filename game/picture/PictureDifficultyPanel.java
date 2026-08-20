@@ -2,88 +2,114 @@ package game.picture;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Font;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
 import view.MainFrame;
+import view.ThemeManager;
 
 public class PictureDifficultyPanel extends JPanel {
     private MainFrame mainFrame;
 
-    
     public PictureDifficultyPanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
+
+        // 바깥배경생성
         setLayout(new BorderLayout());
-        setBackground(new Color(250, 248, 242)); // 공통 크림색 배경
-        setBorder(BorderFactory.createEmptyBorder(40, 40, 40, 40));
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // 1. 상단 타이틀 영역
+        // 전체를 크림색 둥근 카드로 감쌈 (제 게임 getPanel()이랑 같은 방식)
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        // 제 게임 FocusDifficultyPanel과 동일하게: 세로 간격 40, 안쪽 여백 50/60/60/60
+        card.setLayout(new BorderLayout(0, 40));
+        card.setBorder(BorderFactory.createEmptyBorder(50, 60, 60, 60));
+
+        // 1. 상단 타이틀 영역 (제 게임과 동일하게 34pt)
         JLabel titleLabel = new JLabel("난이도를 선택하세요!", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 32));
-        titleLabel.setForeground(new Color(50, 60, 55));
-        
-        JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.setOpaque(false);
-        topPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 30, 0));
-        topPanel.add(titleLabel, BorderLayout.CENTER);
-        add(topPanel, BorderLayout.NORTH);
+        titleLabel.setFont(ThemeManager.titleFont(34));
+        titleLabel.setForeground(ThemeManager.TEXT_DARK);
+        card.add(titleLabel, BorderLayout.NORTH);
 
-        // 2. 중앙 난이도 카드 버튼 3개 배치 영역
-        JPanel centerPanel = new JPanel(new GridLayout(1, 3, 25, 0));
+        // 2. 중앙 난이도 카드 버튼 3개 배치 영역 (제 게임과 동일하게 간격 24)
+        JPanel centerPanel = new JPanel(new GridLayout(1, 3, 24, 0));
         centerPanel.setOpaque(false);
 
-        // 쉬움, 보통, 어려움 버튼 생성
-        centerPanel.add(createDifficultyCard("쉬움", "6짝", new Color(192, 227, 189), "EASY"));
-        centerPanel.add(createDifficultyCard("보통", "8짝", new Color(249, 227, 179), "NORMAL"));
-        centerPanel.add(createDifficultyCard("어려움", "10짝", new Color(234, 176, 176), "HARD"));
+        // 쉬움, 보통, 어려움 버튼 생성 (색상은 원래 값 그대로인데 ThemeManager 상수와 완전히 같은 값이라 그대로 대응됨)
+        centerPanel.add(createDifficultyCard("쉬움", "6짝", ThemeManager.DF_GREEN, "EASY"));
+        centerPanel.add(createDifficultyCard("보통", "8짝", ThemeManager.DF_YELLOW, "NORMAL"));
+        centerPanel.add(createDifficultyCard("어려움", "10짝", ThemeManager.DF_RED, "HARD"));
 
-        add(centerPanel, BorderLayout.CENTER);
+        card.add(centerPanel, BorderLayout.CENTER);
+
+        add(card, BorderLayout.CENTER);
     }
 
-    // 카드 모양의 이쁜 버튼을 만들어주는 헬퍼 메서드
-    private JButton createDifficultyCard(String title, String count, Color bgColor, String difficultyCode) {
-        JButton cardBtn = new JButton();
-        cardBtn.setLayout(new BorderLayout());
-        cardBtn.setBackground(bgColor);
-        cardBtn.setFocusPainted(false);
-        cardBtn.setBorder(BorderFactory.createLineBorder(new Color(50, 60, 55), 2, true));
+    private JComponent createDifficultyCard(String title, String count, Color bgColor, String difficultyCode) {
+        ThemeManager.RoundedPanel cardPanel = new ThemeManager.RoundedPanel(bgColor, Color.BLACK, 2, ThemeManager.ARC_MID);
+        cardPanel.setLayout(new BorderLayout());
+        cardPanel.setPreferredSize(new Dimension(200, 250));
 
         // 위쪽: 난이도 이름 (쉬움/보통/어려움)
-        JLabel nameLbl = new JLabel(title, SwingConstants.CENTER);
-        nameLbl.setFont(new Font("맑은 고딕", Font.BOLD, 28));
-        nameLbl.setForeground(new Color(50, 60, 55));
-        nameLbl.setBorder(BorderFactory.createEmptyBorder(30, 0, 0, 0));
+        JLabel topText = new JLabel(title, SwingConstants.CENTER);
+        topText.setFont(ThemeManager.titleFont(32));
+        topText.setForeground(ThemeManager.TEXT_DARK);
+        topText.setPreferredSize(new Dimension(100, 90));
 
-        // 중간: 안내 문구
-        JLabel descLbl = new JLabel("그림 카드 짝 수", SwingConstants.CENTER);
-        descLbl.setFont(new Font("맑은 고딕", Font.PLAIN, 16));
-        descLbl.setForeground(new Color(80, 90, 85));
+        JPanel divider = new JPanel();
+        divider.setOpaque(true);
+        divider.setBackground(Color.BLACK);
+        divider.setPreferredSize(new Dimension(100, 2));
 
-        // 아래쪽: 숫자 (6, 10, 15)
-        JLabel numLbl = new JLabel(count, SwingConstants.CENTER);
-        numLbl.setFont(new Font("맑은 고딕", Font.BOLD, 64));
-        numLbl.setForeground(Color.BLACK);
-        numLbl.setBorder(BorderFactory.createEmptyBorder(0, 0, 30, 0));
+        JPanel topWrap = new JPanel(new BorderLayout());
+        topWrap.setOpaque(false);
+        topWrap.add(topText, BorderLayout.CENTER);
+        topWrap.add(divider, BorderLayout.SOUTH);
 
-        JPanel innerPanel = new JPanel(new GridLayout(3, 1));
-        innerPanel.setOpaque(false);
-        innerPanel.add(nameLbl);
-        innerPanel.add(descLbl);
-        innerPanel.add(numLbl);
+        // 아래쪽: 그림 카드 짝 수 + 큰 숫자 강조 (제 게임의 "타일개수 N X N" 자리와 같은 구조)
+        JLabel bottomText = new JLabel("<html><center>그림 카드 짝 수<br><span style='font-size:40px;'><b>"
+                + count + "</b></span></center></html>", SwingConstants.CENTER);
+        bottomText.setFont(ThemeManager.bodyFont(30));
+        bottomText.setForeground(ThemeManager.TEXT_DARK);
+        bottomText.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        cardBtn.add(innerPanel, BorderLayout.CENTER);
+        JPanel textStack = new JPanel();
+        textStack.setOpaque(false);
+        textStack.setLayout(new BoxLayout(textStack, BoxLayout.Y_AXIS));
+        textStack.add(bottomText);
 
-     // 버튼 클릭 시 동작: 선택된 난이도 정보를 가지고 게임 화면으로 전환!
-        cardBtn.addActionListener(e -> {
+        JPanel centerWrap = new JPanel(new GridBagLayout());
+        centerWrap.setOpaque(false);
+        centerWrap.add(textStack);
+
+        cardPanel.add(topWrap, BorderLayout.NORTH);
+        cardPanel.add(centerWrap, BorderLayout.CENTER);
+
+        JButton wrapperBtn = new JButton();
+        wrapperBtn.setLayout(new BorderLayout());
+        wrapperBtn.add(cardPanel, BorderLayout.CENTER);
+        wrapperBtn.setBorder(BorderFactory.createEmptyBorder());
+        wrapperBtn.setContentAreaFilled(false);
+        wrapperBtn.setFocusPainted(false);
+        wrapperBtn.setOpaque(false);
+
+        // 버튼 클릭 시 동작: 선택된 난이도 정보를 가지고 게임 화면으로 전환!
+        wrapperBtn.addActionListener(e -> {
             // MainFrame의 메서드를 호출해서 난이도를 넘기고 화면 전환!
-            mainFrame.startPictureGame(difficultyCode);        });
+            mainFrame.startPictureGame(difficultyCode);
+        });
 
-        return cardBtn;
+        return wrapperBtn;
     }
 }

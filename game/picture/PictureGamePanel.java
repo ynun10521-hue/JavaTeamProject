@@ -19,6 +19,8 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
+import view.ThemeManager;
+
 
 public class PictureGamePanel extends JPanel {
     private String difficulty;
@@ -35,11 +37,14 @@ public class PictureGamePanel extends JPanel {
     private JLabel timeLbl;
     private Timer gameTimer;
     private int timeLeft = 100; // 100초 제한
-    
+
     // 점멸 효과를 위한 색상 설정
-    private Color originalBgColor = new Color(250, 248, 242);
+    private Color originalBgColor = ThemeManager.CREAM_BG;
     private Color warningBgColor = new Color(255, 230, 230);
     private boolean isWarningColor = false;
+
+    // 실제 콘텐츠(제목/타이머/카드판)를 담는 둥근 크림색 카드 (배경 점멸도 이 카드 위에서 일어남)
+    private ThemeManager.RoundedPanel card;
 
     public PictureGamePanel(String difficulty) {
         this.difficulty = difficulty;
@@ -55,9 +60,15 @@ public class PictureGamePanel extends JPanel {
             leftWingCount = 4; rightWingCount = 4;
         }
 
-        setLayout(new BorderLayout(15, 15));
-        setBackground(originalBgColor);
-        setBorder(BorderFactory.createEmptyBorder(20, 30, 25, 30));
+        // 바깥배경생성
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        // 전체를 크림색 둥근 카드로 감쌈 (제 게임 getPanel()이랑 같은 방식)
+        card = new ThemeManager.RoundedPanel(originalBgColor, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        card.setLayout(new BorderLayout(15, 15));
+        card.setBorder(BorderFactory.createEmptyBorder(20, 30, 25, 30));
 
         // 1. 상단 헤더
         JPanel topPanel = new JPanel(new BorderLayout());
@@ -69,7 +80,7 @@ public class PictureGamePanel extends JPanel {
 
         JPanel timerBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         timerBox.setOpaque(false);
-        
+
         // 🌟 폰트 깨짐 방지를 위해 텍스트 기호 대신 깔끔한 글자 "시간:"으로 대체 (추후 시계 이미지로 교체 가능)
         JLabel clockIconLbl = new JLabel("시간 :");
         clockIconLbl.setFont(new Font("맑은 고딕", Font.BOLD, 18));
@@ -84,14 +95,14 @@ public class PictureGamePanel extends JPanel {
         timerBox.add(clockIconLbl);
         timerBox.add(timeLbl);
         topPanel.add(timerBox, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
+        card.add(topPanel, BorderLayout.NORTH);
 
         // 2. 100초 카운트다운 타이머
         gameTimer = new Timer(1000, new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 timeLeft--;
-                
+
                 if (timeLeft < 0) {
                     gameTimer.stop();
                     handleTimeOver();
@@ -106,9 +117,9 @@ public class PictureGamePanel extends JPanel {
                 if (timeLeft <= 10) {
                     timeLbl.setForeground(Color.RED);
                     if (isWarningColor) {
-                        setBackground(originalBgColor);
+                        card.setBg(originalBgColor);
                     } else {
-                        setBackground(warningBgColor);
+                        card.setBg(warningBgColor);
                     }
                     isWarningColor = !isWarningColor;
                 }
@@ -121,8 +132,8 @@ public class PictureGamePanel extends JPanel {
         totalPairs = totalCards / 2;
 
         String[] imageNames = {
-            "item_food_1", "item_food_2", "item_food_3", "item_food_4", "item_food_5",
-            "item_obj_1", "item_obj_2", "item_obj_3", "item_obj_4", "item_obj_5"
+                "item_food_1", "item_food_2", "item_food_3", "item_food_4", "item_food_5",
+                "item_obj_1", "item_obj_2", "item_obj_3", "item_obj_4", "item_obj_5"
         };
 
         List<String> deck = new ArrayList<>();
@@ -176,7 +187,9 @@ public class PictureGamePanel extends JPanel {
             mainContainer.add(rightWingPanel, gbc);
         }
 
-        add(mainContainer, BorderLayout.CENTER);
+        card.add(mainContainer, BorderLayout.CENTER);
+
+        add(card, BorderLayout.CENTER);
     }
 
     private MemoryCard createCard(String imageName) {
@@ -240,31 +253,31 @@ public class PictureGamePanel extends JPanel {
 
     // 🌟 100초 초과 시 (몇 문제 맞췄는지 안내)
     private void handleTimeOver() {
-        setBackground(originalBgColor);
-        
+        card.setBg(originalBgColor);
+
         int finalScore = matchedPairs * 10; // 점수 계산
         saveScoreToDB(finalScore, 0);       // 🌟 이 줄을 추가! (DB로 점수 쏘기)
 
         JOptionPane.showMessageDialog(this,
-            "시간 종료!\n총 " + totalPairs + "쌍 중 " + matchedPairs + "쌍을 맞추셨습니다.",
-            "게임 종료",
-            JOptionPane.INFORMATION_MESSAGE);
+                "시간 종료!\n총 " + totalPairs + "쌍 중 " + matchedPairs + "쌍을 맞추셨습니다.",
+                "게임 종료",
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     // 🌟 100초 이내 성공 시 (몇 초 남겼는지 안내)
     private void handleGameClear() {
-        setBackground(originalBgColor);
+        card.setBg(originalBgColor);
         int secondsLeft = timeLeft; // 남은 초
-        
+
         int finalScore = (matchedPairs * 10) + secondsLeft; // 점수 계산
         saveScoreToDB(finalScore, secondsLeft);             // 🌟 이 줄을 추가! (DB로 점수 쏘기)
 
         JOptionPane.showMessageDialog(this,
-            "축하합니다! 제한시간 내에 모두 맞추셨습니다!\n남은 시간: " + secondsLeft + "초",
-            "게임 성공",
-            JOptionPane.INFORMATION_MESSAGE);
+                "축하합니다! 제한시간 내에 모두 맞추셨습니다!\n남은 시간: " + secondsLeft + "초",
+                "게임 성공",
+                JOptionPane.INFORMATION_MESSAGE);
     }
-    
+
     private void saveScoreToDB(int score, int time) {
         // 1. 세션에서 현재 어르신 ID 가져오기
         model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
@@ -272,10 +285,10 @@ public class PictureGamePanel extends JPanel {
 
         // 2. base_score, converted_score 등 필수 컬럼들을 모두 SQL문에 포함시킴
         String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, error_count, base_score, final_score, converted_score, is_valid, played_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
-        
+
         try (java.sql.Connection conn = dao.DBUtil.getConnection();
              java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            
+
             int diffCode = 1;
             if (this.difficulty.equals("NORMAL")) diffCode = 2;
             else if (this.difficulty.equals("HARD")) diffCode = 3;
@@ -290,13 +303,13 @@ public class PictureGamePanel extends JPanel {
             pstmt.setInt(7, score);           // base_score (기본 점수)
             pstmt.setInt(8, score);           // final_score (최종 점수)
             pstmt.setInt(9, score);           // converted_score (환산 점수)
-            
+
             pstmt.executeUpdate();
             System.out.println("점수 저장 성공!");
-            
+
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("점수 저장 실패: " + e.getMessage());
         }
     }
-    }
+}

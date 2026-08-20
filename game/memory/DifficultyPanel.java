@@ -4,197 +4,230 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.Font;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import view.ThemeManager;
+
 public class DifficultyPanel extends JPanel {
-	
-	//배경색 지정
-	Color mainGreen = new Color(46, 117, 89);
-	Color creamBg = new Color(250, 248, 242);
-	Color darkBg = new Color(235, 230, 220);
-	
-	//난이도 색 지정
-	Color dfGreen = new Color(192, 227, 189);
-    Color dfYellow = new Color(249, 227, 179);
-    Color dfRed = new Color(234, 176, 176);
-	
-	private MemoryPanel game;
-	
-	// 제목
+
+    private MemoryPanel memoryPanel;
+
+    private ThemeManager.RoundedPanel innerPanel;
     private JLabel titleLabel;
+    private JPanel cardRow;
 
-    // 난이도 버튼 영역
-    private JPanel buttonPanel;
+    // 반응형으로 크기를 바꿀 카드 내부 글자
+    private JLabel[] topTexts = new JLabel[3];
+    private JLabel[] bottomTexts = new JLabel[3];
+    private JLabel[] infoTexts = new JLabel[3];
 
-    // 난이도 버튼
-    private JButton easyBtn;
-    private JButton normalBtn;
-    private JButton hardBtn;
-	
-    //난이도 이름
-    private JLabel[] difficultyLabels = new JLabel[3];
-    //목록 물품 개수
-    private JLabel[] listLabels = new JLabel[3];
-    //진열대 물품 개수
-    private JLabel[] shelfLabels = new JLabel[3];
+    private int cardIndex = 0;
 
-    private int labelIndex = 0;
-    
-	public DifficultyPanel(MemoryPanel game) {
-		
-		this.game = game;
-		
-		//바깥배경생성
-		setLayout(new BorderLayout());
-		setBackground(darkBg);
-		
-		//내부배경생성
-		JPanel innerPanel = new JPanel(new BorderLayout());
-		innerPanel.setBackground(creamBg);
-		
-		// 제목
-        titleLabel = new JLabel("난이도를 선택하세요!", SwingConstants.CENTER);
-        titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 36));
-        titleLabel.setBorder(BorderFactory.createEmptyBorder(40, 0, 30, 0));//위, 왼쪽, 아래, 오른쪽 순서
+    // 난이도별 정보를 한 곳에 묶어서 관리
+    private record DifficultyOption(
+            String label,
+            int listCount,
+            int shelfCount,
+            Color color,
+            String key) {
+    }
 
-        // 난이도 버튼 영역
-        buttonPanel = new JPanel(new GridLayout(1, 3, 20, 0));
-        buttonPanel.setBackground(creamBg);
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(120, 60, 150, 60));
+    public DifficultyPanel(MemoryPanel memoryPanel) {
 
-        //난이도 버튼 생성
-        easyBtn = new JButton();
-        easyBtn.setLayout(new BorderLayout());
-        easyBtn.add(createDifficultyContent("쉬움", 3, 7), BorderLayout.CENTER);
-        
-        normalBtn = new JButton();
-        normalBtn.setLayout(new BorderLayout());
-        normalBtn.add(createDifficultyContent("보통", 4, 10), BorderLayout.CENTER);
-        
-        hardBtn = new JButton();
-        hardBtn.setLayout(new BorderLayout());
-        hardBtn.add(createDifficultyContent("어려움", 5, 12), BorderLayout.CENTER);
-        
-        //난이도 버튼 색깔지정
-        easyBtn.setBackground(dfGreen);
-        normalBtn.setBackground(dfYellow);
-        hardBtn.setBackground(dfRed);
+        this.memoryPanel = memoryPanel;
 
-        //난이도 버튼 글자 폰트
-        Font buttonFont = new Font("맑은 고딕", Font.BOLD, 28);
-        easyBtn.setFont(buttonFont);
-        normalBtn.setFont(buttonFont);
-        hardBtn.setFont(buttonFont);
+        // 바깥 배경
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
 
-        //테두리 제거
-        easyBtn.setFocusPainted(false);
-        normalBtn.setFocusPainted(false);
-        hardBtn.setFocusPainted(false);
+        // 내부 패널
+        innerPanel = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG,
+                ThemeManager.DARK_BG,
+                3,
+                ThemeManager.ARC_LARGE
+        );
 
-        //난이도 버튼 크기 지정
-        easyBtn.setPreferredSize(new Dimension(180, 130));
-        normalBtn.setPreferredSize(new Dimension(180, 130));
-        hardBtn.setPreferredSize(new Dimension(180, 130));
+        innerPanel.setLayout(new BorderLayout(0, 40));
+        innerPanel.setBorder(
+                BorderFactory.createEmptyBorder(50, 60, 60, 60)
+        );
 
-        //버튼을 누를 시 ListMemoryPanel로 넘어갈때 난이도 반영
-        easyBtn.addActionListener(e -> {
-        	game.setDifficulty("EASY");//
-        	game.startListScreen();
-        });
-        normalBtn.addActionListener(e -> {
-        	game.setDifficulty("NORMAL");//
-        	game.startListScreen();
-        });
-        hardBtn.addActionListener(e -> {
-        	game.setDifficulty("HARD");//
-        	game.startListScreen();
-        });
-        
-        buttonPanel.add(easyBtn);
-        buttonPanel.add(normalBtn);
-        buttonPanel.add(hardBtn);
+        // 제목
+        titleLabel = new JLabel(
+                "난이도를 선택하세요!",
+                SwingConstants.CENTER
+        );
+
+        titleLabel.setFont(ThemeManager.titleFont(34));
+        titleLabel.setForeground(ThemeManager.TEXT_DARK);
+
+        // 난이도 정보
+        DifficultyOption[] options = {
+                new DifficultyOption(
+                        "쉬움", 3, 7,
+                        ThemeManager.DF_GREEN,
+                        "EASY"
+                ),
+
+                new DifficultyOption(
+                        "보통", 4, 10,
+                        ThemeManager.DF_YELLOW,
+                        "NORMAL"
+                ),
+
+                new DifficultyOption(
+                        "어려움", 5, 12,
+                        ThemeManager.DF_RED,
+                        "HARD"
+                )
+        };
+
+        // 카드 3개
+        cardRow = new JPanel(new GridLayout(1, 3, 24, 0));
+
+        cardRow.setOpaque(false);
+
+        for (DifficultyOption option : options) {
+            cardRow.add(buildCard(option));
+        }
 
         innerPanel.add(titleLabel, BorderLayout.NORTH);
-        innerPanel.add(buttonPanel, BorderLayout.CENTER);
-		
-		add(innerPanel, BorderLayout.CENTER);
-		
-		addComponentListener(new java.awt.event.ComponentAdapter() {
-		    @Override
-		    public void componentResized(java.awt.event.ComponentEvent e) {
-		        resizeComponents();
-		    }
-		});
-	}
-	
-	private void resizeComponents() {
+        innerPanel.add(cardRow, BorderLayout.CENTER);
 
-	    double scale = game.getScale(getWidth(), getHeight());
+        add(innerPanel, BorderLayout.CENTER);
 
-	    // 제목 크기
-	    titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, (int)(36 * scale)));
+        // 창 크기가 바뀔 때 UI 크기 다시 계산
+        addComponentListener(
+                new java.awt.event.ComponentAdapter() {
 
-	    //난이도 버튼 내부 글자
-	    for (int i = 0; i < 3; i++) {
-	        difficultyLabels[i].setFont(new Font("맑은 고딕", Font.BOLD, (int)(40 * scale)));
-	        listLabels[i].setFont(new Font("맑은 고딕", Font.PLAIN, (int)(24 * scale)));
-	        shelfLabels[i].setFont(new Font("맑은 고딕", Font.PLAIN, (int)(24 * scale)));
-	    }
+                    @Override
+                    public void componentResized(
+                            java.awt.event.ComponentEvent e) {
 
-	    // 버튼 영역 여백
-	    buttonPanel.setBorder(BorderFactory.createEmptyBorder((int)(120 * scale), (int)(60 * scale), (int)(150 * scale), (int)(60 * scale)));
+                        resizeComponents();
+                    }
+                }
+        );
+    }
 
-	    revalidate();
-	    repaint();
-	}
-	
-	private JPanel createDifficultyContent(String difficulty, int listCount, int shelfCount) {
+    private JComponent buildCard(DifficultyOption option) {
 
-	    JPanel panel = new JPanel();
-	    panel.setOpaque(false);
-	    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(option.color(), Color.BLACK, 2, ThemeManager.ARC_MID);
 
-	    // 난이도 이름
-	    JLabel difficultyLabel = new JLabel(difficulty);
-	    difficultyLabel.setFont(new Font("맑은 고딕", Font.BOLD, 40));
-	    difficultyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        card.setLayout(new BorderLayout());
+        card.setPreferredSize(new Dimension(200, 250));
 
-	    // 목록 물품 개수
-	    JLabel listLabel = new JLabel("목록 물품 : " + listCount + "개");
-	    listLabel.setFont(new Font("맑은 고딕", Font.PLAIN, 24));
-	    listLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // 난이도 이름
+        JLabel topText = new JLabel(option.label(), SwingConstants.CENTER);
 
-	    // 진열대 물품 개수
-	    JLabel shelfLabel = new JLabel("진열대 물품 : " + shelfCount + "개");
-	    shelfLabel.setFont(new Font("맑은 고딕", Font.PLAIN, 24));
-	    shelfLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        topText.setFont(ThemeManager.titleFont(32));
+        topText.setForeground(ThemeManager.TEXT_DARK);
+        topText.setPreferredSize(new Dimension(100, 90));
 
-	    // 나중에 크기 조절할 수 있도록 저장
-	    difficultyLabels[labelIndex] = difficultyLabel;
-	    listLabels[labelIndex] = listLabel;
-	    shelfLabels[labelIndex] = shelfLabel;
+        // 구분선
+        JPanel divider = new JPanel();
+        divider.setOpaque(true);
+        divider.setBackground(Color.BLACK);
+        divider.setPreferredSize(new Dimension(100, 2));
 
-	    labelIndex++;
-	    
-	    panel.add(Box.createVerticalGlue());
+        // 목록 물품 개수
+        JLabel bottomText = new JLabel(
+                "<html><center>"
+                + "목록 물품<br>"
+                + "<b>" + option.listCount() + "개</b>"
+                + "</center></html>",
+                SwingConstants.CENTER
+        );
 
-	    panel.add(difficultyLabel);
-	    panel.add(Box.createVerticalStrut(15));
-	    panel.add(listLabel);
-	    panel.add(Box.createVerticalStrut(5));
-	    panel.add(shelfLabel);
+        bottomText.setFont(ThemeManager.bodyFont(30));
+        bottomText.setForeground(ThemeManager.TEXT_DARK);
 
-	    panel.add(Box.createVerticalGlue());
+        // 진열대 개수
+        JLabel infoText = new JLabel("진열대 " + option.shelfCount() + "개", SwingConstants.CENTER);
 
-	    return panel;
-	}
+        infoText.setFont(ThemeManager.titleFont(25));
+        infoText.setForeground(ThemeManager.TEXT_DARK);
+
+        // 반응형 처리를 위해 저장
+        topTexts[cardIndex] = topText;
+        bottomTexts[cardIndex] = bottomText;
+        infoTexts[cardIndex] = infoText;
+
+        cardIndex++;
+
+        JPanel topWrap = new JPanel(new BorderLayout());
+        topWrap.setOpaque(false);
+        topWrap.add(topText, BorderLayout.CENTER);
+        topWrap.add(divider, BorderLayout.SOUTH);
+
+        bottomText.setAlignmentX(Component.CENTER_ALIGNMENT);
+        infoText.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel textStack = new JPanel();
+        textStack.setOpaque(false);
+        textStack.setLayout(new BoxLayout(textStack, BoxLayout.Y_AXIS));
+
+        textStack.add(bottomText);
+        textStack.add(infoText);
+
+        JPanel centerWrap = new JPanel(new GridBagLayout());
+
+        centerWrap.setOpaque(false);
+        centerWrap.add(textStack);
+
+        card.add(topWrap, BorderLayout.NORTH);
+        card.add(centerWrap, BorderLayout.CENTER);
+
+        // 카드 전체를 버튼처럼 사용
+        JButton wrapperBtn = new JButton();
+
+        wrapperBtn.setLayout(new BorderLayout());
+        wrapperBtn.add(card, BorderLayout.CENTER);
+
+        wrapperBtn.setBorder(BorderFactory.createEmptyBorder());
+
+        wrapperBtn.setContentAreaFilled(false);
+        wrapperBtn.setFocusPainted(false);
+        wrapperBtn.setOpaque(false);
+
+        wrapperBtn.addActionListener(e -> {
+            memoryPanel.setDifficulty(option.key());
+            memoryPanel.startListScreen();
+        });
+
+        return wrapperBtn;
+    }
+
+    private void resizeComponents() {
+
+        double scale = memoryPanel.getScale(getWidth(), getHeight());
+
+        // 제목
+        titleLabel.setFont(ThemeManager.titleFont((int)(34 * scale)));
+
+        // 내부 여백
+        innerPanel.setBorder(BorderFactory.createEmptyBorder((int)(50 * scale), (int)(60 * scale), (int)(60 * scale), (int)(60 * scale)));
+
+        // 난이도 카드 글자
+        for (int i = 0; i < 3; i++) {
+            topTexts[i].setFont(ThemeManager.titleFont((int)(32 * scale)));
+            bottomTexts[i].setFont(ThemeManager.bodyFont((int)(30 * scale)));
+            infoTexts[i].setFont(ThemeManager.titleFont((int)(25 * scale)));
+            topTexts[i].setPreferredSize(new Dimension((int)(100 * scale), (int)(90 * scale)));
+        }
+
+        revalidate();
+        repaint();
+    }
 }
