@@ -19,3 +19,8 @@
 /WordGameContainer.class
 /WordGameContainer$1.class
 /WordGameContainer$2.class
+/WordRankingPanel.class
+/WordRankingPanel$RankingListener.class
+/WordRankingPanel$RankRowPanel.class
+/WordRankingPanel$CustomScrollBarUI.class
+/WordRankingPanel$RoundedButton.class
