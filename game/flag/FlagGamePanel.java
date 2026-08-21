@@ -1,49 +1,73 @@
 package game.flag;
 
-import view.MainFrame;
-
 import javax.swing.*;
+import javax.swing.border.LineBorder;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.Random;
+
+import game.change.ChangeGamePanel;
+import view.MainFrame;
+import view.ThemeManager;
 
 public class FlagGamePanel extends JPanel {
-    private MainFrame mainFrame;
-    private JLabel statusLabel;
+
+    private final MainFrame mainFrame;
+    private JLabel lblProblem;
+    private JLabel lblInputDisplay;
+    private JButton btnUp;
+    private JButton btnDown;
+    private JButton btnStart;
+
+    private String[] flags = {"청기", "백기"};
+    private String[] actions = {"올려", "내려", "내리지 마", "올리지 마"};
+    private Random random = new Random();
+
+    private String currentProblemFlag = "";
+    private String currentProblemAction = "";
+    private String playerInput = "";
+
+    private Timer gameTimer;
+    private int score = 0;
+    private int missCount = 0;
+    private int roundCount = 0;
+    private final int MAX_ROUNDS = 10;
+    private int gameSpeed = 1200; // '중' 난이도 기본값
 
     public FlagGamePanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
-        setLayout(new BorderLayout());
-        setBackground(new Color(250, 248, 242));
+        setLayout(new GridLayout(5, 1, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // 상단 타이틀
-        JLabel titleLabel = new JLabel("청기 백기 게임", JLabel.CENTER);
-        titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 24));
-        titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
-        add(titleLabel, BorderLayout.NORTH);
+        lblProblem = new JLabel("시작 버튼을 눌러주세요", SwingConstants.CENTER);
+        lblProblem.setFont(new Font("SansSerif", Font.BOLD, 18));
+        add(lblProblem);
 
-        // 중앙 상태 표시 (지시 사항)
-        statusLabel = new JLabel("청기 올려! 백기 내리지 마!", JLabel.CENTER);
-        statusLabel.setFont(new Font("맑은 고딕", Font.PLAIN, 18));
-        add(statusLabel, BorderLayout.CENTER);
+        lblInputDisplay = new JLabel("입력 대기중...", SwingConstants.CENTER);
+        lblInputDisplay.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        add(lblInputDisplay);
 
-        // 하단 버튼 영역 (청기/백기 조작 또는 뒤로가기)
-        JPanel buttonPanel = new JPanel();
-        buttonPanel.setBackground(new Color(250, 248, 242));
+        // 1. CircleButton 생성 (색상 인자 순서 확인: text, unClickBg, clickBg, foreground)
+        btnUp = new ThemeManager.CircleButton("↑", Color.BLUE, Color.LIGHT_GRAY, Color.WHITE);
+        btnUp.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnUp.setEnabled(false);
 
-        JButton blueButton = new JButton("청기 조작");
-        JButton whiteButton = new JButton("백기 조작");
-        JButton backButton = new JButton("게임 선택으로 돌아가기");
+        // Grid가 버튼을 찌그러트리지 못하도록 패널로 감싸기
+        JPanel pnlUp = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        pnlUp.add(btnUp);
+        add(pnlUp);
 
-        buttonPanel.add(blueButton);
-        buttonPanel.add(whiteButton);
-        buttonPanel.add(backButton);
+        btnDown = new ThemeManager.CircleButton("↓", Color.WHITE, Color.LIGHT_GRAY, ThemeManager.TEXT_DARK);
+        btnDown.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnDown.setEnabled(false);
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        JPanel pnlDown = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        pnlDown.add(btnDown);
+        add(pnlDown);
 
-        // 뒤로 가기 버튼 이벤트 (GameSelectPanel로 이동)
-        backButton.addActionListener(e -> mainFrame.showScreen("GAME_SELECT"));
-
-        // 임시 버튼 이벤트
-        blueButton.addActionListener(e -> statusLabel.setText("청기 버튼 클릭됨!"));
-        whiteButton.addActionListener(e -> statusLabel.setText("백기 버튼 클릭됨!"));
+        btnStart = new JButton("게임 시작 (난이도: 중)");
+        btnStart.setFont(new Font("SansSerif", Font.BOLD, 14));
+        add(btnStart);
     }
 }
