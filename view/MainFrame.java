@@ -64,7 +64,8 @@ public class MainFrame extends JFrame {
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
-
+        MemberManagePanel memberManagePanel = new MemberManagePanel(this);
+        
         // 집중타겟 게임
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         // 청기백기 게임(임시)
@@ -77,7 +78,8 @@ public class MainFrame extends JFrame {
         registerScreen(profileSelectPanel, "PROFILE_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
-
+        registerScreen(memberManagePanel, "MEMBER_MANAGE");
+        
         // 게임 등록
         registerScreen(flagGamePanel, "FLAG_GAME"); // 청기백기 게임
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME"); // 집중 타겟 게임
