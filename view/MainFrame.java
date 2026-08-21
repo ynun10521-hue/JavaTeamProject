@@ -198,7 +198,7 @@ public class MainFrame extends JFrame {
         // 화면설계서 순서 그대로: 게임전환/회원등록/보호자 등록/기록관리/통계관리/자랑하기
         // 화면 ID가 null인 것들은 아직 만들어진 화면이 없어서 우선 자리만 잡아둠(눌러도 아무 반응 없음)
         String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", null, null, null, null};
+        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", null, null, null, "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
