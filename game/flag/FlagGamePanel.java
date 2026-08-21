@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import java.util.Random;
 
 import game.GameDifficultyPanel;
+import game.GameIntroPanel;
 import view.MainFrame;
 import view.ThemeManager;
 
@@ -56,12 +57,22 @@ public class FlagGamePanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
         // 생성자 내부에서 GameDifficultyPanel.createFor를 호출하여 패널에 붙입니다.
-        GameDifficultyPanel difficultyPanel = GameDifficultyPanel.createFor("flag", selectedIdx -> {
-            startGame(selectedIdx);
+        GameIntroPanel introPanel = GameIntroPanel.createFor("flag", onStartCallback -> {
+            // 인트로에서 '게임시작'을 누르면 실행될 로직
+            removeAll(); // 인트로 패널 제거
+
+            GameDifficultyPanel difficultyPanel = GameDifficultyPanel.createFor("flag", selectedIdx -> {
+                startGame(selectedIdx); // 난이도 선택 시 게임 시작
+            });
+
+            add(difficultyPanel, BorderLayout.CENTER); // 난이도 패널 부착
+            revalidate();
+            repaint();
         });
 
-        // 일단 테스트를 위해 화면 중앙에 난이도 선택 패널을 띄웁니다.
-        add(difficultyPanel, BorderLayout.CENTER);
+        add(introPanel, BorderLayout.CENTER);
+        revalidate();
+        repaint();
 
         // 게임 타이머 초기화
         initGameTimer();
@@ -141,18 +152,11 @@ public class FlagGamePanel extends JPanel {
         pnlWordCards = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         pnlWordCards.setOpaque(false);
 
-        String[] sampleWords = {"청기", "올리고", "백기", "내려"};
         for (int i = 0; i < 4; i++) {
             ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                     Color.WHITE, ThemeManager.LINE_GRAY, 1, ThemeManager.ARC_SMALL
             );
             card.setPreferredSize(new Dimension(85, 85));
-            card.setLayout(new GridBagLayout());
-
-            JLabel lblWord = new JLabel(sampleWords[i], SwingConstants.CENTER);
-            lblWord.setFont(ThemeManager.titleFont(18));
-            lblWord.setForeground(ThemeManager.TEXT_DARK);
-            card.add(lblWord);
 
             wordCardPanels[i] = card;
             pnlWordCards.add(card);
@@ -259,8 +263,10 @@ public class FlagGamePanel extends JPanel {
         Color color = highlight ? new Color(74, 144, 226) : ThemeManager.LINE_GRAY;
         int thickness = highlight ? 2 : 1;
         if (wordCardPanels[index] != null) {
-            wordCardPanels[index].setBorder(BorderFactory.createLineBorder(color, thickness));
-            wordCardPanels[index].repaint();
+            ThemeManager.RoundedPanel card = (ThemeManager.RoundedPanel) wordCardPanels[index];
+            card.setBorderColor(color);
+            card.setBorderWidth(thickness);
+            card.repaint();
         }
     }
 
@@ -268,8 +274,10 @@ public class FlagGamePanel extends JPanel {
         Color color = highlight ? new Color(74, 144, 226) : ThemeManager.LINE_GRAY;
         int thickness = highlight ? 2 : 1;
         if (inputSlots[index] != null) {
-            inputSlots[index].setBorder(BorderFactory.createLineBorder(color, thickness));
-            inputSlots[index].repaint();
+            ThemeManager.RoundedPanel slot = (ThemeManager.RoundedPanel) inputSlots[index];
+            slot.setBorderColor(color);
+            slot.setBorderWidth(thickness);
+            slot.repaint();
         }
     }
 
