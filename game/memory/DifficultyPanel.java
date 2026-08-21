@@ -59,45 +59,24 @@ public class DifficultyPanel extends JPanel {
         );
 
         innerPanel.setLayout(new BorderLayout(0, 40));
-        innerPanel.setBorder(
-                BorderFactory.createEmptyBorder(50, 60, 60, 60)
-        );
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(50, 60, 60, 60));
 
         // 제목
-        titleLabel = new JLabel(
-                "난이도를 선택하세요!",
-                SwingConstants.CENTER
-        );
-
+        titleLabel = new JLabel("난이도를 선택하세요!", SwingConstants.CENTER);
         titleLabel.setFont(ThemeManager.titleFont(34));
         titleLabel.setForeground(ThemeManager.TEXT_DARK);
 
         // 난이도 정보
         DifficultyOption[] options = {
-                new DifficultyOption(
-                        "쉬움", 3, 7,
-                        ThemeManager.DF_GREEN,
-                        "EASY"
-                ),
-
-                new DifficultyOption(
-                        "보통", 4, 10,
-                        ThemeManager.DF_YELLOW,
-                        "NORMAL"
-                ),
-
-                new DifficultyOption(
-                        "어려움", 5, 12,
-                        ThemeManager.DF_RED,
-                        "HARD"
-                )
+                new DifficultyOption("쉬움", 3, 7, ThemeManager.DF_GREEN, "EASY"),
+                new DifficultyOption("보통", 4, 10, ThemeManager.DF_YELLOW, "NORMAL"),
+                new DifficultyOption("어려움", 5, 12, ThemeManager.DF_RED, "HARD")
         };
 
         // 카드 3개
         cardRow = new JPanel(new GridLayout(1, 3, 24, 0));
-
         cardRow.setOpaque(false);
-
+        
         for (DifficultyOption option : options) {
             cardRow.add(buildCard(option));
         }
@@ -108,16 +87,12 @@ public class DifficultyPanel extends JPanel {
         add(innerPanel, BorderLayout.CENTER);
 
         // 창 크기가 바뀔 때 UI 크기 다시 계산
-        addComponentListener(
-                new java.awt.event.ComponentAdapter() {
-
-                    @Override
-                    public void componentResized(
-                            java.awt.event.ComponentEvent e) {
-
-                        resizeComponents();
-                    }
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    resizeComponents();
                 }
+            }
         );
     }
 
@@ -141,24 +116,18 @@ public class DifficultyPanel extends JPanel {
         divider.setBackground(Color.BLACK);
         divider.setPreferredSize(new Dimension(100, 2));
 
-        // 목록 물품 개수
-        JLabel bottomText = new JLabel(
-                "<html><center>"
-                + "목록 물품<br>"
-                + "<b>" + option.listCount() + "개</b>"
-                + "</center></html>",
-                SwingConstants.CENTER
-        );
+        //목록 물품 텍스트
+        JLabel bottomText = new JLabel("목록 물품 : " + option.listCount() + "개", SwingConstants.CENTER);
 
-        bottomText.setFont(ThemeManager.bodyFont(30));
-        bottomText.setForeground(ThemeManager.TEXT_DARK);
+    	bottomText.setFont(ThemeManager.bodyFont(24));
+    	bottomText.setForeground(ThemeManager.TEXT_DARK);
 
-        // 진열대 개수
-        JLabel infoText = new JLabel("진열대 " + option.shelfCount() + "개", SwingConstants.CENTER);
+    	//진열대 물품 텍스트
+    	JLabel infoText = new JLabel("진열대 물품 : " + option.shelfCount() + "개", SwingConstants.CENTER);
 
-        infoText.setFont(ThemeManager.titleFont(25));
-        infoText.setForeground(ThemeManager.TEXT_DARK);
-
+    	infoText.setFont(ThemeManager.bodyFont(24));
+    	infoText.setForeground(ThemeManager.TEXT_DARK);
+        	
         // 반응형 처리를 위해 저장
         topTexts[cardIndex] = topText;
         bottomTexts[cardIndex] = bottomText;
@@ -222,8 +191,8 @@ public class DifficultyPanel extends JPanel {
         // 난이도 카드 글자
         for (int i = 0; i < 3; i++) {
             topTexts[i].setFont(ThemeManager.titleFont((int)(32 * scale)));
-            bottomTexts[i].setFont(ThemeManager.bodyFont((int)(30 * scale)));
-            infoTexts[i].setFont(ThemeManager.titleFont((int)(25 * scale)));
+            bottomTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
+            infoTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
             topTexts[i].setPreferredSize(new Dimension((int)(100 * scale), (int)(90 * scale)));
         }
 
