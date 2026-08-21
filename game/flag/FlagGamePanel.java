@@ -152,18 +152,11 @@ public class FlagGamePanel extends JPanel {
         pnlWordCards = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         pnlWordCards.setOpaque(false);
 
-        String[] sampleWords = {"청기", "올리고", "백기", "내려"};
         for (int i = 0; i < 4; i++) {
             ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                     Color.WHITE, ThemeManager.LINE_GRAY, 1, ThemeManager.ARC_SMALL
             );
             card.setPreferredSize(new Dimension(85, 85));
-            card.setLayout(new GridBagLayout());
-
-            JLabel lblWord = new JLabel(sampleWords[i], SwingConstants.CENTER);
-            lblWord.setFont(ThemeManager.titleFont(18));
-            lblWord.setForeground(ThemeManager.TEXT_DARK);
-            card.add(lblWord);
 
             wordCardPanels[i] = card;
             pnlWordCards.add(card);
