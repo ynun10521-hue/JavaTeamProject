@@ -41,9 +41,9 @@ public class GameSelectPanel extends JPanel {
             button.add(label, BorderLayout.CENTER);
 
             switch (title) {
-                case "그림카드 짝 맞추기":
+                case "집중 타겟":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("DIFFICULTY");
+                        mainFrame.showScreen("FOCUS_GAME");
                     });
                     break;
 
@@ -53,21 +53,27 @@ public class GameSelectPanel extends JPanel {
                     });
                     break;
 
+                case "낱말 초성카드 맞추기":
+                    button.addActionListener(e -> {
+                        mainFrame.showScreen("WORD_GAME");
+                    });
+                    break;
+
+                case "그림카드 짝 맞추기":
+                    button.addActionListener(e -> {
+                        mainFrame.showScreen("DIFFICULTY");
+                    });
+                    break;
+
                 case "청기 백기":
                     button.addActionListener(e -> {
                         mainFrame.showScreen("FLAG_GAME");
                     });
                     break;
 
-                case "집중 타겟":
+                case "거스름돈 주기":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("FOCUS_GAME");
-                    });
-                    break;
-
-                case "낱말 초성카드 맞추기":
-                    button.addActionListener(e -> {
-                        mainFrame.showScreen("WORD_GAME");
+                        mainFrame.showScreen("FLAG_GAME"); // 임시
                     });
                     break;
 

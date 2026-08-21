@@ -58,9 +58,9 @@ public class ThemeManager {
     /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 (카드/박스 감쌀 때 사용) */
     public static class RoundedPanel extends JPanel {
         private Color bg;
-        private final Color borderColor;
-        private final int borderWidth;
-        private final int arc;
+        private Color borderColor;
+        private int borderWidth;
+        private int arc;
 
         public RoundedPanel(Color bg, Color borderColor, int borderWidth, int arc) {
             this.bg = bg;
@@ -73,6 +73,21 @@ public class ThemeManager {
         /** 배경색을 나중에 바꿀 수 있게 (예: 시간 얼마 안 남았을 때 경고색으로 깜빡이는 효과) */
         public void setBg(Color c) {
             this.bg = c;
+            repaint();
+        }
+
+        public void setBorderColor(Color borderColor){
+            this.borderColor = borderColor;
+            repaint();
+        }
+
+        public void setBorderWidth(int borderWidth){
+            this.borderWidth = borderWidth;
+            repaint();
+        }
+
+        public void setArc(int arc){
+            this.arc = arc;
             repaint();
         }
 

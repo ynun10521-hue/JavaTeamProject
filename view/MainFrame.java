@@ -87,6 +87,7 @@ public class MainFrame extends JFrame {
         // 게임 등록
         registerScreen(flagGamePanel, "FLAG_GAME"); // 청기백기 게임
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME"); // 집중 타겟 게임
+
         // 3. 프로그램 시작 시 보여줄 화면[cite: 2]
         // (주의: 로그인 화면부터 시작하게 설정함. 바로 게임을 보고 싶다면 "DIFFICULTY"로 수정하세요!)
         showScreen("ADMIN_LOGIN");
