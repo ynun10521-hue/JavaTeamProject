@@ -145,7 +145,7 @@ public class ThemeManager {
         }
     }
 
-    // 동그라미 버튼
+    // 동그라미 버튼 추가
     public static class CircleButton extends JButton {
         private final Color unClickBackground;
         private final Color clickBackground;

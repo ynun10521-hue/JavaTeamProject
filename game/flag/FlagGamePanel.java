@@ -19,13 +19,17 @@ public class FlagGamePanel extends JPanel {
     private JPanel[] inputSlots = new JPanel[4]; // 중앙 하단 4개 빈 박스
 
     private String[] flags = {"청기", "백기"};
-    private String[] actions = {"올리고", "내려", "내리지 마", "올리지 마"};
+    // 난이도에 따라 바뀔 부분
+    private String[] actions = {"올려", "내려", "올리고", "내리고", "올리지 말고", "내리지 말고", "올리지 마", "내리지 마"};
+    // 마지막 명령은 통일성 유지
+    private String[] lastAction = {"올려", "내려", "올리지 마", "내리지 마"};
     private Random random = new Random();
 
     private Timer gameTimer;
     private int score = 0;
     private int missCount = 0;
     private int roundCount = 0;
+    // 난이도에 따라 바뀔 부분
     private final int MAX_ROUNDS = 10;
     private int gameSpeed = 1200;
 
