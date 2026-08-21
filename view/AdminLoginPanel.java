@@ -22,7 +22,6 @@ public class AdminLoginPanel extends JPanel {
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
         card.setBorder(BorderFactory.createEmptyBorder(80, 110, 80, 110));
 
-        // [수정] 카드 내 모든 요소의 X축 정렬 기준을 CENTER_ALIGNMENT로 통일
         JLabel titleLabel = new JLabel("관리자 로그인");
         titleLabel.setFont(ThemeManager.titleFont(36));
         ThemeManager.Responsive.registerFont(titleLabel);
@@ -31,22 +30,21 @@ public class AdminLoginPanel extends JPanel {
         JPanel titleWrap = new JPanel(new GridBagLayout());
         titleWrap.setOpaque(false);
         titleWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
-        Dimension titleWrapSize = new Dimension(500, 56); // PW 줄(가장 넓은 500)이랑 맞춰서, 그 폭 안에서 가운데 오게
+        Dimension titleWrapSize = new Dimension(500, 56);
         titleWrap.setPreferredSize(titleWrapSize);
-        titleWrap.setMaximumSize(titleWrapSize);
-        titleWrap.setMinimumSize(titleWrapSize);
+        ThemeManager.Responsive.registerSize(titleWrap);
         titleWrap.add(titleLabel);
         card.add(titleWrap);
 
         card.add(Box.createVerticalStrut(45));
 
-        card.add(createFormRow("ID", idField, 390));
+        card.add(createFormRow("ID", idField, 500));
         card.add(Box.createVerticalStrut(20));
 
-        card.add(createPasswordRow("PW", pwField)); // 비밀번호는 보기/숨기기 토글 버튼까지 같이 (줄 너비를 더 넓게 잡아서 버튼 자리까지 확보함)
+        card.add(createPasswordRow("PW", pwField));
         card.add(Box.createVerticalStrut(20));
 
-        card.add(createFormRow("시설번호", facilityField, 390));
+        card.add(createFormRow("시설번호", facilityField, 500));
 
         card.add(Box.createVerticalStrut(40));
 
@@ -58,10 +56,9 @@ public class AdminLoginPanel extends JPanel {
         JPanel okWrap = new JPanel(new GridBagLayout());
         okWrap.setOpaque(false);
         okWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
-        Dimension okWrapSize = new Dimension(500, 70); // PW 줄이랑 같은 폭으로 맞춰서 가운데 오게
+        Dimension okWrapSize = new Dimension(500, 70);
         okWrap.setPreferredSize(okWrapSize);
-        okWrap.setMaximumSize(okWrapSize);
-        okWrap.setMinimumSize(okWrapSize);
+        ThemeManager.Responsive.registerSize(okWrap);
         okWrap.add(okButton);
         card.add(okWrap);
 
@@ -91,7 +88,7 @@ public class AdminLoginPanel extends JPanel {
         });
     }
 
-    /*라벨+텍스트필드 메서드 (rowWidth: 이 줄 전체가 차지할 고정 너비)*/
+    /* 라벨 + 텍스트필드 메서드 */
     private JPanel createFormRow(String labelText, JTextField textField, int rowWidth) {
         JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         rowPanel.setOpaque(false);
@@ -113,16 +110,14 @@ public class AdminLoginPanel extends JPanel {
         rowPanel.add(label);
         rowPanel.add(fieldWrap);
 
-        // BoxLayout이 rowPanel의 크기를 구겨버리지 못하도록 Preferred Size 기반으로 MaximumSize 고정
         Dimension rowSize = new Dimension(rowWidth, 44);
         rowPanel.setPreferredSize(rowSize);
-        rowPanel.setMaximumSize(rowSize);
-        rowPanel.setMinimumSize(rowSize);
+        ThemeManager.Responsive.registerSize(rowPanel);
 
         return rowPanel;
     }
 
-    /** 비밀번호 전용 줄: 라벨 + 입력창 + 보기/숨기기 토글 버튼. 버튼 자리까지 필요해서 다른 줄보다 너비를 더 넓게 잡음 */
+    /* 비밀번호 전용 줄: 라벨 + 입력창 + 보기/숨기기 버튼 */
     private JPanel createPasswordRow(String labelText, JPasswordField pwField) {
         JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         rowPanel.setOpaque(false);
@@ -141,7 +136,6 @@ public class AdminLoginPanel extends JPanel {
         JLayeredPane fieldWrap = ThemeManager.wrapFieldRounded(pwField, 260, 44, ThemeManager.ARC_MID);
         ThemeManager.Responsive.registerSize(fieldWrap);
 
-        // 원래 마스킹 문자를 기억해뒀다가, "숨기기" 누르면 다시 그걸로 되돌림
         char maskChar = pwField.getEchoChar();
 
         ThemeManager.RoundedButton toggleBtn = new ThemeManager.RoundedButton(
@@ -165,11 +159,9 @@ public class AdminLoginPanel extends JPanel {
         rowPanel.add(fieldWrap);
         rowPanel.add(toggleBtn);
 
-        // ID/시설번호(390)보다 버튼 자리(95+간격15)만큼 더 넓게: 390 + 110 = 500
         Dimension rowSize = new Dimension(500, 44);
         rowPanel.setPreferredSize(rowSize);
-        rowPanel.setMaximumSize(rowSize);
-        rowPanel.setMinimumSize(rowSize);
+        ThemeManager.Responsive.registerSize(rowPanel);
 
         return rowPanel;
     }
