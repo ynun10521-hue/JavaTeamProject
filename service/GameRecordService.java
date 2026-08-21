@@ -13,7 +13,8 @@ import java.util.List;
 /**
  * 게임 결과 저장/조회를 담당하는 서비스.
  * 클래스설계서의 GameRecordService.saveResult()에 대응.
- * 모든 미니게임의 결과화면에서 게임 종류와 무관하게 이 메서드 하나로 기록을 저장함. */
+ * 모든 미니게임의 결과화면에서 게임 종류와 무관하게 이 메서드 하나로 기록을 저장함. 
+ */
 public class GameRecordService {
 
     private final GameRecordDao gameRecordDao = new GameRecordDao();
@@ -27,7 +28,7 @@ public class GameRecordService {
         GameRecord record = new GameRecord(
                 elder.getSeniorId(), gameType, difficulty, result.getScore(), LocalDateTime.now());
         record.getDetailData().putAll(result.getDetail());
-        gameRecordDao.save(record);
+        gameRecordDao.save(record); // 🚨 추후 DB 연동(play_record)에 맞춰 DAO 수정 필요!
     }
 
     // 특정 어르신의 게임 기록 전체 조회
@@ -38,5 +39,11 @@ public class GameRecordService {
     // 기록 삭제 (관리자가 이상치 기록 보정할 때 사용)
     public void deleteRecord(String recordId) {
         gameRecordDao.delete(recordId);
+    }
+
+    // 🌟 [신규 추가] 명예의 전당 랭킹 데이터 가져오기!
+    public List<String[]> getTopRankings(int gameId, int difficultyValue, int limit) {
+        // GameRecordDao에 추가한 랭킹 조회 메서드를 호출합니다.
+        return gameRecordDao.getTopRankings(gameId, difficultyValue, limit);
     }
 }
