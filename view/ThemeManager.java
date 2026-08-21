@@ -2,6 +2,8 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 
 /**
@@ -143,40 +145,60 @@ public class ThemeManager {
         }
     }
 
-    // 배경/테두리까지 둥글게 그리는 텍스트 입력창 (알약 모양)
-    public static class RoundedTextField extends JTextField {
-        private final int arc;
+    // 동그라미 버튼 추가
+    public static class CircleButton extends JButton {
+        private final Color unClickBackground;
+        private final Color clickBackground;
 
-        public RoundedTextField(int columns, int arc) {
-            super(columns);
-            this.arc = arc;
+        int size = 45;
+
+        public CircleButton(String text, Color unClickBackground, Color clickBackground, Color foreground) {
+            super(text);
+            this.unClickBackground = unClickBackground;
+            this.clickBackground = clickBackground;
+
+            setPreferredSize(new Dimension(size, size));
             setOpaque(false);
-            setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
-            setFont(bodyFont(SIZE_BODY));
+            setBorder(null);
+            setContentAreaFilled(false);
+            setFocusPainted(false);
+            setBackground(unClickBackground);
+            setForeground(foreground);
+            setFont(bodyFont(15));
+
+            // 핵심: 레이아웃을 GridBagLayout으로 두면 내부 글자가 완벽한 정중앙에 배치됩니다.
+            setLayout(new GridBagLayout());
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    setBackground(clickBackground);
+                }
+
+                @Override
+                public void mouseReleased(MouseEvent e) {
+                    setBackground(unClickBackground);
+                }
+            });
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
-            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-            g2.dispose();
-            super.paintComponent(g);
-        }
 
-        @Override
-        protected void paintBorder(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(LINE_GRAY);
-            g2.setStroke(new BasicStroke(1.5f));
-            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+            // 동그란 배경 채우기
+            g2.setColor(getBackground());
+            g2.fillOval(0, 0, size, size);
+
             g2.dispose();
+
+            // 레이아웃이 글자를 그려주도록 부모 메서드 호출
+            super.paintComponent(g);
         }
     }
 
-    // 배경만 둥글게 채워주는 버튼 (안에 직접 레이아웃/컴포넌트를 넣고 싶을 때 사용 - 예: 난이도 카드)
+    // 배경만 둥글게 채워주는 버튼
     public static class RoundedCardButton extends JButton {
         private final int arc;
 
@@ -210,17 +232,17 @@ public class ThemeManager {
         private Responsive() {
         }
 
-        // 지금 이 컴포넌트에 걸려있는 폰트를 "기준 폰트"로 등록 (setFont() 바로 다음 줄에서 호출)
+        /** 지금 이 컴포넌트에 걸려있는 폰트를 "기준 폰트"로 등록 (setFont() 바로 다음 줄에서 호출) */
         public static void registerFont(Component c) {
             fontBase.put(c, c.getFont());
         }
 
-        // 지금 이 컴포넌트의 preferredSize를 "기준 크기"로 등록 (setPreferredSize() 바로 다음 줄에서 호출)
+        /** 지금 이 컴포넌트의 preferredSize를 "기준 크기"로 등록 (setPreferredSize() 바로 다음 줄에서 호출) */
         public static void registerSize(JComponent c) {
             sizeBase.put(c, c.getPreferredSize());
         }
 
-        // MainFrame 생성자 맨 끝에서 한 번만 호출. baseWidth/baseHeight는 지금 화면들을 디자인한 기준 창 크기
+        /** MainFrame 생성자 맨 끝에서 한 번만 호출. baseWidth/baseHeight는 지금 화면들을 디자인한 기준 창 크기 */
         public static void attach(JFrame frame, int baseWidth, int baseHeight) {
             frame.addComponentListener(new java.awt.event.ComponentAdapter() {
                 @Override
