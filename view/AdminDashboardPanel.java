@@ -45,6 +45,17 @@ public class AdminDashboardPanel extends JPanel {
             label.setForeground(ThemeManager.TEXT_DARK);
             button.add(label, BorderLayout.CENTER);
 
+<<<<<<< HEAD
+            if (title.equals("게임 전환")) {
+                button.addActionListener(e -> {
+                    // MainFrame의 카드 레이아웃 전환 메서드 호출
+                    mainFrame.showScreen("PROFILE_SELECT");
+                });
+            } else if (title.equals("회원 등록")) { // 🌟 새로 추가한 부분!
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("MEMBER_MANAGE");
+                });
+=======
             switch (title) {
                 case "게임 전환":
                     button.addActionListener(e -> {
@@ -82,12 +93,19 @@ public class AdminDashboardPanel extends JPanel {
                     });
                     break;
 
+>>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
             }
+<<<<<<< HEAD
+            
+=======
 
 
+>>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
             card.add(button);
         }
 
         add(card, BorderLayout.CENTER);
     }
+    
+    
 }
