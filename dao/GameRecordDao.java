@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-// 기존 게임 기록(.dat 파일) 저장/조회 기능 유지 + DB 기반 랭킹 조회 기능 추가!
 public class GameRecordDao extends GenericFileDAO<GameRecord> {
 
     public GameRecordDao() {
@@ -21,18 +20,15 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
         return item.getRecordId();
     }
 
-    // [기존 기능 유지] 특정 어르신의 게임 기록만 조회
     public List<GameRecord> findByElder(Integer seniorId) {
         return findAll().stream()
                 .filter(r -> seniorId.equals(r.getSeniorId()))
                 .collect(Collectors.toList());
     }
 
-    // 🌟 [신규 추가] play_record 테이블 구조에 맞춘 명예의 전당 랭킹 조회 (DB 연동)
+    // 🌟 1. 명예의 전당 랭킹 조회 (SELECT)
     public List<String[]> getTopRankings(int gameId, int difficultyValue, int limit) {
         List<String[]> rankings = new ArrayList<>();
-        
-        // 점수 내림차순, 동점이면 플레이 시간 오름차순으로 정렬
         String sql = "SELECT s.name, p.final_score " +
                      "FROM play_record p " +
                      "JOIN user_senior s ON p.senior_id = s.senior_id " +
@@ -63,11 +59,32 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
         return rankings;
     }
 
-    // 순위를 동그라미 숫자(①, ②...)로 바꿔주는 유틸 메서드
     private String getRankCircle(int rank) {
         if (rank >= 1 && rank <= 15) {
             return String.valueOf((char) (0x245F + rank)); 
         }
         return rank + "위";
+    }
+
+    // 🌟 2. 게임 결과 DB에 저장 (INSERT) - 이 부분이 없어서 에러가 났던 겁니다!
+    public void save(int seniorId, int gameId, int difficultyValue, int playTimeSec, int finalScore) {
+        String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, final_score, is_valid, played_at) " +
+                     "VALUES (?, ?, ?, ?, ?, 1, NOW())";
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, seniorId);
+            pstmt.setInt(2, gameId);
+            pstmt.setInt(3, difficultyValue);
+            pstmt.setInt(4, playTimeSec); 
+            pstmt.setInt(5, finalScore);
+            
+            pstmt.executeUpdate();
+            System.out.println("[GameRecordDao] DB 기록 저장 성공! (점수: " + finalScore + ")");
+
+        } catch (SQLException e) {
+            System.err.println("[GameRecordDao] DB 기록 저장 실패: " + e.getMessage());
+        }
     }
 }

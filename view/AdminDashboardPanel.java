@@ -45,6 +45,7 @@ public class AdminDashboardPanel extends JPanel {
             label.setForeground(ThemeManager.TEXT_DARK);
             button.add(label, BorderLayout.CENTER);
 
+<<<<<<< HEAD
             if (title.equals("게임 전환")) {
                 button.addActionListener(e -> {
                     // MainFrame의 카드 레이아웃 전환 메서드 호출
@@ -54,8 +55,52 @@ public class AdminDashboardPanel extends JPanel {
                 button.addActionListener(e -> {
                     mainFrame.showScreen("MEMBER_MANAGE");
                 });
+=======
+            switch (title) {
+                case "게임 전환":
+                    button.addActionListener(e -> {
+                        mainFrame.showScreen("PROFILE_SELECT");
+                    });
+                    break;
+
+                case "회원 등록":
+                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                        mainFrame.showScreen("MEMBER_MANAGE");
+                    });
+                    break;
+
+                case "보호자 등록":
+                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                        mainFrame.showScreen("MEMBER_MANAGE");
+                    });
+                    break;
+
+                case "기록 관리":
+                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                        mainFrame.showScreen("MEMBER_MANAGE");
+                    });
+                    break;
+
+                case "통계 확인":
+                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                        mainFrame.showScreen("MEMBER_MANAGE");
+                    });
+                    break;
+
+                case "자랑하기":
+                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                        mainFrame.showScreen("SHOW_OFF");
+                    });
+                    break;
+
+>>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
             }
+<<<<<<< HEAD
             
+=======
+
+
+>>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
             card.add(button);
         }
 
