@@ -65,12 +65,9 @@ public class MainFrame extends JFrame {
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
         MemberManagePanel memberManagePanel = new MemberManagePanel(this);
-<<<<<<< HEAD
-        
-=======
+
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
 
->>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
         // 집중타겟 게임
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         // 청기백기 게임(임시)
@@ -84,12 +81,9 @@ public class MainFrame extends JFrame {
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
         registerScreen(memberManagePanel, "MEMBER_MANAGE");
-<<<<<<< HEAD
-        
-=======
+
         registerScreen(showOffPanel, "SHOW_OFF");
 
->>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
         // 게임 등록
         registerScreen(flagGamePanel, "FLAG_GAME"); // 청기백기 게임
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME"); // 집중 타겟 게임
