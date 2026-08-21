@@ -53,40 +53,38 @@ public class AdminDashboardPanel extends JPanel {
                     break;
 
                 case "회원 등록":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "보호자 등록":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "기록 관리":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "통계 확인":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "자랑하기":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("SHOW_OFF");
                     });
                     break;
-
-            }
-
+            } // <- switch문 닫는 괄호 추가
 
             card.add(button);
-        }
+        } // <- for문 닫는 괄호 추가
 
         add(card, BorderLayout.CENTER);
     }

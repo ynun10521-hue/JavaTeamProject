@@ -53,9 +53,9 @@ public class ThemeManager {
     /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 */
     public static class RoundedPanel extends JPanel {
         private Color bg;
-        private final Color borderColor;
-        private final int borderWidth;
-        private final int arc;
+        private Color borderColor;
+        private int borderWidth;
+        private int arc;
 
         public RoundedPanel(Color bg, Color borderColor, int borderWidth, int arc) {
             this.bg = bg;
@@ -67,6 +67,21 @@ public class ThemeManager {
 
         public void setBg(Color c) {
             this.bg = c;
+            repaint();
+        }
+
+        public void setBorderColor(Color borderColor){
+            this.borderColor = borderColor;
+            repaint();
+        }
+
+        public void setBorderWidth(int borderWidth){
+            this.borderWidth = borderWidth;
+            repaint();
+        }
+
+        public void setArc(int arc){
+            this.arc = arc;
             repaint();
         }
 
