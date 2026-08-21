@@ -23,6 +23,7 @@ public class ListMemoryPanel extends JPanel {
     private MemoryPanel memoryPanel;
 
     private JPanel itemPanel;
+    private JPanel timerSpacer;
     private JLabel timerLabel;
     private Timer timer;
     private int elapsedSeconds = 0;
@@ -46,12 +47,7 @@ public class ListMemoryPanel extends JPanel {
         // 바깥 배경
         setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
-
-        setBorder(
-                BorderFactory.createEmptyBorder(
-                        30, 30, 30, 30
-                )
-        );
+        setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
 
         // 내부 큰 카드
         innerPanel = new ThemeManager.RoundedPanel(
@@ -62,74 +58,40 @@ public class ListMemoryPanel extends JPanel {
         );
 
         innerPanel.setLayout(new BorderLayout());
-
-        innerPanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        24, 40, 24, 40
-                )
-        );
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(24, 40, 24, 40));
 
         // 제목
-        titleLabel = new JLabel(
-                "물품 목록",
-                SwingConstants.CENTER
-        );
-
-        titleLabel.setFont(
-                ThemeManager.titleFont(32)
-        );
+        titleLabel = new JLabel("물품 목록", SwingConstants.CENTER);
+        titleLabel.setFont(ThemeManager.titleFont(32));
 
         // 제목 틀
         JPanel titlePanel = new JPanel();
         titlePanel.setOpaque(false);
-
-        titlePanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 0, 20, 0
-                )
-        );
+        titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 20, 0));
 
         // 타이머
-        timerLabel = new JLabel(
-                "00 : 00",
-                SwingConstants.CENTER
-        );
-
-        timerLabel.setFont(
-                ThemeManager.titleFont(36)
-        );
+        timerLabel = new JLabel("00 : 00", SwingConstants.CENTER);
+        timerLabel.setFont(ThemeManager.titleFont(36));
 
         // 타이머 영역
         timerPanel = new JPanel(new BorderLayout());
         timerPanel.setOpaque(false);
+        timerPanel.setPreferredSize(new Dimension(160, 100));
+        timerPanel.add(timerLabel, BorderLayout.NORTH);
 
-        timerPanel.setPreferredSize(
-                new Dimension(160, 100)
-        );
-
-        timerPanel.add(
-                timerLabel,
-                BorderLayout.NORTH
-        );
-
+        // 타이머 반대편 균형 맞추기용 빈 패널
+        timerSpacer = new JPanel();
+        timerSpacer.setOpaque(false);
+        timerSpacer.setPreferredSize(new Dimension(160, 100));
+        
         // 장보러 가기 버튼
-        shoppingBtn = new ThemeManager.RoundedButton(
-                "장보러 가기",
-                ThemeManager.MAIN_GREEN,
-                Color.WHITE
-        );
-
-        shoppingBtn.setFont(
-                ThemeManager.titleFont(28)
-        );
-
+        shoppingBtn = new ThemeManager.RoundedButton("장보러 가기", ThemeManager.MAIN_GREEN, Color.WHITE);
+        shoppingBtn.setFont(ThemeManager.titleFont(28));
+        
         // 다음 화면으로 넘어가기 전 알림창
         shoppingBtn.addActionListener(e -> {
 
-            Object[] options = {
-                    "네",
-                    "아니요"
-            };
+            Object[] options = {"네", "아니요"};
 
             int result = JOptionPane.showOptionDialog(
                     this,
@@ -143,13 +105,8 @@ public class ListMemoryPanel extends JPanel {
             );
 
             if (result == 0) {
-
                 timer.stop();
-
-                memoryPanel.setMemoryTime(
-                        elapsedSeconds
-                );
-
+                memoryPanel.setMemoryTime(elapsedSeconds);
                 memoryPanel.startShoppingScreen();
             }
         });
@@ -157,78 +114,35 @@ public class ListMemoryPanel extends JPanel {
         // 장보러 가기 버튼 영역
         buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
-
-        buttonPanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        20, 0, 10, 0
-                )
-        );
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
 
         // 물품 목록 영역
-        itemPanel = new ThemeManager.RoundedPanel(
-                Color.WHITE,
-                Color.BLACK,
-                2,
-                ThemeManager.ARC_MID
-        );
-
+        itemPanel = new ThemeManager.RoundedPanel(Color.WHITE, Color.BLACK, 2, ThemeManager.ARC_MID);
         titlePanel.add(titleLabel);
         buttonPanel.add(shoppingBtn);
 
         // 제목 / 목록 / 버튼을 묶는 영역
-        JPanel centerArea =
-                new JPanel(new BorderLayout());
-
+        JPanel centerArea = new JPanel(new BorderLayout());
         centerArea.setOpaque(false);
-
-        centerArea.setBorder(
-                BorderFactory.createEmptyBorder(
-                        0, 24, 0, 0
-                )
-        );
-
-        centerArea.add(
-                titlePanel,
-                BorderLayout.NORTH
-        );
-
-        centerArea.add(
-                itemPanel,
-                BorderLayout.CENTER
-        );
-
-        centerArea.add(
-                buttonPanel,
-                BorderLayout.SOUTH
-        );
+        centerArea.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 24));
+        centerArea.add(titlePanel, BorderLayout.NORTH);
+        centerArea.add(itemPanel, BorderLayout.CENTER);
+        centerArea.add(buttonPanel, BorderLayout.SOUTH);
 
         // 타이머 + 목록을 같은 큰 카드 안에 배치
-        innerPanel.add(
-                timerPanel,
-                BorderLayout.WEST
-        );
-
-        innerPanel.add(
-                centerArea,
-                BorderLayout.CENTER
-        );
-
-        add(
-                innerPanel,
-                BorderLayout.CENTER
-        );
+        innerPanel.add(timerPanel, BorderLayout.WEST);
+        innerPanel.add(centerArea, BorderLayout.CENTER);
+        innerPanel.add(timerSpacer, BorderLayout.EAST);
+        
+        add(innerPanel, BorderLayout.CENTER);
 
         // 화면 크기 변경 감지
-        addComponentListener(
-                new java.awt.event.ComponentAdapter() {
-
-                    @Override
-                    public void componentResized(
-                            java.awt.event.ComponentEvent e) {
-
-                        resizeComponents();
-                    }
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    resizeComponents();
                 }
+            }
         );
     }
 
@@ -269,52 +183,22 @@ public class ListMemoryPanel extends JPanel {
                 )
         );
 
-        timerPanel.setPreferredSize(
-                new Dimension(
-                        (int)(160 * scale),
-                        (int)(100 * scale)
-                )
-        );
+        timerPanel.setPreferredSize(new Dimension((int)(160 * scale), (int)(100 * scale)));
+        timerSpacer.setPreferredSize(new Dimension((int)(160 * scale), (int)(100 * scale)));
 
         // 장보러 가기 버튼
-        shoppingBtn.setFont(
-                ThemeManager.titleFont(
-                        (int)(28 * scale)
-                )
-        );
+        shoppingBtn.setFont(ThemeManager.titleFont((int)(28 * scale)));
 
         // 물품 목록 글자 / 이미지
         for (int i = 0; i < itemLabels.size(); i++) {
+            JLabel label = itemLabels.get(i);
+            Image originalImage = itemImages.get(i);
+            label.setFont(ThemeManager.titleFont((int)(28 * scale)));
 
-            JLabel label =
-                    itemLabels.get(i);
-
-            Image originalImage =
-                    itemImages.get(i);
-
-            label.setFont(
-                    ThemeManager.titleFont(
-                            (int)(28 * scale)
-                    )
-            );
-
-            int imageSize =
-                    (int)(40 * scale);
-
-            Image resizedImage =
-                    originalImage.getScaledInstance(
-                            imageSize,
-                            imageSize,
-                            Image.SCALE_SMOOTH
-                    );
-
-            label.setIcon(
-                    new ImageIcon(resizedImage)
-            );
-
-            label.setIconTextGap(
-                    (int)(10 * scale)
-            );
+            int imageSize = (int)(40 * scale);
+            Image resizedImage = originalImage.getScaledInstance(imageSize, imageSize, Image.SCALE_SMOOTH);
+            label.setIcon(new ImageIcon(resizedImage));
+            label.setIconTextGap((int)(10 * scale));
         }
 
         revalidate();

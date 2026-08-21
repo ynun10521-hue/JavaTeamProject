@@ -49,144 +49,68 @@ public class ShoppingPanel extends JPanel {
         // 진열대
         // =========================
 
-        shelfPanel = new ThemeManager.RoundedPanel(
-                Color.WHITE,
-                Color.BLACK,
-                2,
-                ThemeManager.ARC_MID
-        );
+        shelfPanel = new ThemeManager.RoundedPanel(Color.WHITE, Color.BLACK, 2, ThemeManager.ARC_MID);
 
         // 진열대 위치 / 크기 조절용
-        shelfWrapper = new JPanel(
-                new BorderLayout()
-        );
-
+        shelfWrapper = new JPanel(new BorderLayout());
         shelfWrapper.setOpaque(false);
-
-        shelfWrapper.setBorder(
-                BorderFactory.createEmptyBorder(
-                        0, 40, 40, 40
-                )
-        );
+        shelfWrapper.setBorder(BorderFactory.createEmptyBorder(0, 40, 40, 40));
 
         // =========================
         // 장보기 완료 버튼
         // =========================
 
-        resultBtn = new ThemeManager.RoundedButton(
-                "장보기 완료",
-                ThemeManager.MAIN_GREEN,
-                Color.WHITE
-        );
-
-        resultBtn.setFont(
-                ThemeManager.titleFont(28)
-        );
-
+        resultBtn = new ThemeManager.RoundedButton("장보기 완료", ThemeManager.MAIN_GREEN, Color.WHITE);
+        resultBtn.setFont(ThemeManager.titleFont(28));
         resultBtn.addActionListener(e -> {
-
-            Object[] options = {
-                    "네",
-                    "아니요"
-            };
-
-            int result =
-                    JOptionPane.showOptionDialog(
-                            this,
-                            "선택을 완료하고 결과를 확인하실건가요?",
-                            "알림",
-                            JOptionPane.YES_NO_OPTION,
-                            JOptionPane.QUESTION_MESSAGE,
-                            null,
-                            options,
-                            null
-                    );
+            Object[] options = {"네", "아니요"};
+            int result = JOptionPane.showOptionDialog(
+                this,
+                "선택을 완료하고 결과를 확인하실건가요?",
+                "알림",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                null
+            );
 
             if (result == 0) {
-
                 timer.stop();
-
-                memoryPanel.setShoppingTime(
-                        elapsedSeconds
-                );
-
+                memoryPanel.setShoppingTime(elapsedSeconds);
                 calculateResult();
-
                 memoryPanel.showResultScreen();
             }
         });
 
         // 완료 버튼 + 타이머 영역
-        resultButtonPanel =
-                new JPanel(
-                        new GridLayout(
-                                2, 1, 0, 10
-                        )
-                );
-
+        resultButtonPanel = new JPanel(new GridLayout(2, 1, 0, 10));
         resultButtonPanel.setOpaque(false);
-
-        resultButtonPanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        0, 20, 0, 20
-                )
-        );
+        resultButtonPanel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 20));
 
         // =========================
         // 타이머
         // =========================
 
-        timerLabel = new JLabel(
-                "00 : 00",
-                SwingConstants.CENTER
-        );
-
-        timerLabel.setFont(
-                ThemeManager.titleFont(36)
-        );
+        timerLabel = new JLabel("00 : 00", SwingConstants.CENTER);
+        timerLabel.setFont(ThemeManager.titleFont(36));
 
         // =========================
         // 바구니
         // =========================
 
-        basketPanel = new ThemeManager.RoundedPanel(
-                Color.WHITE,
-                Color.BLACK,
-                2,
-                ThemeManager.ARC_MID
-        );
-
-        basketWrapper =
-                new JPanel(
-                        new BorderLayout()
-                );
-
+        basketPanel = new ThemeManager.RoundedPanel(Color.WHITE, Color.BLACK, 2, ThemeManager.ARC_MID);
+        basketWrapper = new JPanel(new BorderLayout());
         basketWrapper.setOpaque(false);
-
-        basketWrapper.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 0, 30, 40
-                )
-        );
-
-        basketWrapper.setPreferredSize(
-                new Dimension(
-                        600,
-                        140
-                )
-        );
+        basketWrapper.setBorder(BorderFactory.createEmptyBorder(10, 0, 30, 40));
+        basketWrapper.setPreferredSize(new Dimension(600, 140));
 
         // =========================
         // ShoppingPanel 전체
         // =========================
 
-        setLayout(
-                new BorderLayout()
-        );
-
-        setBackground(
-                ThemeManager.DARK_BG
-        );
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
 
         ThemeManager.RoundedPanel innerPanel =
                 new ThemeManager.RoundedPanel(
@@ -196,75 +120,36 @@ public class ShoppingPanel extends JPanel {
                         ThemeManager.ARC_LARGE
                 );
 
-        innerPanel.setLayout(
-                new BorderLayout()
-        );
+        innerPanel.setLayout(new BorderLayout());
 
         // 진열대 + 바구니 통합
-        JPanel gameAreaPanel =
-                new JPanel(
-                        new BorderLayout()
-                );
-
+        JPanel gameAreaPanel = new JPanel(new BorderLayout());
         gameAreaPanel.setOpaque(false);
 
         // 진열대
-        shelfWrapper.add(
-                shelfPanel,
-                BorderLayout.CENTER
-        );
+        shelfWrapper.add(shelfPanel, BorderLayout.CENTER);
 
         // 바구니
-        basketWrapper.add(
-                basketPanel,
-                BorderLayout.CENTER
-        );
+        basketWrapper.add(basketPanel, BorderLayout.CENTER);
 
         // 타이머 + 완료 버튼
-        basketWrapper.add(
-                resultButtonPanel,
-                BorderLayout.WEST
-        );
+        basketWrapper.add(resultButtonPanel, BorderLayout.WEST);
+        gameAreaPanel.add(shelfWrapper, BorderLayout.CENTER);
+        gameAreaPanel.add(basketWrapper, BorderLayout.SOUTH);
+        innerPanel.add(gameAreaPanel, BorderLayout.CENTER);
 
-        gameAreaPanel.add(
-                shelfWrapper,
-                BorderLayout.CENTER
-        );
+        resultButtonPanel.add(timerLabel);
+        resultButtonPanel.add(resultBtn);
 
-        gameAreaPanel.add(
-                basketWrapper,
-                BorderLayout.SOUTH
-        );
-
-        innerPanel.add(
-                gameAreaPanel,
-                BorderLayout.CENTER
-        );
-
-        resultButtonPanel.add(
-                timerLabel
-        );
-
-        resultButtonPanel.add(
-                resultBtn
-        );
-
-        add(
-                innerPanel,
-                BorderLayout.CENTER
-        );
+        add(innerPanel, BorderLayout.CENTER);
 
         // 화면 크기 변경 감지
-        addComponentListener(
-                new java.awt.event.ComponentAdapter() {
-
-                    @Override
-                    public void componentResized(
-                            java.awt.event.ComponentEvent e) {
-
-                        resizeComponents();
-                    }
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    resizeComponents();
                 }
+            }
         );
     }
 
@@ -274,73 +159,28 @@ public class ShoppingPanel extends JPanel {
 
     private void resizeComponents() {
 
-        double scale =
-                memoryPanel.getScale(
-                        getWidth(),
-                        getHeight()
-                );
+        double scale = memoryPanel.getScale(getWidth(), getHeight());
 
-        if (scale < 0.7) {
-            scale = 0.7;
-        }
+        if (scale < 0.7) scale = 0.7;
 
         // 완료 버튼
-        resultBtn.setFont(
-                ThemeManager.titleFont(
-                        (int)(28 * scale)
-                )
-        );
-
+        resultBtn.setFont(ThemeManager.titleFont((int)(28 * scale)));
         // 타이머
-        timerLabel.setFont(
-                ThemeManager.titleFont(
-                        (int)(36 * scale)
-                )
-        );
-
+        timerLabel.setFont(ThemeManager.titleFont((int)(36 * scale)));
         // 진열대 여백
-        shelfWrapper.setBorder(
-                BorderFactory.createEmptyBorder(
-                        0,
-                        (int)(40 * scale),
-                        (int)(40 * scale),
-                        (int)(40 * scale)
-                )
-        );
-
+        shelfWrapper.setBorder(BorderFactory.createEmptyBorder(0, (int)(40 * scale), (int)(40 * scale), (int)(40 * scale)));
         // 바구니 여백
-        basketWrapper.setBorder(
-                BorderFactory.createEmptyBorder(
-                        (int)(10 * scale),
-                        0,
-                        (int)(30 * scale),
-                        (int)(40 * scale)
-                )
-        );
-
+        basketWrapper.setBorder(BorderFactory.createEmptyBorder((int)(10 * scale), 0, (int)(30 * scale), (int)(40 * scale)));
         // 바구니 크기
-        basketWrapper.setPreferredSize(
-                new Dimension(
-                        (int)(600 * scale),
-                        (int)(140 * scale)
-                )
-        );
-
+        basketWrapper.setPreferredSize(new Dimension((int)(600 * scale), (int)(140 * scale)));
         // 타이머 / 완료 버튼 영역
-        resultButtonPanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        0,
-                        (int)(20 * scale),
-                        0,
-                        (int)(20 * scale)
-                )
-        );
-
+        resultButtonPanel.setBorder(BorderFactory.createEmptyBorder(0, (int)(20 * scale), 0, (int)(20 * scale)));
+       
         // 이미 생성된 진열대 버튼 재생성
         if (!shelfItems.isEmpty()) {
             updateShelf();
         }
-
+        
         // 이미 바구니에 물품이 있는 경우 재생성
         if (!cartItems.isEmpty()) {
             updateBasket();
@@ -359,79 +199,37 @@ public class ShoppingPanel extends JPanel {
         shelfItems.clear();
 
         // 앞에서 외운 정답 목록
-        ArrayList<String> shoppingList =
-                memoryPanel.getShoppingList();
-
+        ArrayList<String> shoppingList = memoryPanel.getShoppingList();
         // 정답 물품 먼저 추가
-        shelfItems.addAll(
-                shoppingList
-        );
-
+        shelfItems.addAll(shoppingList);
         // 정답이 아닌 물품
-        ArrayList<String> otherItems =
-                new ArrayList<>();
-
-        for (String item :
-                memoryPanel.getAllItems()) {
-
+        ArrayList<String> otherItems = new ArrayList<>();
+        for (String item : memoryPanel.getAllItems()) {
             if (!shoppingList.contains(item)) {
                 otherItems.add(item);
             }
         }
-
-        Collections.shuffle(
-                otherItems
-        );
-
-        int shelfCount =
-                memoryPanel.getShelfCount();
+        
+        Collections.shuffle(otherItems);
+        int shelfCount = memoryPanel.getShelfCount();
 
         // 난이도별 진열대 배치
         if (shelfCount == 7) {
-
-            shelfPanel.setLayout(
-                    new GridLayout(
-                            2, 4, 10, 10
-                    )
-            );
-
-        }
-        else if (shelfCount == 10) {
-
-            shelfPanel.setLayout(
-                    new GridLayout(
-                            2, 5, 10, 10
-                    )
-            );
-
-        }
-        else {
-
-            shelfPanel.setLayout(
-                    new GridLayout(
-                            2, 6, 10, 10
-                    )
-            );
+            shelfPanel.setLayout(new GridLayout(2, 4, 10, 10));
+        } else if (shelfCount == 10) {
+            shelfPanel.setLayout(new GridLayout(2, 5, 10, 10));
+        } else {
+            shelfPanel.setLayout(new GridLayout(2, 6, 10, 10));
         }
 
-        int needCount =
-                shelfCount
-                        - shoppingList.size();
-
-        for (int i = 0;
-             i < needCount;
-             i++) {
-
-            shelfItems.add(
-                    otherItems.get(i)
-            );
+        int needCount = shelfCount - shoppingList.size();
+        
+        for (int i = 0; i < needCount; i++) {
+            shelfItems.add(otherItems.get(i));
         }
 
         // 정답 위치 섞기
-        Collections.shuffle(
-                shelfItems
-        );
-
+        Collections.shuffle(shelfItems);
         updateShelf();
     }
 
@@ -443,12 +241,8 @@ public class ShoppingPanel extends JPanel {
 
         shelfPanel.removeAll();
 
-        for (String item :
-                shelfItems) {
-
-            shelfPanel.add(
-                    createShelfButton(item)
-            );
+        for (String item : shelfItems) {
+            shelfPanel.add(createShelfButton(item));
         }
 
         shelfPanel.revalidate();
@@ -461,76 +255,30 @@ public class ShoppingPanel extends JPanel {
 
     private void updateBasket() {
 
-        double scale =
-                memoryPanel.getScale(
-                        getWidth(),
-                        getHeight()
-                );
+        double scale = memoryPanel.getScale(getWidth(), getHeight());
 
-        if (scale < 0.7) {
-            scale = 0.7;
-        }
+        if (scale < 0.7) scale = 0.7;
 
-        int imageSize =
-                (int)(60 * scale);
+        int imageSize = (int)(60 * scale);
 
         basketPanel.removeAll();
 
-        int maxCount =
-                memoryPanel.getListCount();
+        int maxCount = memoryPanel.getListCount();
 
         // 현재 담긴 물품
-        for (String item :
-                cartItems) {
+        for (String item : cartItems) {
+        	
+            String imagePath = memoryPanel.getItemImagePath(item);
 
-            String imagePath =
-                    memoryPanel.getItemImagePath(
-                            item
-                    );
-
-            ImageIcon originIcon =
-                    new ImageIcon(
-                            getClass().getResource(
-                                    imagePath
-                            )
-                    );
-
-            Image resizedImage =
-                    originIcon.getImage()
-                            .getScaledInstance(
-                                    imageSize,
-                                    imageSize,
-                                    Image.SCALE_SMOOTH
-                            );
-
-            ImageIcon itemIcon =
-                    new ImageIcon(
-                            resizedImage
-                    );
-
-            JButton cartBtn =
-                    new JButton(
-                            item,
-                            itemIcon
-                    );
-
-            cartBtn.setFont(
-                    ThemeManager.titleFont(
-                            (int)(18 * scale)
-                    )
-            );
-
-            cartBtn.setHorizontalTextPosition(
-                    SwingConstants.CENTER
-            );
-
-            cartBtn.setVerticalTextPosition(
-                    SwingConstants.BOTTOM
-            );
-
-            cartBtn.setIconTextGap(
-                    (int)(3 * scale)
-            );
+            ImageIcon originIcon = new ImageIcon(getClass().getResource(imagePath));
+            Image resizedImage = originIcon.getImage().getScaledInstance(imageSize, imageSize, Image.SCALE_SMOOTH);
+            ImageIcon itemIcon = new ImageIcon(resizedImage);
+            
+            JButton cartBtn = new JButton(item, itemIcon);  
+            cartBtn.setFont(ThemeManager.titleFont((int)(18 * scale)));
+            cartBtn.setHorizontalTextPosition(SwingConstants.CENTER);
+            cartBtn.setVerticalTextPosition(SwingConstants.BOTTOM);
+            cartBtn.setIconTextGap((int)(3 * scale));
 
             // 배경 제거
             cartBtn.setContentAreaFilled(false);
@@ -541,34 +289,19 @@ public class ShoppingPanel extends JPanel {
             cartBtn.addActionListener(e -> {
 
                 cartItems.remove(item);
-
                 shelfItems.add(item);
 
                 updateShelf();
                 updateBasket();
             });
 
-            basketPanel.add(
-                    cartBtn
-            );
+            basketPanel.add(cartBtn);
         }
 
         // 남은 빈칸
-        for (int i = cartItems.size();
-             i < maxCount;
-             i++) {
-
-            JPanel emptySlot =
-                    new ThemeManager.RoundedPanel(
-                            Color.WHITE,
-                            Color.LIGHT_GRAY,
-                            1,
-                            ThemeManager.ARC_SMALL
-                    );
-
-            basketPanel.add(
-                    emptySlot
-            );
+        for (int i = cartItems.size(); i < maxCount; i++) {
+            JPanel emptySlot = new ThemeManager.RoundedPanel(Color.WHITE, Color.LIGHT_GRAY, 1, ThemeManager.ARC_SMALL);
+            basketPanel.add(emptySlot);
         }
 
         basketPanel.revalidate();
@@ -583,33 +316,13 @@ public class ShoppingPanel extends JPanel {
 
         basketPanel.removeAll();
 
-        int basketCount =
-                memoryPanel.getListCount();
-
-        basketPanel.setLayout(
-                new GridLayout(
-                        1,
-                        basketCount,
-                        0,
-                        0
-                )
-        );
-
-        for (int i = 0;
-             i < basketCount;
-             i++) {
-
-            JPanel slot =
-                    new ThemeManager.RoundedPanel(
-                            Color.WHITE,
-                            Color.LIGHT_GRAY,
-                            1,
-                            ThemeManager.ARC_SMALL
-                    );
-
-            basketPanel.add(
-                    slot
-            );
+        int basketCount = memoryPanel.getListCount();
+        
+        basketPanel.setLayout(new GridLayout(1, basketCount, 0, 0));
+        
+        for (int i = 0; i < basketCount; i++) {
+            JPanel slot = new ThemeManager.RoundedPanel(Color.WHITE, Color.LIGHT_GRAY, 1, ThemeManager.ARC_SMALL);
+            basketPanel.add(slot);
         }
 
         basketPanel.revalidate();
@@ -620,70 +333,25 @@ public class ShoppingPanel extends JPanel {
     // 진열대 물품 버튼
     // =========================
 
-    private JButton createShelfButton(
-            String item) {
+    private JButton createShelfButton(String item) {
 
-        double scale =
-                memoryPanel.getScale(
-                        getWidth(),
-                        getHeight()
-                );
+        double scale = memoryPanel.getScale(getWidth(), getHeight());
 
-        if (scale < 0.7) {
-            scale = 0.7;
-        }
+        if (scale < 0.7) scale = 0.7;
 
-        int imageSize =
-                (int)(90 * scale);
+        int imageSize = (int)(90 * scale);
 
-        String imagePath =
-                memoryPanel.getItemImagePath(
-                        item
-                );
+        String imagePath = memoryPanel.getItemImagePath(item);
 
-        ImageIcon originIcon =
-                new ImageIcon(
-                        getClass().getResource(
-                                imagePath
-                        )
-                );
+        ImageIcon originIcon = new ImageIcon(getClass().getResource(imagePath));
+        Image resizedImage = originIcon.getImage().getScaledInstance(imageSize, imageSize, Image.SCALE_SMOOTH);
+        ImageIcon itemIcon = new ImageIcon(resizedImage);
 
-        Image resizedImage =
-                originIcon.getImage()
-                        .getScaledInstance(
-                                imageSize,
-                                imageSize,
-                                Image.SCALE_SMOOTH
-                        );
-
-        ImageIcon itemIcon =
-                new ImageIcon(
-                        resizedImage
-                );
-
-        JButton itemBtn =
-                new JButton(
-                        item,
-                        itemIcon
-                );
-
-        itemBtn.setFont(
-                ThemeManager.titleFont(
-                        (int)(18 * scale)
-                )
-        );
-
-        itemBtn.setHorizontalTextPosition(
-                SwingConstants.CENTER
-        );
-
-        itemBtn.setVerticalTextPosition(
-                SwingConstants.BOTTOM
-        );
-
-        itemBtn.setIconTextGap(
-                (int)(5 * scale)
-        );
+        JButton itemBtn = new JButton(item, itemIcon);
+        itemBtn.setFont(ThemeManager.titleFont((int)(18 * scale)));
+        itemBtn.setHorizontalTextPosition(SwingConstants.CENTER);
+        itemBtn.setVerticalTextPosition(SwingConstants.BOTTOM);
+        itemBtn.setIconTextGap((int)(5 * scale));
 
         itemBtn.setFocusPainted(false);
         itemBtn.setContentAreaFilled(false);
@@ -691,11 +359,8 @@ public class ShoppingPanel extends JPanel {
         itemBtn.setOpaque(false);
 
         itemBtn.addActionListener(e -> {
-
             // 바구니가 가득 찬 경우
-            if (cartItems.size()
-                    >= memoryPanel.getListCount()) {
-
+            if (cartItems.size() >= memoryPanel.getListCount()) {
                 return;
             }
 
@@ -718,60 +383,41 @@ public class ShoppingPanel extends JPanel {
 
     private void calculateResult() {
 
-        ArrayList<String> answerList =
-                memoryPanel.getShoppingList();
+        ArrayList<String> answerList = memoryPanel.getShoppingList();
 
         int correctCount = 0;
 
-        ArrayList<String> wrongItems =
-                new ArrayList<>();
+        ArrayList<String> wrongItems = new ArrayList<>();
 
-        ArrayList<String> missingItems =
-                new ArrayList<>();
+        ArrayList<String> missingItems = new ArrayList<>();
 
         // 사용자가 고른 물품
-        for (String item :
-                cartItems) {
-
+        for (String item : cartItems) {
             if (answerList.contains(item)) {
-
                 correctCount++;
-
-            }
-            else {
-
+            } else {
                 wrongItems.add(item);
             }
         }
 
         // 정답인데 선택하지 않은 물품
-        for (String item :
-                answerList) {
-
+        for (String item : answerList) {
             if (!cartItems.contains(item)) {
-
                 missingItems.add(item);
             }
         }
 
-        int score =
-                (int)Math.round(
-                        (double)correctCount
-                                / answerList.size()
-                                * 100
-                );
+        int score = (int)Math.round((double)correctCount / answerList.size() * 100);
 
-        memoryPanel.setScore(
-                score
-        );
+        memoryPanel.setScore(score);
+        memoryPanel.setWrongItems(wrongItems);
+        memoryPanel.setMissingItems(missingItems);
+        
+        int errorCount = answerList.size() - correctCount;
 
-        memoryPanel.setWrongItems(
-                wrongItems
-        );
+        int totalTime = memoryPanel.getMemoryTime() + elapsedSeconds;
 
-        memoryPanel.setMissingItems(
-                missingItems
-        );
+        saveScoreToDB(score, correctCount, errorCount, totalTime);
     }
 
     // =========================
@@ -779,7 +425,6 @@ public class ShoppingPanel extends JPanel {
     // =========================
 
     public void startShopping() {
-
         createShelfItems();
         createBasket();
         startTimer();
@@ -793,31 +438,17 @@ public class ShoppingPanel extends JPanel {
 
         elapsedSeconds = 0;
 
-        timerLabel.setText(
-                "00 : 00"
-        );
+        timerLabel.setText("00 : 00");
 
-        timer = new Timer(
-                1000,
-                e -> {
+        timer = new Timer(1000, e -> {
 
                     elapsedSeconds++;
+                    
+                    int minute = elapsedSeconds / 60;
+                    int second = elapsedSeconds % 60;
 
-                    int minute =
-                            elapsedSeconds / 60;
-
-                    int second =
-                            elapsedSeconds % 60;
-
-                    timerLabel.setText(
-                            String.format(
-                                    "%02d : %02d",
-                                    minute,
-                                    second
-                            )
-                    );
-                }
-        );
+                    timerLabel.setText(String.format("%02d : %02d", minute,second));
+                });
 
         timer.start();
     }
@@ -838,5 +469,53 @@ public class ShoppingPanel extends JPanel {
 
         basketPanel.revalidate();
         basketPanel.repaint();
+    }
+    
+    private void saveScoreToDB(int score, int correctCount, int errorCount, int totalTime) {
+
+        // 현재 로그인한 어르신 ID 가져오기
+        model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
+
+        Integer seniorId = (currentElder != null)? currentElder.getSeniorId() : 1;
+
+        String sql =
+                "INSERT INTO play_record "
+                + "(senior_id, game_id, difficulty, play_time_sec, "
+                + "correct_count, error_count, base_score, final_score, "
+                + "converted_score, is_valid, played_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+            java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            int diffCode = 1;
+
+            if ("NORMAL".equals(memoryPanel.getDifficulty())) diffCode = 2;
+            else if ("HARD".equals(memoryPanel.getDifficulty())) diffCode = 3;
+
+            pstmt.setInt(1, seniorId);
+            // 마트에서 장보기 = game_id 3
+            pstmt.setInt(2, 3);
+            pstmt.setInt(3, diffCode);
+
+            // 암기 시간 + 장보기 시간
+            pstmt.setInt(4, totalTime);
+
+            pstmt.setInt(5, correctCount);
+            pstmt.setInt(6, errorCount);
+
+            pstmt.setInt(7, score);
+            pstmt.setInt(8, score);
+            pstmt.setInt(9, score);
+
+            pstmt.executeUpdate();
+            System.out.println("장보기 게임 점수 저장 성공!");
+
+        }
+        catch (Exception e) {
+
+            e.printStackTrace();
+            System.out.println("장보기 게임 점수 저장 실패: " + e.getMessage());
+        }
     }
 }
