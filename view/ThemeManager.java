@@ -2,6 +2,8 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 
 /**
@@ -139,6 +141,59 @@ public class ThemeManager {
             g2.setColor(getBackground());
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), ARC_MID, ARC_MID);
             g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    // 동그라미 버튼 추가
+    public static class CircleButton extends JButton {
+        private final Color unClickBackground;
+        private final Color clickBackground;
+
+        int size = 45;
+
+        public CircleButton(String text, Color unClickBackground, Color clickBackground, Color foreground) {
+            super(text);
+            this.unClickBackground = unClickBackground;
+            this.clickBackground = clickBackground;
+
+            setPreferredSize(new Dimension(size, size));
+            setOpaque(false);
+            setBorder(null);
+            setContentAreaFilled(false);
+            setFocusPainted(false);
+            setBackground(unClickBackground);
+            setForeground(foreground);
+            setFont(bodyFont(15));
+
+            // 핵심: 레이아웃을 GridBagLayout으로 두면 내부 글자가 완벽한 정중앙에 배치됩니다.
+            setLayout(new GridBagLayout());
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mousePressed(MouseEvent e) {
+                    setBackground(clickBackground);
+                }
+
+                @Override
+                public void mouseReleased(MouseEvent e) {
+                    setBackground(unClickBackground);
+                }
+            });
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            // 동그란 배경 채우기
+            g2.setColor(getBackground());
+            g2.fillOval(0, 0, size, size);
+
+            g2.dispose();
+
+            // 레이아웃이 글자를 그려주도록 부모 메서드 호출
             super.paintComponent(g);
         }
     }

@@ -45,8 +45,8 @@ public class ElderDao {
  
     // 새 어르신 등록. 성공하면 DB가 생성한 senior_id를 elder 객체에 채워넣음
     public void save(Elder elder) {
-        String sql = "INSERT INTO user_senior (admin_id, name, birth_date, gender, nickname, profile_avatar, is_active) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO user_senior (admin_id, name, birth_date, gender, nickname, profile_avatar, is_active, created_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, NOW())";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             pstmt.setInt(1, elder.getAdminId());
