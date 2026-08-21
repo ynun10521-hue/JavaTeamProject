@@ -76,31 +76,31 @@ public class GameIntroPanel extends JPanel {
                 break;
             case "memory":
                 content = new IntroContent(
-                        "마트에서 장보기",
+                        "기억력 | 마트에서 장보기",
                         "기억력을 테스트하는 장보기 게임!<br><br>제시된 목록 물품을 잘 기억하고 진열대에서 찾아보세요."
                 );
                 break;
             case "word":
                 content = new IntroContent(
-                        "낱말 초성카드 맞추기",
+                        "언어능력 | 낱말 초성카드 맞추기",
                         "어휘력과 연상력을 키우는 낱말 퀴즈!<br><br>그림을 보고 알맞은 단어를 유추해 맞혀보세요."
                 );
                 break;
             case "picture":
                 content = new IntroContent(
-                        "그림카드 짝 맞추기",
+                        "시지각능력 | 그림카드 짝 맞추기",
                         "카드 뒤집기 짝 맞추기 게임!<br><br>카드의 위치를 기억하고 같은 그림의 짝을 찾아보세요."
                 );
                 break;
             case "flag":
                 content = new IntroContent(
-                        "청기 백기",
+                        "집행 기능 | 청기 백기",
                         "박자에 맞춰 깃발을 올리고 내리는 게임!<br><br>화면에 나오는 지시사항을 보고 정확한 동작을 입력하세요."
                 );
                 break;
             case "change":
                 content = new IntroContent(
-                        "거스름돈 주기",
+                        "계산능력 | 거스름돈 주기",
                         "올바른 거스름돈을 계산하여 건네주는 게임!<br><br>물건 가격에 맞춰 알맞은 지폐와 동전을 골라보세요."
                 );
                 break;
