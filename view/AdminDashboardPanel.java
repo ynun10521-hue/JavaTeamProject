@@ -25,7 +25,7 @@ public class AdminDashboardPanel extends JPanel {
 
         // 버튼에 들어갈 텍스트 배열 정의
         String[] buttonTitles = {
-                "게임 전환",
+                "프로필 선택",
                 "회원 등록",
                 "보호자 등록",
                 "기록 관리",
@@ -46,7 +46,7 @@ public class AdminDashboardPanel extends JPanel {
             button.add(label, BorderLayout.CENTER);
 
             switch (title) {
-                case "게임 전환":
+                case "프로필 선택":
                     button.addActionListener(e -> {
                         mainFrame.showScreen("PROFILE_SELECT");
                     });
