@@ -28,19 +28,20 @@ public class AdminLoginPanel extends JPanel {
         // 관리자 로그인
         JLabel titleLabel = new JLabel("관리자 로그인");
         titleLabel.setFont(ThemeManager.titleFont(28));
+        ThemeManager.Responsive.registerFont(titleLabel);
         titleLabel.setForeground(ThemeManager.TEXT_DARK);
         titleLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT); // 가운데 정렬
         card.add(titleLabel);
 
         card.add(Box.createVerticalStrut(35)); // 제목과 입력폼 사이 여백
 
-        card.add(createFormRow("ID", new JTextField(15)));
+        card.add(createFormRow("ID", new ThemeManager.RoundedTextField(15, ThemeManager.ARC_MID)));
         card.add(Box.createVerticalStrut(15)); // 폼 사이 간격
 
-        card.add(createFormRow("PW", new JTextField(15)));
+        card.add(createFormRow("PW", new ThemeManager.RoundedTextField(15, ThemeManager.ARC_MID)));
         card.add(Box.createVerticalStrut(15));
 
-        card.add(createFormRow("시설번호", new JTextField(15)));
+        card.add(createFormRow("시설번호", new ThemeManager.RoundedTextField(15, ThemeManager.ARC_MID)));
 
         card.add(Box.createVerticalStrut(30));
 
@@ -48,6 +49,7 @@ public class AdminLoginPanel extends JPanel {
         ThemeManager.RoundedButton okButton = new ThemeManager.RoundedButton(
                 "확인", ThemeManager.MAIN_GREEN, Color.WHITE);
         okButton.setFont(ThemeManager.titleFont(20));
+        ThemeManager.Responsive.registerFont(okButton);
         okButton.setAlignmentX(ThemeManager.RoundedButton.CENTER_ALIGNMENT);
         card.add(okButton);
 
@@ -67,11 +69,15 @@ public class AdminLoginPanel extends JPanel {
 
         JLabel label = new JLabel(labelText);
         label.setFont(ThemeManager.titleFont(18));
+        ThemeManager.Responsive.registerFont(label);
         label.setForeground(ThemeManager.TEXT_DARK);
         label.setPreferredSize(new Dimension(80, 34));
+        ThemeManager.Responsive.registerSize(label);
 
         textField.setPreferredSize(new Dimension(200, 34));
+        ThemeManager.Responsive.registerSize(textField);
         textField.setFont(ThemeManager.bodyFont(16));
+        ThemeManager.Responsive.registerFont(textField);
 
         rowPanel.add(label);
         rowPanel.add(textField);

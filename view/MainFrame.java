@@ -17,7 +17,6 @@ import game.focus.FocusPlayPanel;
 import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
 import game.memory.MemoryPanel;
-import game.word.WordGameContainer;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
@@ -63,24 +62,27 @@ public class MainFrame extends JFrame {
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
-        WordGameContainer wordGameContainer = new WordGameContainer(this);
+        MemberManagePanel memberManagePanel = new MemberManagePanel(this);
 
         // 집중타겟 게임
+        // "다른 게임" 버튼 누르면 게임 선택 화면(GAME_SELECT)으로 돌아가게 콜백 연결
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
+
         // 청기백기 게임(임시)
         FlagGamePanel flagGamePanel = new FlagGamePanel(this);
-        
+
         // 2. 화면 관리 컨테이너에 등록[cite: 2]
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
         registerScreen(adminDashboardPanel, "DASHBOARD");
         registerScreen(gameSelectPanel, "GAME_SELECT");
         registerScreen(profileSelectPanel, "PROFILE_SELECT");
+        registerScreen(memberManagePanel, "MEMBER_MANAGE");
         registerScreen(difficultyPanel, "DIFFICULTY");
-        registerScreen(wordGameContainer, "WORD_GAME");
 
         // 게임 등록
         registerScreen(flagGamePanel, "FLAG_GAME"); // 청기백기 게임
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME"); // 집중 타겟 게임
+
         // 3. 프로그램 시작 시 보여줄 화면[cite: 2]
         // (주의: 로그인 화면부터 시작하게 설정함. 바로 게임을 보고 싶다면 "DIFFICULTY"로 수정하세요!)
         showScreen("ADMIN_LOGIN");
@@ -89,6 +91,12 @@ public class MainFrame extends JFrame {
         contentPane.add(screenContainer, BorderLayout.CENTER);
 
         setLocationRelativeTo(null); // 화면 가운데 정렬[cite: 2]
+
+        // 창 크기 바뀔 때 등록된 폰트/버튼크기들이 비율에 맞춰 자동으로 커지고 작아지게 연결
+        // (900,600 = 지금 화면들을 디자인한 기준 창 크기)
+        ThemeManager.Responsive.attach(this, 900, 600);
+        setResizable(true);
+
         setVisible(true);
     }
 
@@ -100,11 +108,11 @@ public class MainFrame extends JFrame {
     }
 
     public void startMemoryGame() {
-    	MemoryPanel memoryPanel = new MemoryPanel(this);
-    	registerScreen(memoryPanel, "MEMORY_GAME");
-    	showScreen("MEMORY_GAME");
+        MemoryPanel memoryPanel = new MemoryPanel(this);
+        registerScreen(memoryPanel, "MEMORY_GAME");
+        showScreen("MEMORY_GAME");
     }
-    
+
     public void showScreen(String screenId) {
         cardLayout.show(screenContainer, screenId);
     }

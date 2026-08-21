@@ -42,6 +42,7 @@ public class AdminDashboardPanel extends JPanel {
 
             JLabel label = new JLabel(title, SwingConstants.CENTER);
             label.setFont(ThemeManager.titleFont(32));
+            ThemeManager.Responsive.registerFont(label);
             label.setForeground(ThemeManager.TEXT_DARK);
             button.add(label, BorderLayout.CENTER);
 
@@ -49,6 +50,10 @@ public class AdminDashboardPanel extends JPanel {
                 button.addActionListener(e -> {
                     // MainFrame의 카드 레이아웃 전환 메서드 호출
                     mainFrame.showScreen("PROFILE_SELECT");
+                });
+            } else if (title.equals("회원 등록")) {
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("MEMBER_MANAGE");
                 });
             }
 

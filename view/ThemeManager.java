@@ -143,7 +143,40 @@ public class ThemeManager {
         }
     }
 
-    // 배경만 둥글게 채워주는 버튼
+    // 배경/테두리까지 둥글게 그리는 텍스트 입력창 (알약 모양)
+    public static class RoundedTextField extends JTextField {
+        private final int arc;
+
+        public RoundedTextField(int columns, int arc) {
+            super(columns);
+            this.arc = arc;
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+            setFont(bodyFont(SIZE_BODY));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+
+        @Override
+        protected void paintBorder(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(LINE_GRAY);
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+            g2.dispose();
+        }
+    }
+
+    // 배경만 둥글게 채워주는 버튼 (안에 직접 레이아웃/컴포넌트를 넣고 싶을 때 사용 - 예: 난이도 카드)
     public static class RoundedCardButton extends JButton {
         private final int arc;
 
@@ -177,17 +210,17 @@ public class ThemeManager {
         private Responsive() {
         }
 
-        /** 지금 이 컴포넌트에 걸려있는 폰트를 "기준 폰트"로 등록 (setFont() 바로 다음 줄에서 호출) */
+        // 지금 이 컴포넌트에 걸려있는 폰트를 "기준 폰트"로 등록 (setFont() 바로 다음 줄에서 호출)
         public static void registerFont(Component c) {
             fontBase.put(c, c.getFont());
         }
 
-        /** 지금 이 컴포넌트의 preferredSize를 "기준 크기"로 등록 (setPreferredSize() 바로 다음 줄에서 호출) */
+        // 지금 이 컴포넌트의 preferredSize를 "기준 크기"로 등록 (setPreferredSize() 바로 다음 줄에서 호출)
         public static void registerSize(JComponent c) {
             sizeBase.put(c, c.getPreferredSize());
         }
 
-        /** MainFrame 생성자 맨 끝에서 한 번만 호출. baseWidth/baseHeight는 지금 화면들을 디자인한 기준 창 크기 */
+        // MainFrame 생성자 맨 끝에서 한 번만 호출. baseWidth/baseHeight는 지금 화면들을 디자인한 기준 창 크기
         public static void attach(JFrame frame, int baseWidth, int baseHeight) {
             frame.addComponentListener(new java.awt.event.ComponentAdapter() {
                 @Override
