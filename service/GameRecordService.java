@@ -30,6 +30,12 @@ public class GameRecordService {
 		gameRecordDao.save(record); // 🚨 추후 DB 연동(play_record)에 맞춰 DAO 수정 필요!
 	}
 
+	public void savePlayRecord(int seniorId, int gameId, int difficultyValue, int playTimeSec, int correctCount,
+			int errorCount, int baseScore, int finalScore, int isValid) {
+		gameRecordDao.save(seniorId, gameId, difficultyValue, playTimeSec, correctCount, errorCount, baseScore,
+				finalScore, isValid);
+	}
+
 	// 특정 어르신의 게임 기록 전체 조회
 	public List<GameRecord> getRecordsOf(Integer seniorId) {
 		return gameRecordDao.findByElder(seniorId);
@@ -46,8 +52,4 @@ public class GameRecordService {
 		return gameRecordDao.getTopRankings(gameId, difficultyValue, limit);
 	}
 
-	// 🌟 [신규 추가] 게임 기록을 DB에 실제로 저장하는 메서드
-	public void savePlayRecord(int seniorId, int gameId, int difficultyValue, int playTimeSec, int finalScore) {
-		gameRecordDao.save(seniorId, gameId, difficultyValue, playTimeSec, finalScore);
-	}
 }

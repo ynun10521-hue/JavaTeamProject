@@ -45,17 +45,7 @@ public class AdminDashboardPanel extends JPanel {
             label.setForeground(ThemeManager.TEXT_DARK);
             button.add(label, BorderLayout.CENTER);
 
-<<<<<<< HEAD
-            if (title.equals("게임 전환")) {
-                button.addActionListener(e -> {
-                    // MainFrame의 카드 레이아웃 전환 메서드 호출
-                    mainFrame.showScreen("PROFILE_SELECT");
-                });
-            } else if (title.equals("회원 등록")) { // 🌟 새로 추가한 부분!
-                button.addActionListener(e -> {
-                    mainFrame.showScreen("MEMBER_MANAGE");
-                });
-=======
+            // 🌟 팀원이 작성한 깔끔한 switch 문 채택!
             switch (title) {
                 case "게임 전환":
                     button.addActionListener(e -> {
@@ -64,48 +54,39 @@ public class AdminDashboardPanel extends JPanel {
                     break;
 
                 case "회원 등록":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> { 
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "보호자 등록":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> { 
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "기록 관리":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> { 
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "통계 확인":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> { 
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
 
                 case "자랑하기":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> { 
                         mainFrame.showScreen("SHOW_OFF");
                     });
                     break;
-
->>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
             }
-<<<<<<< HEAD
-            
-=======
 
-
->>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
             card.add(button);
         }
 
         add(card, BorderLayout.CENTER);
     }
-    
-    
 }
