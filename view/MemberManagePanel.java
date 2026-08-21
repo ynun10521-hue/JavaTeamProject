@@ -12,8 +12,9 @@ import java.util.List;
 
 /**
  * S-03 회원 관리 화면.
- * 왼쪽: 활성/비활성 회원 목록. 오른쪽: 선택한 회원 정보 폼(이름/별명/성별/생년월일) + 수정/확인/비활성화.
- * 목록에서 아무것도 선택 안 하고 "확인"을 누르면 새 회원으로 등록됨. */
+ * 왼쪽: 활성/비활성 회원 목록. 오른쪽: 선택한 회원 정보 폼(이름/별명/성별/생년월일) + 수정/확인/활성화토글.
+ * 목록에서 아무것도 선택 안 하고 "확인"을 누르면 새 회원으로 등록됨.
+ */
 public class MemberManagePanel extends JPanel {
 
     private final MainFrame mainFrame;
@@ -29,12 +30,14 @@ public class MemberManagePanel extends JPanel {
     private final JTextField genderField = new JTextField(15);
     private final JTextField birthField = new JTextField(15);
 
+    // 🌟 버튼 텍스트를 수시로 바꿔주기 위해 클래스 변수로 뺌
+    private JButton toggleActiveBtn; 
+
     private Elder selectedElder; // 현재 선택된 회원 (null이면 신규 등록 모드)
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     // TODO: 로그인 세션(SessionContext) 생기면 로그인한 시설 id로 교체
-    //private static final String TEMP_FACILITY_ID = "default";
     private static final Integer TEMP_ADMIN_ID = 1;
 
     public MemberManagePanel(MainFrame mainFrame) {
@@ -116,20 +119,34 @@ public class MemberManagePanel extends JPanel {
 
         JButton editBtn = greenButton("수정");
         JButton confirmBtn = greenButton("확인");
-        JButton deactivateBtn = greenButton("비활성화");
+        toggleActiveBtn = greenButton("비활성화");
+        
+        // 🌟 뒤로가기 버튼 생성 (눈에 잘 띄게 회색으로 차별화)
+        JButton backBtn = new JButton("뒤로 가기");
+        backBtn.setFont(new Font("맑은 고딕", Font.BOLD, 14));
+        backBtn.setBackground(new Color(150, 150, 150));
+        backBtn.setForeground(Color.WHITE);
+        backBtn.setFocusPainted(false);
 
         setFieldsEditable(false); // 처음엔 조회 전용, "수정" 눌러야 편집 가능
 
         editBtn.addActionListener(e -> setFieldsEditable(true));
         confirmBtn.addActionListener(e -> onSaveClicked());
-        deactivateBtn.addActionListener(e -> onDeactivateClicked());
+        toggleActiveBtn.addActionListener(e -> onToggleActiveClicked()); // 🌟 통합된 토글 메서드 연결
+        
+        // 🌟 대시보드로 돌아가는 기능 연결
+        backBtn.addActionListener(e -> {
+            clearForm(); // 폼을 싹 비우고 돌아감
+            mainFrame.showScreen("DASHBOARD");
+        });
 
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         buttonRow.setOpaque(false);
         buttonRow.setAlignmentX(Component.LEFT_ALIGNMENT);
         buttonRow.add(editBtn);
         buttonRow.add(confirmBtn);
-        buttonRow.add(deactivateBtn);
+        buttonRow.add(toggleActiveBtn);
+        buttonRow.add(backBtn); // 패널에 뒤로가기 추가
         panel.add(buttonRow);
 
         return panel;
@@ -173,6 +190,9 @@ public class MemberManagePanel extends JPanel {
         genderField.setText(m.getGender());
         birthField.setText(m.getBirthDate() != null ? m.getBirthDate().format(DATE_FORMAT) : "");
         setFieldsEditable(false);
+        
+        // 🌟 회원의 활성/비활성 상태에 따라 버튼 텍스트 변경!
+        toggleActiveBtn.setText(m.isActive() ? "비활성화" : "활성화");
     }
 
     // "확인" 버튼: 선택된 회원 있으면 수정 저장, 없으면 신규 등록
@@ -215,14 +235,18 @@ public class MemberManagePanel extends JPanel {
         reloadLists();
     }
 
-    // "비활성화" 버튼
-    public void onDeactivateClicked() {
+    // 🌟 [통합] "활성화/비활성화" 버튼 클릭 시 상태 반전 기능
+    public void onToggleActiveClicked() {
         if (selectedElder == null) {
-            JOptionPane.showMessageDialog(this, "비활성화할 회원을 먼저 선택해주세요.",
+            JOptionPane.showMessageDialog(this, "상태를 변경할 회원을 먼저 선택해주세요.",
                     "알림", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        memberService.deactivate(selectedElder.getSeniorId());
+        
+        // 현재 상태를 반대로 뒤집어서 DB에 업데이트 (true -> false, false -> true)
+        selectedElder.setActive(!selectedElder.isActive());
+        memberService.updateInfo(selectedElder);
+        
         clearForm();
         reloadLists();
     }
@@ -233,6 +257,7 @@ public class MemberManagePanel extends JPanel {
         nicknameField.setText("");
         genderField.setText("");
         birthField.setText("");
+        toggleActiveBtn.setText("비활성화"); // 기본값으로 복구
     }
 
     private void reloadLists() {

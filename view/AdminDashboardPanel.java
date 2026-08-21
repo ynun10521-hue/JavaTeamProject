@@ -50,11 +50,17 @@ public class AdminDashboardPanel extends JPanel {
                     // MainFrame의 카드 레이아웃 전환 메서드 호출
                     mainFrame.showScreen("PROFILE_SELECT");
                 });
+            } else if (title.equals("회원 등록")) { // 🌟 새로 추가한 부분!
+                button.addActionListener(e -> {
+                    mainFrame.showScreen("MEMBER_MANAGE");
+                });
             }
-
+            
             card.add(button);
         }
 
         add(card, BorderLayout.CENTER);
     }
+    
+    
 }
