@@ -55,7 +55,7 @@ public class ThemeManager {
 
     // ===================== 공용 둥근 UI 부품 =====================
 
-    // 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 (카드/박스 감쌀 때 사용)
+    /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 (카드/박스 감쌀 때 사용) */
     public static class RoundedPanel extends JPanel {
         private Color bg;
         private final Color borderColor;
@@ -70,7 +70,7 @@ public class ThemeManager {
             setOpaque(false);
         }
 
-        // 배경색을 나중에 바꿀 수 있게 (예: 시간 얼마 안 남았을 때 경고색으로 깜빡이는 효과)
+        /** 배경색을 나중에 바꿀 수 있게 (예: 시간 얼마 안 남았을 때 경고색으로 깜빡이는 효과) */
         public void setBg(Color c) {
             this.bg = c;
             repaint();
@@ -94,7 +94,7 @@ public class ThemeManager {
         }
     }
 
-    // 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음)
+    /** 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음) */
     public static class RoundedLabel extends JLabel {
         private Color bg;
         private final int arc;
@@ -122,15 +122,17 @@ public class ThemeManager {
         }
     }
 
-    // 배경/테두리까지 둥글게 채워 그리는 버튼
+    /** 배경/테두리까지 둥글게 채워 그리는 버튼 */
     public static class RoundedButton extends JButton {
         public RoundedButton(String text, Color bg, Color fg) {
             super(text);
             setFont(titleFont(SIZE_BUTTON));
             setForeground(fg);
             setBackground(bg);
+            setOpaque(false);
             setFocusPainted(false);
             setContentAreaFilled(false);
+            setBorderPainted(false);
             setBorder(BorderFactory.createEmptyBorder(14, 34, 14, 34));
         }
 
@@ -145,7 +147,94 @@ public class ThemeManager {
         }
     }
 
-    // 동그라미 버튼 추가
+    /**
+     * 텍스트필드/비밀번호필드를 둥근 배경 위에 얹어서 반환 (검색창에서 검증됐던 방식).
+     * JTextField가 스스로 배경을 커스텀 그리기 하면 가끔 안 그려지는 스윙 버그가 있어서,
+     * 배경은 따로 있는 RoundedPanel이 그리고, 필드 자체는 완전히 투명하게 만들어 그 위에 얹음.
+     */
+    public static JLayeredPane wrapFieldRounded(JTextField field, int width, int height, int arc) {
+        JLayeredPane layered = new JLayeredPane();
+        layered.setPreferredSize(new Dimension(width, height));
+
+        RoundedPanel bg = new RoundedPanel(Color.WHITE, LINE_GRAY, 1, arc);
+        bg.setBounds(0, 0, width, height);
+
+        field.setOpaque(false);
+        field.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        field.setBounds(0, 0, width, height);
+
+        layered.add(bg, Integer.valueOf(0));
+        layered.add(field, Integer.valueOf(1));
+        return layered;
+    }
+
+    /** 배경/테두리까지 둥글게 그리는 텍스트 입력창 (알약 모양) */
+    public static class RoundedTextField extends JTextField {
+        private final int arc;
+
+        public RoundedTextField(int columns, int arc) {
+            super(columns);
+            this.arc = arc;
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+            setFont(bodyFont(SIZE_BODY));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+
+        @Override
+        protected void paintBorder(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(LINE_GRAY);
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+            g2.dispose();
+        }
+    }
+
+    /** 배경/테두리까지 둥글게 그리는 비밀번호 입력창 (알약 모양, 마스킹 처리됨) */
+    public static class RoundedPasswordField extends JPasswordField {
+        private final int arc;
+
+        public RoundedPasswordField(int columns, int arc) {
+            super(columns);
+            this.arc = arc;
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+            setFont(bodyFont(SIZE_BODY));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+
+        @Override
+        protected void paintBorder(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(LINE_GRAY);
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+            g2.dispose();
+        }
+    }
+
+    /** 동그란 버튼 (청기백기 게임 등에서 사용) */
     public static class CircleButton extends JButton {
         private final Color unClickBackground;
         private final Color clickBackground;
@@ -198,7 +287,7 @@ public class ThemeManager {
         }
     }
 
-    // 배경만 둥글게 채워주는 버튼
+    /** 배경만 둥글게 채워주는 버튼 (안에 직접 레이아웃/컴포넌트를 넣고 싶을 때 사용 - 예: 난이도 카드) */
     public static class RoundedCardButton extends JButton {
         private final int arc;
 

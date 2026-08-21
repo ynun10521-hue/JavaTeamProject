@@ -417,16 +417,12 @@ public class ResultPanel extends JPanel {
 
     private String formatTime(int totalSeconds) {
 
-        int minute =
-                totalSeconds / 60;
-
-        int second =
-                totalSeconds % 60;
+        int minute = totalSeconds / 60;
+        int second = totalSeconds % 60;
 
         if (minute > 0) {
             return minute + "분 " + second + "초";
-        }
-        else {
+        } else {
             return second + "초";
         }
     }

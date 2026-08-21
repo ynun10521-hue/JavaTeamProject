@@ -11,9 +11,8 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
- * S-03 회원 관리 화면.
- * 왼쪽: 활성/비활성 회원 목록. 오른쪽: 선택한 회원 정보 폼(이름/별명/성별/생년월일) + 수정/확인/활성화토글.
- * 목록에서 아무것도 선택 안 하고 "확인"을 누르면 새 회원으로 등록됨.
+ * S-03 회원 관리 화면 (테마 & 기능 통합본)
+ * 왼쪽: 활성/비활성 회원 목록. 오른쪽: 선택한 회원 정보 폼 + 수정/확인/활성화토글/뒤로가기
  */
 public class MemberManagePanel extends JPanel {
 
@@ -30,24 +29,36 @@ public class MemberManagePanel extends JPanel {
     private final JTextField genderField = new JTextField(15);
     private final JTextField birthField = new JTextField(15);
 
-    // 🌟 버튼 텍스트를 수시로 바꿔주기 위해 클래스 변수로 뺌
-    private JButton toggleActiveBtn; 
+    // 테마 버튼을 적용한 토글 버튼
+    private ThemeManager.RoundedButton toggleActiveBtn; 
 
-    private Elder selectedElder; // 현재 선택된 회원 (null이면 신규 등록 모드)
-
+    private Elder selectedElder; 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    // TODO: 로그인 세션(SessionContext) 생기면 로그인한 시설 id로 교체
-    private static final Integer TEMP_ADMIN_ID = 1;
+    // 세션 기반 현재 관리자 ID 가져오기 로직 유지
+    private int currentAdminId() {
+        Integer id = SessionContext.getInstance().getCurrentAdminId();
+        return id != null ? id : 1;
+    }
 
     public MemberManagePanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
-        setLayout(new BorderLayout(20, 0));
-        setBackground(mainFrame.creamBg);
-        setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
 
-        add(buildListPanel(), BorderLayout.WEST);
-        add(buildFormPanel(), BorderLayout.CENTER);
+        // 바깥 배경 및 레이아웃 유지
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        // 크림색 둥근 카드 감싸기
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        card.setLayout(new BorderLayout(20, 0));
+        card.setBorder(BorderFactory.createEmptyBorder(40, 50, 40, 50));
+
+        card.add(buildListPanel(), BorderLayout.WEST);
+        card.add(buildFormPanel(), BorderLayout.CENTER);
+
+        add(card, BorderLayout.CENTER);
 
         reloadLists();
     }
@@ -55,7 +66,6 @@ public class MemberManagePanel extends JPanel {
     private JPanel buildListPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
-        panel.setPreferredSize(new Dimension(260, 0));
 
         JPanel listStack = new JPanel();
         listStack.setLayout(new BoxLayout(listStack, BoxLayout.Y_AXIS));
@@ -63,6 +73,7 @@ public class MemberManagePanel extends JPanel {
 
         listStack.add(sectionLabel("활성"));
         activeList.setVisibleRowCount(6);
+        activeList.setFont(ThemeManager.bodyFont(16)); // 폰트 적용
         activeList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && activeList.getSelectedValue() != null) {
                 inactiveList.clearSelection();
@@ -71,11 +82,14 @@ public class MemberManagePanel extends JPanel {
         });
         JScrollPane activeScroll = new JScrollPane(activeList);
         activeScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
+        activeScroll.setPreferredSize(new Dimension(220, 180));
         listStack.add(activeScroll);
 
-        listStack.add(Box.createVerticalStrut(15));
+        listStack.add(Box.createVerticalStrut(20));
+        
         listStack.add(sectionLabel("비활성"));
         inactiveList.setVisibleRowCount(6);
+        inactiveList.setFont(ThemeManager.bodyFont(16));
         inactiveList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && inactiveList.getSelectedValue() != null) {
                 activeList.clearSelection();
@@ -84,6 +98,7 @@ public class MemberManagePanel extends JPanel {
         });
         JScrollPane inactiveScroll = new JScrollPane(inactiveList);
         inactiveScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
+        inactiveScroll.setPreferredSize(new Dimension(220, 180));
         listStack.add(inactiveScroll);
 
         panel.add(listStack, BorderLayout.CENTER);
@@ -92,7 +107,8 @@ public class MemberManagePanel extends JPanel {
 
     private JLabel sectionLabel(String text) {
         JLabel label = new JLabel(text, SwingConstants.CENTER);
-        label.setFont(new Font("맑은 고딕", Font.BOLD, 14));
+        label.setFont(ThemeManager.titleFont(16));
+        label.setForeground(ThemeManager.MAIN_GREEN);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
         return label;
     }
@@ -101,52 +117,52 @@ public class MemberManagePanel extends JPanel {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 30, 0, 0)); // 폼 왼쪽 여백
 
         JLabel title = new JLabel("회원 관리");
-        title.setFont(new Font("맑은 고딕", Font.BOLD, 28));
+        title.setFont(ThemeManager.titleFont(28));
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(title);
         panel.add(Box.createVerticalStrut(30));
 
         panel.add(formRow("이름", nameField));
-        panel.add(Box.createVerticalStrut(12));
+        panel.add(Box.createVerticalStrut(15));
         panel.add(formRow("별명", nicknameField));
-        panel.add(Box.createVerticalStrut(12));
+        panel.add(Box.createVerticalStrut(15));
         panel.add(formRow("성별", genderField));
-        panel.add(Box.createVerticalStrut(12));
+        panel.add(Box.createVerticalStrut(15));
         panel.add(formRow("생년월일", birthField));
-        panel.add(Box.createVerticalStrut(30));
+        panel.add(Box.createVerticalStrut(40));
 
-        JButton editBtn = greenButton("수정");
-        JButton confirmBtn = greenButton("확인");
+        // 버튼 생성 (팀원의 테마 버튼 로직 + 성연님의 기능 통합)
+        ThemeManager.RoundedButton editBtn = greenButton("수정");
+        ThemeManager.RoundedButton confirmBtn = greenButton("확인");
         toggleActiveBtn = greenButton("비활성화");
         
-        // 🌟 뒤로가기 버튼 생성 (눈에 잘 띄게 회색으로 차별화)
-        JButton backBtn = new JButton("뒤로 가기");
-        backBtn.setFont(new Font("맑은 고딕", Font.BOLD, 14));
-        backBtn.setBackground(new Color(150, 150, 150));
-        backBtn.setForeground(Color.WHITE);
-        backBtn.setFocusPainted(false);
+        //뒤로 가기 버튼 (테마 적용)
+        ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로 가기", new Color(150, 150, 150), Color.WHITE);
+        backBtn.setFont(ThemeManager.titleFont(16));
 
         setFieldsEditable(false); // 처음엔 조회 전용, "수정" 눌러야 편집 가능
 
+        // 기능 연결
         editBtn.addActionListener(e -> setFieldsEditable(true));
         confirmBtn.addActionListener(e -> onSaveClicked());
-        toggleActiveBtn.addActionListener(e -> onToggleActiveClicked()); // 🌟 통합된 토글 메서드 연결
-        
-        // 🌟 대시보드로 돌아가는 기능 연결
+        toggleActiveBtn.addActionListener(e -> onToggleActiveClicked());
         backBtn.addActionListener(e -> {
-            clearForm(); // 폼을 싹 비우고 돌아감
+            clearForm();
             mainFrame.showScreen("DASHBOARD");
         });
 
+        // 버튼 행 정렬
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         buttonRow.setOpaque(false);
         buttonRow.setAlignmentX(Component.LEFT_ALIGNMENT);
         buttonRow.add(editBtn);
         buttonRow.add(confirmBtn);
         buttonRow.add(toggleActiveBtn);
-        buttonRow.add(backBtn); // 패널에 뒤로가기 추가
+        buttonRow.add(backBtn);
+        
         panel.add(buttonRow);
 
         return panel;
@@ -156,22 +172,23 @@ public class MemberManagePanel extends JPanel {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         row.setOpaque(false);
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
+        
         JLabel label = new JLabel(labelText);
-        label.setFont(new Font("맑은 고딕", Font.BOLD, 18));
-        label.setPreferredSize(new Dimension(90, 30));
-        field.setPreferredSize(new Dimension(260, 32));
-        field.setFont(new Font("맑은 고딕", Font.PLAIN, 14));
+        label.setFont(ThemeManager.titleFont(18));
+        label.setForeground(ThemeManager.TEXT_DARK);
+        label.setPreferredSize(new Dimension(80, 30));
+        
+        field.setPreferredSize(new Dimension(260, 34));
+        field.setFont(ThemeManager.bodyFont(16));
+        
         row.add(label);
         row.add(field);
         return row;
     }
 
-    private JButton greenButton(String text) {
-        JButton btn = new JButton(text);
-        btn.setFont(new Font("맑은 고딕", Font.BOLD, 14));
-        btn.setBackground(mainFrame.mainGreen);
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
+    private ThemeManager.RoundedButton greenButton(String text) {
+        ThemeManager.RoundedButton btn = new ThemeManager.RoundedButton(text, ThemeManager.MAIN_GREEN, Color.WHITE);
+        btn.setFont(ThemeManager.titleFont(16));
         return btn;
     }
 
@@ -191,10 +208,10 @@ public class MemberManagePanel extends JPanel {
         birthField.setText(m.getBirthDate() != null ? m.getBirthDate().format(DATE_FORMAT) : "");
         setFieldsEditable(false);
         
-        // 🌟 회원의 활성/비활성 상태에 따라 버튼 텍스트 변경!
+        // 회원의 활성 상태에 따라 버튼 텍스트 변경!
         toggleActiveBtn.setText(m.isActive() ? "비활성화" : "활성화");
     }
-
+    
     // "확인" 버튼: 선택된 회원 있으면 수정 저장, 없으면 신규 등록
     public void onSaveClicked() {
         String name = nameField.getText().trim();
@@ -226,7 +243,8 @@ public class MemberManagePanel extends JPanel {
             selectedElder.setBirthDate(birthDate);
             memberService.updateInfo(selectedElder);
         } else {
-            Elder newElder = new Elder(null, name, birthDate, gender, nickname, null);
+            // 새 회원은 현재 로그인한 관리자 ID(currentAdminId)로 등록됩니다.
+            Elder newElder = new Elder(currentAdminId(), name, birthDate, gender, nickname, null);
             memberService.register(newElder);
         }
 
@@ -235,7 +253,7 @@ public class MemberManagePanel extends JPanel {
         reloadLists();
     }
 
-    // 🌟 [통합] "활성화/비활성화" 버튼 클릭 시 상태 반전 기능
+    // 상태 반전 (활성화 <-> 비활성화)
     public void onToggleActiveClicked() {
         if (selectedElder == null) {
             JOptionPane.showMessageDialog(this, "상태를 변경할 회원을 먼저 선택해주세요.",
@@ -243,7 +261,6 @@ public class MemberManagePanel extends JPanel {
             return;
         }
         
-        // 현재 상태를 반대로 뒤집어서 DB에 업데이트 (true -> false, false -> true)
         selectedElder.setActive(!selectedElder.isActive());
         memberService.updateInfo(selectedElder);
         
@@ -257,14 +274,19 @@ public class MemberManagePanel extends JPanel {
         nicknameField.setText("");
         genderField.setText("");
         birthField.setText("");
-        toggleActiveBtn.setText("비활성화"); // 기본값으로 복구
+        toggleActiveBtn.setText("비활성화");
+        activeList.clearSelection();
+        inactiveList.clearSelection();
     }
 
     private void reloadLists() {
         activeModel.clear();
         inactiveModel.clear();
-        List<Elder> active = memberService.getActiveMembers(TEMP_ADMIN_ID);
-        List<Elder> inactive = memberService.getInactiveMembers(TEMP_ADMIN_ID);
+        
+        // 팀원이 적용한 세션 관리자 ID로 회원 목록 불러오기
+        List<Elder> active = memberService.getActiveMembers(currentAdminId());
+        List<Elder> inactive = memberService.getInactiveMembers(currentAdminId());
+        
         for (Elder e : active) activeModel.addElement(e);
         for (Elder e : inactive) inactiveModel.addElement(e);
     }
