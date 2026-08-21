@@ -20,11 +20,13 @@ public class FlagGamePanel extends JPanel {
     private ThemeManager.CircleButton btnWhiteUp;
     private ThemeManager.CircleButton btnWhiteDown;
 
+
     // UI 컴포넌트들을 배열로 관리하여 타이머에서 순차적으로 접근하기 용이하게 설정
     private JPanel[] wordCardPanels = new JPanel[4];
     private JPanel[] inputSlots = new JPanel[4]; // 중앙 하단 4개 빈 박스
 
     private String[] flags = {"청기", "백기"};
+    private String[] actions = new String[]{}; // 기본 빈 배열로 선언
     // 마지막 명령은 통일성 유지
     private String[] lastAction = {"올려", "내려", "올리지 마", "내리지 마"};
     private Random random = new Random();
@@ -104,7 +106,6 @@ public class FlagGamePanel extends JPanel {
         missCount = 0;
         roundCount = 0;
 
-        String[] actions;
         switch (difficulty) {
             case 0:
                 actions = new String[]{"올려", "내려", "올리고", "내리고"};
@@ -221,6 +222,26 @@ public class FlagGamePanel extends JPanel {
         }
         roundCount++;
         stepIndex = 0;
+
+        String[] currentRoundActions = new String[4];
+        for (int i = 0; i < 4; i++) {
+            int randomFlag = random.nextInt(flags.length);
+            int randomIndex = random.nextInt(actions.length);
+            currentRoundActions[i] = actions[randomIndex];
+
+            if (wordCardPanels[i] != null) {
+                wordCardPanels[i].removeAll();
+
+                JLabel lblWord = new JLabel(currentRoundActions[i], SwingConstants.CENTER);
+                lblWord.setFont(ThemeManager.titleFont(18));
+                lblWord.setForeground(ThemeManager.TEXT_DARK);
+
+                wordCardPanels[i].setLayout(new GridBagLayout());
+                wordCardPanels[i].add(lblWord);
+                wordCardPanels[i].revalidate();
+                wordCardPanels[i].repaint();
+            }
+        }
 
         currentPhase = GamePhase.SHOWING;
         gameLoopTimer.start();
