@@ -35,7 +35,7 @@ public class WordGamePanel extends JPanel {
         }
     }
 
-    // 🌟 카테고리별 전체 문제 보관 창고
+    // 카테고리별 전체 문제 보관 창고
     private List<WordData> objPool = new ArrayList<>();
     private List<WordData> sokPool = new ArrayList<>();
     private List<WordData> sajaPool = new ArrayList<>();
@@ -46,7 +46,7 @@ public class WordGamePanel extends JPanel {
     private JLabel progressLabel = new JLabel("문제: 1 / 10");
     private JLabel timeLabel = new JLabel("남은 시간: 120초");
 
-    // 🌟 게임 콘텐츠를 담는 카드 배경을 둥근 크림색 카드로 교체 (그 외 이 필드를 쓰는 로직은 전혀 안 건드림)
+    // 게임 콘텐츠를 담는 카드 배경을 둥근 크림색 카드로 교체 (그 외 이 필드를 쓰는 로직은 전혀 안 건드림)
     private JPanel mainPanel = new ThemeManager.RoundedPanel(
             ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
     private JPanel questionPanel = new JPanel(new BorderLayout());
@@ -81,8 +81,8 @@ public class WordGamePanel extends JPanel {
 
     public WordGamePanel() {
         setLayout(new BorderLayout());
-        setBackground(ThemeManager.DARK_BG); // 🌟 카드 모서리가 둥글게 깎이는 부분에 비치는 바깥 배경색
-        mainPanel.setLayout(new BorderLayout()); // 🌟 RoundedPanel로 바뀌면서 레이아웃을 따로 지정해줌
+        setBackground(ThemeManager.DARK_BG); // 카드 모서리가 둥글게 깎이는 부분에 비치는 바깥 배경색
+        mainPanel.setLayout(new BorderLayout()); // RoundedPanel로 바뀌면서 레이아웃을 따로 지정해줌
         layeredPane.setPreferredSize(new Dimension(800, 600));
         add(layeredPane, BorderLayout.CENTER);
 
@@ -101,7 +101,7 @@ public class WordGamePanel extends JPanel {
         choicePanel.setBackground(lightYellowBg);
         bottomContainer.setBackground(lightYellowBg);
 
-        // 🌟 레이아웃 구조 개선
+        // 레이아웃 구조 개선
         bottomContainer.add(answerPanel, BorderLayout.NORTH);
         bottomContainer.add(choicePanel, BorderLayout.CENTER);
 
@@ -120,7 +120,7 @@ public class WordGamePanel extends JPanel {
         layeredPane.add(feedbackPanel, Integer.valueOf(1));
 
         initGameTimer();
-        initDataPools(); // 🌟 데이터 풀 초기화
+        initDataPools(); // 데이터 풀 초기화
 
         this.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
@@ -134,7 +134,7 @@ public class WordGamePanel extends JPanel {
         });
     }
 
-    // 🌟 게임에 쓰일 모든 문제 데이터를 창고에 미리 채워두기 (경로 수정 완벽 적용!)
+    // 게임에 쓰일 모든 문제 데이터를 창고에 미리 채워두기 (경로 수정 완벽 적용!)
     private void initDataPools() {
         // [1] obj (사물/동물) - 23개
         objPool.add(new WordData("images/images.wordgame/obj/bag.png", "가방"));
@@ -262,12 +262,12 @@ public class WordGamePanel extends JPanel {
 
         problemList.clear();
 
-        // 🌟 1. 카테고리 창고 무작위 섞기
+        // 1. 카테고리 창고 무작위 섞기
         Collections.shuffle(objPool);
         Collections.shuffle(sokPool);
         Collections.shuffle(sajaPool);
 
-        // 🌟 2. 난이도별 비율에 맞춰 문제 뽑기
+        // 2. 난이도별 비율에 맞춰 문제 뽑기
         if (difficulty == Difficulty.EASY) {
             problemList.addAll(objPool.subList(0, 8));
             problemList.addAll(sokPool.subList(0, 2));
@@ -492,29 +492,29 @@ public class WordGamePanel extends JPanel {
         isGameOver = true;
         if (gameTimer != null) gameTimer.stop();
 
-        // 🌟 기획하신 황금 밸런스 점수 공식 적용!
+        // 기획하신 황금 밸런스 점수 공식 적용!
 
-        // 1. 기본 점수 (정답 1개당 9점 = 10문제 다 맞추면 90점)
-        int baseScore = correctCount * 9;
+        // 1. 기본 점수 (정답 1개당 7점 = 10문제 다 맞추면 80점)
+        int baseScore = correctCount * 7;
 
         // 2. 시간 보너스 (최대 20점)
         int timeScore = 0;
         if (correctCount > 0) {
-            // 남은 시간이 90초 이상이면 스피드 만점(20점), 그 이하면 비율대로 획득
+            // 남은 시간이 90초 이상이면 스피드 만점(30점), 그 이하면 비율대로 획득
             if (timeLeft >= 90) {
-                timeScore = 20;
+                timeScore = 30;
             } else {
-                timeScore = (int) Math.round(((double) timeLeft / 90.0) * 20.0);
+                timeScore = (int) Math.round(((double) timeLeft / 90.0) * 30.0);
             }
         }
 
         // 3. 오답 감점 (처음 오답 시 1점씩 감점)
         int penalty = retryCount;
 
-        // 4. 최종 점수 계산 (기본 90 + 시간 20 - 감점 10)
+        // 4. 최종 점수 계산 (기본 80 + 시간 30 - 감점 10)
         int finalScore = baseScore + timeScore - penalty;
 
-        // 🌟 최고점이 110점이 넘더라도 100점 만점으로 제한하고, 최하점은 0점으로 방어
+        // 최고점이 110점이 넘더라도 100점 만점으로 제한하고, 최하점은 0점으로 방어
         finalScore = Math.min(100, Math.max(0, finalScore));
 
         if (gameListener != null) {

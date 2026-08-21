@@ -66,25 +66,33 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
         return rank + "위";
     }
 
-    // 🌟 2. 게임 결과 DB에 저장 (INSERT) - 이 부분이 없어서 에러가 났던 겁니다!
-    public void save(int seniorId, int gameId, int difficultyValue, int playTimeSec, int finalScore) {
-        String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, final_score, is_valid, played_at) " +
-                     "VALUES (?, ?, ?, ?, ?, 1, NOW())";
+    // DB game_record 처리 하는 쿼리
+    public void save(int seniorId, int gameId, int difficultyValue, int playTimeSec, 
+            int correctCount, int errorCount, int baseScore, int finalScore, int isValid) {
+                
+String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, " +
+            "correct_count, error_count, base_score, final_score, converted_score, is_valid, played_at) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
 
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+try (Connection conn = DBUtil.getConnection();
+    PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setInt(1, seniorId);
-            pstmt.setInt(2, gameId);
-            pstmt.setInt(3, difficultyValue);
-            pstmt.setInt(4, playTimeSec); 
-            pstmt.setInt(5, finalScore);
-            
-            pstmt.executeUpdate();
-            System.out.println("[GameRecordDao] DB 기록 저장 성공! (점수: " + finalScore + ")");
+   pstmt.setInt(1, seniorId);
+   pstmt.setInt(2, gameId);
+   pstmt.setInt(3, difficultyValue);
+   pstmt.setInt(4, playTimeSec); 
+   pstmt.setInt(5, correctCount);
+   pstmt.setInt(6, errorCount);    
+   pstmt.setInt(7, baseScore);     
+   pstmt.setInt(8, finalScore);    
+   pstmt.setInt(9, finalScore);    // 변환 점수 아직 안됨
+   pstmt.setInt(10, isValid);      // 1(유효) 또는 0(무효) - 게임중 종료,뒤로가기 추가시 0으로 반환
+   
+   pstmt.executeUpdate();
+   System.out.println("[GameRecordDao] DB 기록 저장 완료! (유효여부: " + isValid + ")");
 
-        } catch (SQLException e) {
-            System.err.println("[GameRecordDao] DB 기록 저장 실패: " + e.getMessage());
-        }
-    }
+} catch (SQLException e) {
+   System.err.println("[GameRecordDao] DB 기록 저장 실패: " + e.getMessage());
+}
+}
 }

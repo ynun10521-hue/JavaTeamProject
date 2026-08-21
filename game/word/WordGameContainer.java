@@ -2,8 +2,8 @@ package game.word;
 
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
-import java.awt.event.ComponentAdapter; // 🌟 추가
-import java.awt.event.ComponentEvent; // 🌟 추가
+import java.awt.event.ComponentAdapter; 
+import java.awt.event.ComponentEvent; 
 
 import view.MainFrame;
 import model.Difficulty;
@@ -20,7 +20,6 @@ public class WordGameContainer extends JPanel {
 		this.mainFrame = mainFrame;
 		setLayout(new BorderLayout());
 
-		// 🌟 [핵심 해결책] 이 화면이 사용자에게 '보여질 때마다' 자동으로 난이도 화면으로 초기화!
 		this.addComponentListener(new ComponentAdapter() {
 			@Override
 			public void componentShown(ComponentEvent e) {
@@ -45,45 +44,52 @@ public class WordGameContainer extends JPanel {
 	private void showGameScreen() {
 		removeAll();
 		WordGamePanel gamePanel = new WordGamePanel();
-		gamePanel.setGameListener(score -> showResultScreen(score));
+		
+        // 🌟 [수정 1] 파라미터 개수 에러 해결!
+        // 🚨 주의: 아직 WordGamePanel.java 안의 GameListener를 4개짜리로 
+        // 완벽하게 안 고치셨다면 임시로 이렇게 0을 넘겨두면 에러가 사라집니다!
+        // (나중에 고치셨다면: gamePanel.setGameListener((score, correct, error, time) -> showResultScreen(score, correct, error, time, true)); 로 변경)
+		gamePanel.setGameListener(score -> showResultScreen(score, 0, 0, 0, true));
+		
 		gamePanel.startGame(currentDifficulty);
 		add(gamePanel, BorderLayout.CENTER);
 		revalidate();
 		repaint();
 	}
 
-	// ... (위쪽 코드 동일) ...
-
-	private void showResultScreen(int finalScore) {
+    // 🌟 [수정 2] 랭킹 화면에서 돌아올 때 '중복 저장'을 막기 위해 shouldSave 플래그 추가!
+	private void showResultScreen(int finalScore, int correctCount, int errorCount, int playTimeSec, boolean shouldSave) {
         removeAll();
         
         Elder currentElder = SessionContext.getInstance().getCurrentMember();
         GameRecordService recordService = new GameRecordService();
         
-        int wordGameId = 3; // 단어 게임 ID
+        int wordGameId = 4; // 단어 게임 ID
         int diffValue = (currentDifficulty == Difficulty.EASY) ? 1 : 
                         (currentDifficulty == Difficulty.NORMAL) ? 2 : 3;
         
-        // 🌟 1. 현재 플레이 중인 어르신이 있다면 DB에 점수 저장! (방아쇠 당기기)
-        if (currentElder != null) {
-            // playTimeSec는 일단 0으로 둡니다. (시간 측정 로직이 있다면 그 변수를 넣으세요!)
-            recordService.savePlayRecord(currentElder.getSeniorId(), wordGameId, diffValue, 0, finalScore);
-        } else {
-            System.out.println("로그인된 어르신 정보가 없어서 점수를 저장하지 않습니다.");
-        }
-
-        // 🌟 2. DB에서 현재 랭킹 1위의 점수를 가져와서 '최고 기록'으로 표시!
+        // 🌟 [수정 3] 중복 선언 에러 해결 (선언은 여기서 딱 한 번만!)
         int realHighScore = 0;
-        List<String[]> top = recordService.getTopRankings(wordGameId, diffValue, 1);
-        if (!top.isEmpty()) {
-            // "100점" 이라는 문자열에서 "점"을 떼고 숫자만 추출
-            String scoreStr = top.get(0)[2].replace("점", ""); 
-            realHighScore = Integer.parseInt(scoreStr);
-        }
         
-        // 만약 방금 내가 얻은 점수가 기존 1위 점수보다 높다면 최고기록 갱신!
-        if (finalScore > realHighScore) {
-            realHighScore = finalScore;
+        if (currentElder != null) {
+            List<String[]> top = recordService.getTopRankings(wordGameId, diffValue, 1);
+            if (!top.isEmpty()) {
+                String scoreStr = top.get(0)[2].replace("점", ""); 
+                realHighScore = Integer.parseInt(scoreStr);
+            }
+            
+            if (finalScore > realHighScore) {
+                realHighScore = finalScore;
+            }
+            
+            // 🌟 랭킹 화면에서 돌아온 게 아닐 때(shouldSave == true)만 DB에 저장합니다!
+            if (shouldSave) {
+                recordService.savePlayRecord(currentElder.getSeniorId(), wordGameId, diffValue, 
+                                             playTimeSec, correctCount, errorCount, finalScore, finalScore, 1);
+            }
+        } else {
+            realHighScore = finalScore; 
+            System.out.println("로그인된 어르신 정보가 없어서 점수를 저장하지 않습니다.");
         }
 
         WordResultPanel resultPanel = new WordResultPanel(finalScore, realHighScore, currentDifficulty, new WordResultPanel.ResultListener() {
@@ -97,7 +103,8 @@ public class WordGameContainer extends JPanel {
             }
             @Override
             public void onShowRanking() {
-                showRankingScreen(finalScore);
+                // 🌟 랭킹 화면으로 갈 때 현재 데이터들도 같이 들고 갑니다.
+                showRankingScreen(finalScore, correctCount, errorCount, playTimeSec);
             }
         });
         
@@ -106,11 +113,12 @@ public class WordGameContainer extends JPanel {
         repaint();
     }
 	
-	// 🌟 [신규 추가] 랭킹 화면을 보여주는 메서드
-	private void showRankingScreen(int finalScore) {
+	// 🌟 [수정 4] 랭킹 화면 파라미터 4개로 맞춤
+	private void showRankingScreen(int finalScore, int correctCount, int errorCount, int playTimeSec) {
 		removeAll();
 		WordRankingPanel rankingPanel = new WordRankingPanel(currentDifficulty, () -> {
-			showResultScreen(finalScore);
+            // 🌟 [가장 중요] 뒤로가기를 눌러서 결과 화면으로 돌아갈 때는 '중복 저장'을 막기 위해 false를 던집니다!
+			showResultScreen(finalScore, correctCount, errorCount, playTimeSec, false);
 		});
 		add(rankingPanel, BorderLayout.CENTER);
 		revalidate();

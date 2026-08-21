@@ -44,11 +44,11 @@ public class WordRankingPanel extends JPanel {
 		listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
 		listPanel.setOpaque(false);
 
-		// 🌟 스크롤 테스트를 위해 12등까지 추가된 더미 데이터!
+		// 스크롤 테스트를 위해 12등까지 추가된 더미 데이터!
 		GameRecordService recordService = new GameRecordService();
 
-		// 1. 단어 게임의 ID 번호 (팀 DB 설계에 맞게 숫자로 지정. 예: 3)
-		int wordGameId = 3;
+		// 1. 단어 게임의 ID 번호 (팀 DB 설계에 맞게 숫자로 지정. 예: 4)
+		int wordGameId = 4;
 
 		// 2. 난이도 객체를 DB용 숫자 값으로 변환 (쉬움=1, 보통=2, 어려움=3)
 		int diffValue = (difficulty == Difficulty.EASY) ? 1 : (difficulty == Difficulty.NORMAL) ? 2 : 3;
@@ -110,7 +110,7 @@ public class WordRankingPanel extends JPanel {
 		add(bottomPanel, BorderLayout.SOUTH);
 	}
 
-	// 🌟 가로 길이를 650px로 키워 안정감을 준 랭킹 막대
+	// 가로 길이를 650px로 키워 안정감을 준 랭킹 막대
 	private class RankRowPanel extends JPanel {
 		private String rank, name, score;
 		private Color bgColor;
@@ -174,7 +174,7 @@ public class WordRankingPanel extends JPanel {
 		}
 	}
 
-	// 🌟 모서리가 둥근 고급 버튼 커스텀
+	// 모서리가 둥근 고급 버튼 커스텀
 	private class RoundedButton extends JButton {
 		private Color bgColor;
 
@@ -199,7 +199,7 @@ public class WordRankingPanel extends JPanel {
 		}
 	}
 
-	// 🌟 투명하고 깔끔한 스크롤바 UI 커스텀
+	// 투명하고 깔끔한 스크롤바 UI 커스텀
 	private class CustomScrollBarUI extends BasicScrollBarUI {
 		@Override
 		protected void configureScrollBarColors() {
