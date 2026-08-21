@@ -1,80 +1,167 @@
 package view;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.GridBagLayout;
+import service.AuthService;
 
-import javax.swing.Box;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
+import javax.swing.*;
+import java.awt.*;
 
 public class AdminLoginPanel extends JPanel {
 
+    private final AuthService authService = new AuthService();
+
+    private final JTextField idField = new JTextField(15);
+    private final JPasswordField pwField = new JPasswordField(15);
+    private final JTextField facilityField = new JTextField(15);
+
     public AdminLoginPanel(MainFrame mainFrame) {
-        // 바깥배경생성
         setLayout(new GridBagLayout());
         setBackground(ThemeManager.DARK_BG);
 
-        // 로그인 폼을 감싸는 둥근 카드
         ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                 ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBorder(BorderFactory.createEmptyBorder(50, 70, 50, 70));
+        card.setBorder(BorderFactory.createEmptyBorder(80, 110, 80, 110));
 
-        // 관리자 로그인
         JLabel titleLabel = new JLabel("관리자 로그인");
-        titleLabel.setFont(ThemeManager.titleFont(28));
+        titleLabel.setFont(ThemeManager.titleFont(36));
+        ThemeManager.Responsive.registerFont(titleLabel);
         titleLabel.setForeground(ThemeManager.TEXT_DARK);
-        titleLabel.setAlignmentX(JLabel.CENTER_ALIGNMENT); // 가운데 정렬
-        card.add(titleLabel);
 
-        card.add(Box.createVerticalStrut(35)); // 제목과 입력폼 사이 여백
+        JPanel titleWrap = new JPanel(new GridBagLayout());
+        titleWrap.setOpaque(false);
+        titleWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Dimension titleWrapSize = new Dimension(500, 56);
+        titleWrap.setPreferredSize(titleWrapSize);
+        ThemeManager.Responsive.registerSize(titleWrap);
+        titleWrap.add(titleLabel);
+        card.add(titleWrap);
 
-        card.add(createFormRow("ID", new JTextField(15)));
-        card.add(Box.createVerticalStrut(15)); // 폼 사이 간격
+        card.add(Box.createVerticalStrut(45));
 
-        card.add(createFormRow("PW", new JTextField(15)));
-        card.add(Box.createVerticalStrut(15));
+        card.add(createFormRow("ID", idField, 500));
+        card.add(Box.createVerticalStrut(20));
 
-        card.add(createFormRow("시설번호", new JTextField(15)));
+        card.add(createPasswordRow("PW", pwField));
+        card.add(Box.createVerticalStrut(20));
 
-        card.add(Box.createVerticalStrut(30));
+        card.add(createFormRow("시설번호", facilityField, 500));
 
-        // [확인 버튼] (각진 흰 버튼 대신 ThemeManager 공용 둥근 버튼으로 교체)
+        card.add(Box.createVerticalStrut(40));
+
         ThemeManager.RoundedButton okButton = new ThemeManager.RoundedButton(
                 "확인", ThemeManager.MAIN_GREEN, Color.WHITE);
-        okButton.setFont(ThemeManager.titleFont(20));
-        okButton.setAlignmentX(ThemeManager.RoundedButton.CENTER_ALIGNMENT);
-        card.add(okButton);
+        okButton.setFont(ThemeManager.titleFont(26));
+        ThemeManager.Responsive.registerFont(okButton);
 
-        // 버튼 이벤트
+        JPanel okWrap = new JPanel(new GridBagLayout());
+        okWrap.setOpaque(false);
+        okWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Dimension okWrapSize = new Dimension(500, 70);
+        okWrap.setPreferredSize(okWrapSize);
+        ThemeManager.Responsive.registerSize(okWrap);
+        okWrap.add(okButton);
+        card.add(okWrap);
+
         okButton.addActionListener(e -> {
-            mainFrame.showScreen("DASHBOARD");
+            String id = idField.getText().trim();
+            String pw = new String(pwField.getPassword()).trim();
+            String facilityNo = facilityField.getText().trim();
+
+            try {
+                int adminId = authService.loginAdmin(id, pw, facilityNo);
+                SessionContext.getInstance().setCurrentAdminId(adminId);
+                mainFrame.showScreen("DASHBOARD");
+            } catch (AuthService.LoginException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "로그인 실패", JOptionPane.WARNING_MESSAGE);
+            }
         });
 
         add(card);
+
+        card.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && card.isShowing()) {
+                SwingUtilities.invokeLater(() -> {
+                    card.revalidate();
+                    card.repaint();
+                });
+            }
+        });
     }
 
-    /*라벨+텍스트필드 메서드*/
-    private JPanel createFormRow(String labelText, JTextField textField) {
-        JPanel rowPanel = new JPanel();
-        rowPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 0));
+    /* 라벨 + 텍스트필드 메서드 */
+    private JPanel createFormRow(String labelText, JTextField textField, int rowWidth) {
+        JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         rowPanel.setOpaque(false);
+        rowPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel label = new JLabel(labelText);
-        label.setFont(ThemeManager.titleFont(18));
+        label.setFont(ThemeManager.titleFont(24));
+        ThemeManager.Responsive.registerFont(label);
         label.setForeground(ThemeManager.TEXT_DARK);
-        label.setPreferredSize(new Dimension(80, 34));
+        label.setPreferredSize(new Dimension(100, 44));
+        ThemeManager.Responsive.registerSize(label);
 
-        textField.setPreferredSize(new Dimension(200, 34));
-        textField.setFont(ThemeManager.bodyFont(16));
+        textField.setFont(ThemeManager.bodyFont(20));
+        ThemeManager.Responsive.registerFont(textField);
+
+        JLayeredPane fieldWrap = ThemeManager.wrapFieldRounded(textField, 260, 44, ThemeManager.ARC_MID);
+        ThemeManager.Responsive.registerSize(fieldWrap);
 
         rowPanel.add(label);
-        rowPanel.add(textField);
+        rowPanel.add(fieldWrap);
+
+        Dimension rowSize = new Dimension(rowWidth, 44);
+        rowPanel.setPreferredSize(rowSize);
+        ThemeManager.Responsive.registerSize(rowPanel);
+
+        return rowPanel;
+    }
+
+    /* 비밀번호 전용 줄: 라벨 + 입력창 + 보기/숨기기 버튼 */
+    private JPanel createPasswordRow(String labelText, JPasswordField pwField) {
+        JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+        rowPanel.setOpaque(false);
+        rowPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel label = new JLabel(labelText);
+        label.setFont(ThemeManager.titleFont(24));
+        ThemeManager.Responsive.registerFont(label);
+        label.setForeground(ThemeManager.TEXT_DARK);
+        label.setPreferredSize(new Dimension(100, 44));
+        ThemeManager.Responsive.registerSize(label);
+
+        pwField.setFont(ThemeManager.bodyFont(20));
+        ThemeManager.Responsive.registerFont(pwField);
+
+        JLayeredPane fieldWrap = ThemeManager.wrapFieldRounded(pwField, 260, 44, ThemeManager.ARC_MID);
+        ThemeManager.Responsive.registerSize(fieldWrap);
+
+        char maskChar = pwField.getEchoChar();
+
+        ThemeManager.RoundedButton toggleBtn = new ThemeManager.RoundedButton(
+                "보기", ThemeManager.MAIN_GREEN, Color.WHITE);
+        toggleBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
+        toggleBtn.setFont(ThemeManager.bodyFont(18));
+        ThemeManager.Responsive.registerFont(toggleBtn);
+        toggleBtn.setPreferredSize(new Dimension(95, 44));
+        ThemeManager.Responsive.registerSize(toggleBtn);
+        toggleBtn.addActionListener(e -> {
+            if (pwField.getEchoChar() == 0) {
+                pwField.setEchoChar(maskChar);
+                toggleBtn.setText("보기");
+            } else {
+                pwField.setEchoChar((char) 0);
+                toggleBtn.setText("숨기기");
+            }
+        });
+
+        rowPanel.add(label);
+        rowPanel.add(fieldWrap);
+        rowPanel.add(toggleBtn);
+
+        Dimension rowSize = new Dimension(500, 44);
+        rowPanel.setPreferredSize(rowSize);
+        ThemeManager.Responsive.registerSize(rowPanel);
 
         return rowPanel;
     }

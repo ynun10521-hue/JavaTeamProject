@@ -8,10 +8,6 @@ import java.awt.geom.RoundRectangle2D;
 
 /**
  * 앱 전체 공용 디자인 토큰(색상/폰트) + 재사용 가능한 둥근 UI 부품 모음.
- * 팀 확정 컬러 팔레트를 한 곳에 모아둬서, 나중에 디자인 바꿀 때 여기만 고치면 되게 함.
- *
- * RoundedPanel / RoundedLabel / RoundedButton은 다른 화면(로그인/대시보드/게임선택 등)에서도
- * 그대로 갖다 써도 되는 공용 부품임. 예: new ThemeManager.RoundedButton("확인", ThemeManager.MAIN_GREEN, Color.WHITE)
  */
 public class ThemeManager {
 
@@ -39,7 +35,6 @@ public class ThemeManager {
     // ===== 폰트 =====
     public static final String FONT_NAME = "맑은 고딕";
 
-    // 자주 쓰는 크기 기준값 (화면마다 상황 봐서 titleFont(원하는크기)로 자유롭게 조절 가능)
     public static final int SIZE_TITLE = 32;
     public static final int SIZE_SUBTITLE = 22;
     public static final int SIZE_BODY = 18;
@@ -55,12 +50,12 @@ public class ThemeManager {
 
     // ===================== 공용 둥근 UI 부품 =====================
 
-    // 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 (카드/박스 감쌀 때 사용)
+    /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 */
     public static class RoundedPanel extends JPanel {
         private Color bg;
-        private final Color borderColor;
-        private final int borderWidth;
-        private final int arc;
+        private Color borderColor;
+        private int borderWidth;
+        private int arc;
 
         public RoundedPanel(Color bg, Color borderColor, int borderWidth, int arc) {
             this.bg = bg;
@@ -70,9 +65,23 @@ public class ThemeManager {
             setOpaque(false);
         }
 
-        // 배경색을 나중에 바꿀 수 있게 (예: 시간 얼마 안 남았을 때 경고색으로 깜빡이는 효과)
         public void setBg(Color c) {
             this.bg = c;
+            repaint();
+        }
+
+        public void setBorderColor(Color borderColor){
+            this.borderColor = borderColor;
+            repaint();
+        }
+
+        public void setBorderWidth(int borderWidth){
+            this.borderWidth = borderWidth;
+            repaint();
+        }
+
+        public void setArc(int arc){
+            this.arc = arc;
             repaint();
         }
 
@@ -94,7 +103,7 @@ public class ThemeManager {
         }
     }
 
-    // 둥근 배지/박스 라벨 (배경색을 나중에 바꿀 수 있음)
+    /** 둥근 배지/박스 라벨 */
     public static class RoundedLabel extends JLabel {
         private Color bg;
         private final int arc;
@@ -122,15 +131,17 @@ public class ThemeManager {
         }
     }
 
-    // 배경/테두리까지 둥글게 채워 그리는 버튼
+    /** 배경/테두리까지 둥글게 채워 그리는 버튼 */
     public static class RoundedButton extends JButton {
         public RoundedButton(String text, Color bg, Color fg) {
             super(text);
             setFont(titleFont(SIZE_BUTTON));
             setForeground(fg);
             setBackground(bg);
+            setOpaque(false);
             setFocusPainted(false);
             setContentAreaFilled(false);
+            setBorderPainted(false);
             setBorder(BorderFactory.createEmptyBorder(14, 34, 14, 34));
         }
 
@@ -145,7 +156,106 @@ public class ThemeManager {
         }
     }
 
-    // 동그라미 버튼 추가
+    /**
+     * 텍스트필드/비밀번호필드를 둥근 배경 위에 얹어서 반환
+     */
+    public static JLayeredPane wrapFieldRounded(JTextField field, int width, int height, int arc) {
+        JLayeredPane layered = new JLayeredPane();
+        layered.setPreferredSize(new Dimension(width, height));
+
+        RoundedPanel bg = new RoundedPanel(Color.WHITE, LINE_GRAY, 1, arc);
+        bg.setBounds(0, 0, width, height);
+
+        field.setOpaque(false);
+        field.setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+        field.setBounds(0, 0, width, height);
+
+        layered.add(bg, Integer.valueOf(0));
+        layered.add(field, Integer.valueOf(1));
+
+        // 크기가 변경될 때 내부 컴포넌트 크기도 동적으로 재설정
+        layered.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                int w = layered.getWidth();
+                int h = layered.getHeight();
+                bg.setBounds(0, 0, w, h);
+                field.setBounds(0, 0, w, h);
+                layered.revalidate();
+                layered.repaint();
+            }
+        });
+
+        return layered;
+    }
+
+    /** 배경/테두리까지 둥글게 그리는 텍스트 입력창 */
+    public static class RoundedTextField extends JTextField {
+        private final int arc;
+
+        public RoundedTextField(int columns, int arc) {
+            super(columns);
+            this.arc = arc;
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+            setFont(bodyFont(SIZE_BODY));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+
+        @Override
+        protected void paintBorder(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(LINE_GRAY);
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+            g2.dispose();
+        }
+    }
+
+    /** 배경/테두리까지 둥글게 그리는 비밀번호 입력창 */
+    public static class RoundedPasswordField extends JPasswordField {
+        private final int arc;
+
+        public RoundedPasswordField(int columns, int arc) {
+            super(columns);
+            this.arc = arc;
+            setOpaque(false);
+            setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
+            setFont(bodyFont(SIZE_BODY));
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+
+        @Override
+        protected void paintBorder(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(LINE_GRAY);
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
+            g2.dispose();
+        }
+    }
+
+    /** 동그란 버튼 */
     public static class CircleButton extends JButton {
         private final Color unClickBackground;
         private final Color clickBackground;
@@ -166,7 +276,6 @@ public class ThemeManager {
             setForeground(foreground);
             setFont(bodyFont(15));
 
-            // 핵심: 레이아웃을 GridBagLayout으로 두면 내부 글자가 완벽한 정중앙에 배치됩니다.
             setLayout(new GridBagLayout());
 
             addMouseListener(new MouseAdapter() {
@@ -187,18 +296,16 @@ public class ThemeManager {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            // 동그란 배경 채우기
             g2.setColor(getBackground());
             g2.fillOval(0, 0, size, size);
 
             g2.dispose();
 
-            // 레이아웃이 글자를 그려주도록 부모 메서드 호출
             super.paintComponent(g);
         }
     }
 
-    // 배경만 둥글게 채워주는 버튼
+    /** 배경만 둥글게 채워주는 버튼 */
     public static class RoundedCardButton extends JButton {
         private final int arc;
 
@@ -221,9 +328,7 @@ public class ThemeManager {
     }
 
     /**
-     * 창 크기가 바뀔 때 등록된 컴포넌트들의 폰트/크기를 비율에 맞춰 자동으로 다시 조정해주는 유틸.
-     * 사용법: 폰트/크기를 정한 직후 registerFont()/registerSize()로 "기준값(현재 창 크기 기준)"을 등록해두고,
-     * MainFrame 맨 마지막에 attach() 한 번만 불러주면 그 뒤로 창 리사이즈될 때마다 자동으로 비율 계산해서 적용해줌.
+     * 창 크기 변경 시 등록된 컴포넌트들의 폰트/크기를 비율에 맞춰 자동 조정
      */
     public static class Responsive {
         private static final java.util.Map<Component, Font> fontBase = new java.util.IdentityHashMap<>();
@@ -232,17 +337,14 @@ public class ThemeManager {
         private Responsive() {
         }
 
-        /** 지금 이 컴포넌트에 걸려있는 폰트를 "기준 폰트"로 등록 (setFont() 바로 다음 줄에서 호출) */
         public static void registerFont(Component c) {
             fontBase.put(c, c.getFont());
         }
 
-        /** 지금 이 컴포넌트의 preferredSize를 "기준 크기"로 등록 (setPreferredSize() 바로 다음 줄에서 호출) */
         public static void registerSize(JComponent c) {
             sizeBase.put(c, c.getPreferredSize());
         }
 
-        /** MainFrame 생성자 맨 끝에서 한 번만 호출. baseWidth/baseHeight는 지금 화면들을 디자인한 기준 창 크기 */
         public static void attach(JFrame frame, int baseWidth, int baseHeight) {
             frame.addComponentListener(new java.awt.event.ComponentAdapter() {
                 @Override
@@ -250,7 +352,7 @@ public class ThemeManager {
                     float scale = Math.min(
                             frame.getWidth() / (float) baseWidth,
                             frame.getHeight() / (float) baseHeight);
-                    scale = Math.max(0.5f, Math.min(scale, 2.5f)); // 너무 작아지거나 커지는 것 방지
+                    scale = Math.max(0.5f, Math.min(scale, 2.5f));
 
                     for (java.util.Map.Entry<Component, Font> entry : fontBase.entrySet()) {
                         Font base = entry.getValue();
@@ -260,7 +362,11 @@ public class ThemeManager {
                         Dimension base = entry.getValue();
                         Dimension scaled = new Dimension(
                                 Math.round(base.width * scale), Math.round(base.height * scale));
-                        entry.getKey().setPreferredSize(scaled);
+
+                        JComponent comp = entry.getKey();
+                        comp.setPreferredSize(scaled);
+                        comp.setMaximumSize(scaled);
+                        comp.setMinimumSize(scaled);
                     }
                     frame.revalidate();
                     frame.repaint();

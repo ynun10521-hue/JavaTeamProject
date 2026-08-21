@@ -1,7 +1,6 @@
 package view;
 
 import java.awt.*;
-
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
@@ -20,12 +19,12 @@ public class AdminDashboardPanel extends JPanel {
         // 1. 버튼 6개를 그리드로 정렬 (버튼 사이 간격 넉넉하게)
         card.setLayout(new GridLayout(2, 3, 24, 24));
 
-        // 화면 가장자리 여백 (제 게임 FocusDifficultyPanel과 동일한 톤)
+        // 화면 가장자리 여백 
         card.setBorder(javax.swing.BorderFactory.createEmptyBorder(40, 50, 50, 50));
 
-        // 버튼에 들어갈 텍스트 배열 정의
+        // 🌟 팀원이 업데이트한 버튼 텍스트 배열 적용 ("게임 전환" -> "프로필 선택")
         String[] buttonTitles = {
-                "게임 전환",
+                "프로필 선택",
                 "회원 등록",
                 "보호자 등록",
                 "기록 관리",
@@ -45,45 +44,39 @@ public class AdminDashboardPanel extends JPanel {
             label.setForeground(ThemeManager.TEXT_DARK);
             button.add(label, BorderLayout.CENTER);
 
+            // 🌟 꼬여있던 switch문과 괄호 완벽 정리!
             switch (title) {
-                case "게임 전환":
+                case "프로필 선택":
                     button.addActionListener(e -> {
                         mainFrame.showScreen("PROFILE_SELECT");
                     });
                     break;
-
                 case "회원 등록":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
-
                 case "보호자 등록":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
-
                 case "기록 관리":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
-
                 case "통계 확인":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("MEMBER_MANAGE");
                     });
                     break;
-
                 case "자랑하기":
-                    button.addActionListener(e -> { // 잘못된 ActiveEvent 타입 수정 (일반적으로 e 또는 ActionEvent 사용)
+                    button.addActionListener(e -> {
                         mainFrame.showScreen("SHOW_OFF");
                     });
                     break;
-
             }
-
 
             card.add(button);
         }
