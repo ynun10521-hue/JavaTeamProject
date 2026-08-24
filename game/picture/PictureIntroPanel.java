@@ -24,7 +24,7 @@ public class PictureIntroPanel extends JPanel {
         // 1. 타이틀 영역
         gbc.insets = new Insets(0, 0, 80, 0); // 타이틀 아래 여백 80px
         JLabel titleLabel = new JLabel("시각 인지 | 그림 맞추기"); // 카테고리 이름은 원하시는 대로 수정하세요!
-        titleLabel.setFont(new Font("맑은 고딕ㅁ으ㅑㅜ", Font.BOLD, 55));
+        titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 55));
         titleLabel.setForeground(ThemeManager.TEXT_DARK);
         add(titleLabel, gbc);
 
