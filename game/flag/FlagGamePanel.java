@@ -61,7 +61,7 @@ public class FlagGamePanel extends JPanel {
     private JLabel lblBlueFlag;
     private JLabel lblWhiteFlag;
 
-    public FlagGamePanel(MainFrame mainFrame) {
+    public FlagGamePanel(MainFrame mainFrame, boolean skipIntro) {
         this.mainFrame = mainFrame;
 
         // 바깥 배경
@@ -77,7 +77,12 @@ public class FlagGamePanel extends JPanel {
 
         add(mainCard, BorderLayout.CENTER);
 
-        showIntroScreen();
+        if (skipIntro) {
+            showDifficultyScreen();
+        } else {
+            showIntroScreen();
+        }
+
         initGameTimer();
     }
 

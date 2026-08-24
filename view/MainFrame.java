@@ -87,7 +87,7 @@ public class MainFrame extends JFrame {
         MemoryPanel memoryPanel = new MemoryPanel(this);
         ChangeGamePanel changeGamePanel = new ChangeGamePanel(this);
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
-        FlagGamePanel flagGamePanel = new FlagGamePanel(this);
+        FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
         
         // 2. 화면 관리 컨테이너에 등록
@@ -286,12 +286,18 @@ public class MainFrame extends JFrame {
 
     // 난이도 선택 버튼 클릭 시 -> '난이도 선택 화면'으로 바로 이동
     private void navigateToDifficulty() {
-        if ("PICTURE".equals(currentGameType)) {
-            PictureDifficultyPanel newDifficulty = new PictureDifficultyPanel(this);
-            registerScreen(newDifficulty, "DIFFICULTY");
-            showScreen("DIFFICULTY");
-        } else {
-            resetAndStartGame(currentGameType);
+
+        switch (currentGameType){
+            case ("PICTURE"):
+                PictureDifficultyPanel newDifficulty = new PictureDifficultyPanel(this);
+                registerScreen(newDifficulty, "DIFFICULTY");
+                showScreen("DIFFICULTY");
+                break;
+            case ("FLAG"):
+                FlagGamePanel newFlagDifficulty = new FlagGamePanel(this, true);
+                registerScreen(newFlagDifficulty, "FLAG_DIFFICULTY");
+                showScreen("FLAG_DIFFICULTY");
+                break;
         }
     }
 
@@ -330,7 +336,7 @@ public class MainFrame extends JFrame {
                 showScreen("WORD_GAME");
                 break;
             case "FLAG":
-                FlagGamePanel newFlag = new FlagGamePanel(this);
+                FlagGamePanel newFlag = new FlagGamePanel(this, false);
                 registerScreen(newFlag, "FLAG_GAME");
                 showScreen("FLAG_GAME");
                 break;
