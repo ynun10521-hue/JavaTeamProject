@@ -327,6 +327,93 @@ public class ThemeManager {
         }
     }
 
+    // 기존: static class ScoreRecordChart extends JPanel {
+    // 수정: public static class ScoreRecordChart extends JPanel {
+    public static class ScoreRecordChart extends JPanel {
+        private int scoreVal = 0;
+        private int recordVal = 0;
+        private int maxVal = 1;
+        private Color barColor = MAIN_GREEN;
+
+        private static final int LABEL_COL_WIDTH = 130;
+        private static final int NUMBER_COL_WIDTH = 90;
+        private static final int BAR_HEIGHT = 34;
+        private static final int BAR_ARC = 8;
+
+        public ScoreRecordChart() { // 생성자도 필요에 따라 public으로 열어둘 수 있습니다.
+            setOpaque(false);
+        }
+
+        public void setValues(int score, int record, int max, Color color) {
+            this.scoreVal = score;
+            this.recordVal = record;
+            this.maxVal = Math.max(1, max);
+            this.barColor = color;
+            repaint();
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            return new Dimension(620, 220);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+            int chartStartX = LABEL_COL_WIDTH;
+            int chartMaxWidth = w - LABEL_COL_WIDTH - NUMBER_COL_WIDTH - 20;
+            int axisX = chartStartX + chartMaxWidth;
+
+            int row1Y = (int) (h * 0.28);
+            int row2Y = (int) (h * 0.72);
+
+            g2.setFont(new Font("맑은 고딕", Font.BOLD, 30));
+            g2.setColor(TEXT_DARK);
+            drawLabel(g2, "점수", 0, row1Y);
+            drawLabel(g2, "신기록", 0, row2Y);
+
+            drawBarRow(g2, scoreVal, chartStartX, row1Y, chartMaxWidth, axisX);
+            drawBarRow(g2, recordVal, chartStartX, row2Y, chartMaxWidth, axisX);
+
+            g2.setStroke(new BasicStroke(2f));
+            g2.setColor(Color.BLACK);
+            g2.drawLine(axisX, row1Y, axisX, row2Y);
+
+            g2.dispose();
+        }
+
+        private void drawLabel(Graphics2D g2, String text, int x, int centerY) {
+            FontMetrics fm = g2.getFontMetrics();
+            int textY = centerY + fm.getAscent() / 2 - 2;
+            g2.drawString(text, x, textY);
+        }
+
+        private void drawBarRow(Graphics2D g2, int value, int startX, int centerY, int maxWidth, int axisX) {
+            double ratio = Math.max(0, Math.min(1.0, value / (double) maxVal));
+            int barW = Math.max(4, (int) (maxWidth * ratio));
+            int barY = centerY - BAR_HEIGHT / 2;
+
+            g2.setColor(barColor);
+            g2.fillRoundRect(startX, barY, barW, BAR_HEIGHT, BAR_ARC, BAR_ARC);
+            g2.setStroke(new BasicStroke(2f));
+            g2.setColor(Color.BLACK);
+            g2.drawRoundRect(startX, barY, barW, BAR_HEIGHT, BAR_ARC, BAR_ARC);
+
+            g2.setStroke(new BasicStroke(1.5f));
+            g2.drawLine(startX + barW, centerY, axisX, centerY);
+
+            g2.setFont(new Font("맑은 고딕", Font.BOLD, 30));
+            g2.setColor(TEXT_DARK);
+            FontMetrics fm = g2.getFontMetrics();
+            g2.drawString(String.valueOf(value), axisX + 14, centerY + fm.getAscent() / 2 - 2);
+        }
+    }
+
     /**
      * 창 크기 변경 시 등록된 컴포넌트들의 폰트/크기를 비율에 맞춰 자동 조정
      */

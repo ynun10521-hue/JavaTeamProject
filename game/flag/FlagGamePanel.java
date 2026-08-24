@@ -7,12 +7,14 @@ import java.util.Random;
 
 import game.GameDifficultyPanel;
 import game.GameIntroPanel;
+import game.GameResultPanel;
 import view.MainFrame;
 import view.ThemeManager;
 
 public class FlagGamePanel extends JPanel {
 
     private final MainFrame mainFrame;
+    private int selectedIdx = 0;
     private JLabel lblTitle;
     private JLabel lblRound;
     private JLabel lblFeedback;
@@ -127,6 +129,7 @@ public class FlagGamePanel extends JPanel {
     }
 
     public void startGame(int difficulty) {
+        this.selectedIdx = difficulty;
         score = 100;
         missCount = 0;
         roundCount = 0;
@@ -429,15 +432,24 @@ public class FlagGamePanel extends JPanel {
         currentPhase = GamePhase.IDLE;
 
         int finalScore = Math.max(0, 100 - (missCount * 10));
+        int bestScore = 90;
 
         mainCard.removeAll();
         mainCard.setLayout(new GridBagLayout());
 
-        JLabel lblResult = new JLabel("게임 종료! 최종 점수: " + finalScore + "점 (오답 횟수: " + missCount + "회)", SwingConstants.CENTER);
-        lblResult.setFont(ThemeManager.titleFont(20));
-        lblResult.setForeground(ThemeManager.TEXT_DARK);
+        GameResultPanel gameResultPanel = GameResultPanel.createFor("flag", selectedIdx, finalScore, bestScore, new GameResultPanel.ResultActionListener() {
+            @Override
+            public void onRestart() {
+                showIntroScreen();
+            }
 
-        mainCard.add(lblResult);
+            @Override
+            public void onOtherGame() {
+                mainFrame.showScreen("GAME_SELECT");
+            }
+        });
+
+        mainCard.add(gameResultPanel);
         mainCard.revalidate();
         mainCard.repaint();
     }
