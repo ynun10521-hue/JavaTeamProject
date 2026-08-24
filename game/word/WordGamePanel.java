@@ -243,7 +243,7 @@ public class WordGamePanel extends JPanel {
     private void initGameTimer() {
         gameTimer = new Timer(1000, e -> {
             
-            // 🌟 [추가된 궁극의 좀비 킬러] 1초마다 화면에 잘 붙어있는지 생존 검사!
+            // [추가된 궁극의 좀비 킬러] 1초마다 화면에 잘 붙어있는지 생존 검사!
             if (!isShowing()) {
                 gameTimer.stop(); // 화면에서 안 보이면 즉시 타이머 처형!
                 isGameOver = true;
