@@ -15,7 +15,7 @@ public class FlagGamePanel extends JPanel {
     private final MainFrame mainFrame;
     private JLabel lblTitle;
     private JLabel lblRound;
-    private JLabel lblFeedback; // 정답/오답 피드백 표시용 라벨
+    private JLabel lblFeedback;
     private JPanel pnlWordCards;
 
     private ThemeManager.CircleButton btnBlueUp;
@@ -28,8 +28,11 @@ public class FlagGamePanel extends JPanel {
 
     private String[] flags = {"청기", "백기"};
     private String[] actions = new String[]{};
-    private String[] lastAction = {"올려", "내려", "올리지 마", "내리지 마"}; // 4번째 칸 전용 배열
+    private String[] lastAction = {"올려", "내려", "올리지 마", "내리지 마"};
     private Random random = new Random();
+
+    // 메인 카드 패널 (다른 화면들과 동일한 둥근 크림색 배경)
+    private ThemeManager.RoundedPanel mainCard;
 
     // ================= 게임 제어 및 타이머 관련 변수 =================
     private Timer gameLoopTimer;
@@ -46,8 +49,6 @@ public class FlagGamePanel extends JPanel {
     private int score = 100;
     private int missCount = 0;
     private int roundCount = 0;
-    private int currentDifficulty = 0; // 선택된 난이도 저장용 변수
-    private long gameStartTime = 0;    // 플레이 시간 측정을 위한 변수
 
     private final int MAX_ROUNDS = 10;
     private int gameSpeed = 0;
@@ -57,34 +58,56 @@ public class FlagGamePanel extends JPanel {
     private String[] correctAnswers = new String[4];
     private String[] userInputs = new String[4];
 
-    // 깃발 이미지 표시를 위한 JLabel 참조 관리 (왼쪽: 청기, 오른쪽: 백기)
     private JLabel lblBlueFlag;
     private JLabel lblWhiteFlag;
 
-    public FlagGamePanel(MainFrame mainFrame) {
+    public FlagGamePanel(MainFrame mainFrame, boolean skipIntro) {
         this.mainFrame = mainFrame;
 
-        setBackground(ThemeManager.CREAM_BG);
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
+        // 바깥 배경
+        setBackground(ThemeManager.DARK_BG);
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        GameIntroPanel introPanel = GameIntroPanel.createFor("flag", onStartCallback -> {
-            removeAll();
+        // 메인 둥근 크림색 카드 생성
+        mainCard = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        mainCard.setLayout(new BorderLayout(10, 10));
+        mainCard.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
 
-            GameDifficultyPanel difficultyPanel = GameDifficultyPanel.createFor("flag", selectedIdx -> {
-                startGame(selectedIdx);
-            });
+        add(mainCard, BorderLayout.CENTER);
 
-            add(difficultyPanel, BorderLayout.CENTER);
-            revalidate();
-            repaint();
-        });
-
-        add(introPanel, BorderLayout.CENTER);
-        revalidate();
-        repaint();
+        if (skipIntro) {
+            showDifficultyScreen();
+        } else {
+            showIntroScreen();
+        }
 
         initGameTimer();
+    }
+
+    private void showIntroScreen() {
+        mainCard.removeAll();
+
+        GameIntroPanel introPanel = GameIntroPanel.createFor("flag", onStartCallback -> {
+            showDifficultyScreen();
+        });
+
+        mainCard.add(introPanel, BorderLayout.CENTER);
+        mainCard.revalidate();
+        mainCard.repaint();
+    }
+
+    private void showDifficultyScreen() {
+        mainCard.removeAll();
+
+        GameDifficultyPanel difficultyPanel = GameDifficultyPanel.createFor("flag", selectedIdx -> {
+            startGame(selectedIdx);
+        });
+
+        mainCard.add(difficultyPanel, BorderLayout.CENTER);
+        mainCard.revalidate();
+        mainCard.repaint();
     }
 
     private void initGameTimer() {
@@ -103,41 +126,39 @@ public class FlagGamePanel extends JPanel {
     }
 
     public void startGame(int difficulty) {
-        this.currentDifficulty = difficulty; // 난이도 저장
         score = 100;
         missCount = 0;
         roundCount = 0;
-        gameStartTime = System.currentTimeMillis(); // 게임 시작 시간 기록
 
         switch (difficulty) {
             case 0:
                 actions = new String[]{"올려", "내려"};
-                gameSpeed = 2000;
+                gameSpeed = 2500;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
             case 1:
                 actions = new String[]{"올려", "내려", "올리지 마", "내리지 마"};
-                gameSpeed = 1000;
+                gameSpeed = 1500;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
             case 2:
             default:
                 actions = new String[]{"올려", "내려", "올리지 말고", "내리지 말고", "올리지 마", "내리지 마"};
-                gameSpeed = 500;
+                gameSpeed = 800;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
         }
 
-        removeAll();
+        mainCard.removeAll();
         initGamePlayUI();
-        revalidate();
-        repaint();
+        mainCard.revalidate();
+        mainCard.repaint();
 
         startNewRound();
     }
 
     private void initGamePlayUI() {
-        setLayout(new BorderLayout(10, 10));
+        mainCard.setLayout(new BorderLayout(10, 10));
 
         // 상단 패널 (타이틀 + 라운드 표시 + 피드백 라벨)
         JPanel pnlNorth = new JPanel(new GridLayout(3, 1));
@@ -158,7 +179,7 @@ public class FlagGamePanel extends JPanel {
         lblFeedback.setForeground(Color.RED);
         pnlNorth.add(lblFeedback);
 
-        add(pnlNorth, BorderLayout.NORTH);
+        mainCard.add(pnlNorth, BorderLayout.NORTH);
 
         // 중앙 컨텐츠 영역
         JPanel pnlCenter = new JPanel();
@@ -192,6 +213,8 @@ public class FlagGamePanel extends JPanel {
         pnlBlueBtns.setOpaque(false);
         btnBlueUp = new ThemeManager.CircleButton("↑", Color.BLUE, ThemeManager.LINE_GRAY, Color.BLACK);
         btnBlueDown = new ThemeManager.CircleButton("↓", Color.BLUE, ThemeManager.LINE_GRAY, Color.BLACK);
+        btnBlueUp.setPreferredSize(new Dimension(45,45));
+        btnBlueDown.setPreferredSize(new Dimension(45,45));
 
         btnBlueUp.addActionListener(e -> handleUserAction("청기올려", btnBlueUp));
         btnBlueDown.addActionListener(e -> handleUserAction("청기내려", btnBlueDown));
@@ -216,6 +239,8 @@ public class FlagGamePanel extends JPanel {
         pnlWhiteBtns.setOpaque(false);
         btnWhiteUp = new ThemeManager.CircleButton("↑", Color.WHITE, ThemeManager.LINE_GRAY, ThemeManager.TEXT_DARK);
         btnWhiteDown = new ThemeManager.CircleButton("↓", Color.WHITE, ThemeManager.LINE_GRAY, ThemeManager.TEXT_DARK);
+        btnWhiteUp.setPreferredSize(new Dimension(45,45));
+        btnWhiteDown.setPreferredSize(new Dimension(45,45));
 
         btnWhiteUp.addActionListener(e -> handleUserAction("백기올려", btnWhiteUp));
         btnWhiteDown.addActionListener(e -> handleUserAction("백기내려", btnWhiteDown));
@@ -231,7 +256,7 @@ public class FlagGamePanel extends JPanel {
         pnlGameBody.add(pnlRight);
 
         pnlCenter.add(pnlGameBody);
-        add(pnlCenter, BorderLayout.CENTER);
+        mainCard.add(pnlCenter, BorderLayout.CENTER);
     }
 
     private void updateRoundDisplay() {
@@ -259,11 +284,9 @@ public class FlagGamePanel extends JPanel {
             }
         }
 
-        // 1번째, 3번째 칸 랜덤 생성
         currentRoundFlags[0] = flags[random.nextInt(flags.length)];
         currentRoundFlags[2] = flags[random.nextInt(flags.length)];
 
-        // 2번째 칸은 actions, 4번째 칸은 lastAction 배열 사용
         currentRoundActions[1] = actions[random.nextInt(actions.length)];
         currentRoundActions[3] = lastAction[random.nextInt(lastAction.length)];
 
@@ -319,10 +342,10 @@ public class FlagGamePanel extends JPanel {
             if (stepIndex == 1 || stepIndex == 3) {
                 String input = userInputs[stepIndex];
                 String action = currentRoundActions[stepIndex];
+                String flagName = currentRoundFlags[stepIndex];
 
                 boolean isCorrect = false;
 
-                // "올리지 말고, 내리지 말고, 올리지 마, 내리지 마" 명령일 때는 무입력이 정답
                 if (action.contains("마") || action.contains("말고")) {
                     if (input.equals("무입력")) {
                         isCorrect = true;
@@ -366,7 +389,7 @@ public class FlagGamePanel extends JPanel {
                             ThemeManager.LINE_GRAY,
                             sourceBtn.getForeground()
                     );
-                    clonedBtn.setPreferredSize(new Dimension(25, 25));
+                    clonedBtn.setPreferredSize(new Dimension(45, 45));
                     slot.add(clonedBtn);
                     slot.revalidate();
                     slot.repaint();
@@ -404,62 +427,18 @@ public class FlagGamePanel extends JPanel {
         gameLoopTimer.stop();
         currentPhase = GamePhase.IDLE;
 
-        // 최종 점수 산출 (100점에서 미스당 10점 차감, 최소 0점)
         int finalScore = Math.max(0, 100 - (missCount * 10));
 
-        // 플레이 소요 시간 계산 (초 단위)
-        int playTimeSec = (int) ((System.currentTimeMillis() - gameStartTime) / 1000);
-
-        // 데이터베이스에 점수 저장 호출
-        saveScoreToDB(finalScore, playTimeSec);
-
-        removeAll();
-        setLayout(new GridBagLayout());
+        mainCard.removeAll();
+        mainCard.setLayout(new GridBagLayout());
 
         JLabel lblResult = new JLabel("게임 종료! 최종 점수: " + finalScore + "점 (오답 횟수: " + missCount + "회)", SwingConstants.CENTER);
         lblResult.setFont(ThemeManager.titleFont(20));
         lblResult.setForeground(ThemeManager.TEXT_DARK);
 
-        add(lblResult);
-        revalidate();
-        repaint();
-    }
-
-    /**
-     * 청기백기 게임 결과를 데이터베이스에 저장하는 메서드 (game_id = 5)
-     */
-    private void saveScoreToDB(int finalScore, int playTimeSec) {
-        model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
-        Integer seniorId = (currentElder != null) ? currentElder.getSeniorId() : 1;
-
-        String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, error_count, base_score, final_score, converted_score, is_valid, played_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
-
-        try (java.sql.Connection conn = dao.DBUtil.getConnection();
-             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            // 난이도 코드 매핑 (0 -> 1, 1 -> 2, 2 -> 3)
-            int diffCode = currentDifficulty + 1;
-
-            int correctCount = MAX_ROUNDS - missCount;
-            if (correctCount < 0) correctCount = 0;
-
-            pstmt.setInt(1, seniorId);
-            pstmt.setInt(2, 5);              // game_id (청기백기 게임 번호: 5)
-            pstmt.setInt(3, diffCode);
-            pstmt.setInt(4, playTimeSec);
-            pstmt.setInt(5, correctCount);
-            pstmt.setInt(6, missCount);
-            pstmt.setInt(7, 100);
-            pstmt.setInt(8, finalScore);
-            pstmt.setInt(9, finalScore);
-
-            pstmt.executeUpdate();
-            System.out.println("청기백기 점수 저장 성공!");
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("청기백기 점수 저장 실패: " + e.getMessage());
-        }
+        mainCard.add(lblResult);
+        mainCard.revalidate();
+        mainCard.repaint();
     }
 
     private void highlightWordCard(int index, boolean highlight) {

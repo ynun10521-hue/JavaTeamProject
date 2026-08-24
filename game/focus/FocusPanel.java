@@ -10,16 +10,17 @@ import java.util.Random;
 
 import static game.focus.FocusUiComponents.*;
 
+import game.GameIntroPanel;
+import game.GameDifficultyPanel;
+
 /**
  * G1. 집중 타겟 - 컨트롤러.
- * CardLayout으로 인트로/난이도/플레이/결과 4개 화면(각각 별도 클래스)을 전환하고,
+ * CardLayout으로 인트로/난이도/플레이/결과 4개 화면을 전환하고,
  * 게임 진행 로직(타일 채우기, 정오답 판정, 타이머, 점수 계산)을 전부 여기서 관리함.
- * 각 화면 패널(FocusPlayPanel, FocusResultPanel 등)은 UI 뼈대만 갖고 있고,
- * 이 컨트롤러가 그 안의 라벨/격자 패널 필드를 직접 갱신하는 방식으로 동작함.
  */
 public class FocusPanel {
 
-    /** 난이도 정의: 격자 크기, 제한시간, 목표 개수, 색상 */
+    // 난이도 정의: 격자 크기, 제한시간, 목표 개수, 색상
     public enum Difficulty {
         EASY("쉬움", 3, 30, 10, DIFF_EASY),
         NORMAL("보통", 4, 30, 15, DIFF_NORMAL),
@@ -68,17 +69,28 @@ public class FocusPanel {
     boolean cleared = false;
     int targetsSpawnedSoFar; // 지금까지 판에 등장시킨 목표그림 누적 개수(스폰 총량 제한용)
 
-    private final FocusIntroPanel introPanel;
-    private final FocusDifficultyPanel difficultyPanel;
+    private final GameIntroPanel introPanel;
+    private final GameDifficultyPanel difficultyPanel;
     private final FocusPlayPanel playPanel;
     private final FocusResultPanel resultPanel;
 
+    // 기존 호출부(정상 시작) 호환용 - 인트로부터 시작
     public FocusPanel(Runnable onExit) {
+        this(onExit, false);
+    }
+
+    // skipIntro=true면 인트로를 건너뛰고 바로 난이도 화면부터 보여줌
+    // (FlagGamePanel의 skipIntro 패턴과 동일)
+    public FocusPanel(Runnable onExit, boolean skipIntro) {
         this.onExit = onExit;
         cardContent.setOpaque(false);
 
-        introPanel = new FocusIntroPanel(this);
-        difficultyPanel = new FocusDifficultyPanel(this);
+        // 인트로: "게임시작" 누르면 난이도 화면으로 전환
+        introPanel = GameIntroPanel.createFor("focus", startIdx -> showCard("DIFFICULTY"));
+
+        // 난이도: 카드 클릭하면 그 인덱스(0=쉬움,1=보통,2=어려움)로 바로 게임 시작
+        difficultyPanel = GameDifficultyPanel.createFor("focus", selectedIdx -> initGame(Difficulty.values()[selectedIdx]));
+
         playPanel = new FocusPlayPanel(this);
         resultPanel = new FocusResultPanel(this);
 
@@ -86,9 +98,12 @@ public class FocusPanel {
         cardContent.add(difficultyPanel, "DIFFICULTY");
         cardContent.add(playPanel, "PLAY");
         cardContent.add(resultPanel, "RESULT");
+
+        if (skipIntro) {
+            showCard("DIFFICULTY");
+        }
     }
 
-    /** 바깥 창 배경(회색톤) + 크림색 둥근 카드(테두리 #EBE6DC)로 감싼 최종 패널 */
     public JPanel getPanel() {
         JPanel outer = new JPanel(new BorderLayout());
         outer.setBackground(COLOR_OUTER_BG);
@@ -106,17 +121,22 @@ public class FocusPanel {
         ((CardLayout) cardContent.getLayout()).show(cardContent, name);
     }
 
-    /** 결과 화면의 "다른 게임" 버튼 -> 게임 선택 화면으로 나가기 */
+    // 사이드바 "난이도선택"처럼, 밖(MainFrame)에서 이 게임의 난이도 화면으로 바로 이동시킬 때 씀
+    public void showDifficultyScreen() {
+        showCard("DIFFICULTY");
+    }
+
+    // 결과 화면의 "다른 게임" 버튼 -> 게임 선택 화면으로 나가기
     void onOtherGameClicked() {
         if (onExit != null) onExit.run();
     }
 
-    /** 결과 화면의 "다시하기" 버튼 -> 난이도부터 다시 선택하게 이동 */
+    // 결과 화면의 "다시하기" 버튼 -> 난이도부터 다시 선택하게 이동
     void onRestartClicked() {
         showCard("DIFFICULTY");
     }
 
-    /** 난이도 선택 시 호출: 해당 난이도로 게임을 초기화하고 플레이 화면으로 전환 */
+    // 난이도 선택 시 호출: 해당 난이도로 게임을 초기화하고 플레이 화면으로 전환
     void initGame(Difficulty d) {
         difficulty = d;
         score = 0;

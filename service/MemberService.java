@@ -19,6 +19,11 @@ public class MemberService {
                 .toList();
     }
  
+    //회원 삭제 메서드
+    public void deleteMember(int seniorId) {
+        elderDao.delete(seniorId);
+    }
+    
     public List<Elder> getInactiveMembers(int adminId) {
         return elderDao.findByAdmin(adminId).stream()
                 .filter(e -> !e.isActive())

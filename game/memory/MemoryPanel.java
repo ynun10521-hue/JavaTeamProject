@@ -35,6 +35,10 @@ public class MemoryPanel extends JPanel {
     
     public MemoryPanel(MainFrame mainFrame) {
     	
+    	System.out.println(
+    		    "MemoryPanel 생성됨 ID : " + System.identityHashCode(this)
+    		);
+    	
     	this.mainFrame = mainFrame;
     	
         setLayout(new BorderLayout());
@@ -265,5 +269,23 @@ public class MemoryPanel extends JPanel {
     public void goToGameSelect() {
     	resetGame();
     	mainFrame.showScreen("GAME_SELECT");
+    }
+    
+    public void returnToDifficulty() {
+    	
+    	System.out.println(
+    		    "난이도 복귀 MemoryPanel ID : " + System.identityHashCode(this)
+    		);
+    	
+	    if (listMemoryPanel != null) {
+	        listMemoryPanel.stopTimer();
+	    }
+	
+	    if (shoppingPanel != null) {
+        	shoppingPanel.stopTimer();
+    	}
+    	   
+    	resetGame();
+        cardLayout.show(container, "DIFFICULTY");
     }
 }

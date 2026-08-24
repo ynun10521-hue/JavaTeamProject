@@ -518,4 +518,10 @@ public class ShoppingPanel extends JPanel {
             System.out.println("장보기 게임 점수 저장 실패: " + e.getMessage());
         }
     }
+    
+    public void stopTimer() {
+        if (timer != null && timer.isRunning()) {
+            timer.stop();
+        }
+    }
 }
