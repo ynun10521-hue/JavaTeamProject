@@ -41,7 +41,8 @@ public class MainFrame extends JFrame {
     private static final java.util.Set<String> SCREENS_WITHOUT_SIDEBAR = java.util.Set.of("ADMIN_LOGIN");
 
     private static final java.util.Set<String> GAME_SCREENS = java.util.Set.of(
-            "FOCUS_GAME", "MEMORY_GAME", "WORD_GAME", "DIFFICULTY", "GAME_SCREEN", "FLAG_GAME", "CHANGE_GAME"
+            "FOCUS_GAME", "MEMORY_GAME", "WORD_GAME", "DIFFICULTY", "GAME_SCREEN", "FLAG_GAME", "CHANGE_GAME",
+            "FLAG_DIFFICULTY", "FOCUS_DIFFICULTY"
     );
 
     Color mainGreen = new Color(46, 117, 89);
@@ -89,7 +90,7 @@ public class MainFrame extends JFrame {
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
-        
+
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
         registerScreen(adminDashboardPanel, "DASHBOARD");
@@ -298,6 +299,11 @@ public class MainFrame extends JFrame {
                 registerScreen(newFlagDifficulty, "FLAG_DIFFICULTY");
                 showScreen("FLAG_DIFFICULTY");
                 break;
+            case ("FOCUS"):
+                FocusPanel newFocusDifficulty = new FocusPanel(() -> showScreen("GAME_SELECT"), true);
+                registerScreen(newFocusDifficulty.getPanel(), "FOCUS_DIFFICULTY");
+                showScreen("FOCUS_DIFFICULTY");
+                break;
         }
     }
 
@@ -366,15 +372,15 @@ public class MainFrame extends JFrame {
     public void showScreen(String screenId) {
         this.currentScreenId = screenId;
 
-        if ("FOCUS_GAME".equals(screenId)) {
+        if ("FOCUS_GAME".equals(screenId) || "FOCUS_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "FOCUS";
         } else if ("MEMORY_GAME".equals(screenId)) {
             this.currentGameType = "MEMORY";
         } else if ("WORD_GAME".equals(screenId)) {
             this.currentGameType = "WORD";
-        } else if ("DIFFICULTY".equals(screenId) || "GAME_SCREEN".equals(screenId)) {
+        } else if ("DIFFICULTY".equals(screenId) || "GAME_SCREEN".equals(screenId) || "PICTURE_INTRO".equals(screenId)) {
             this.currentGameType = "PICTURE";
-        } else if ("FLAG_GAME".equals(screenId)) {
+        } else if ("FLAG_GAME".equals(screenId) || "FLAG_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "FLAG";
         } else if ("CHANGE_GAME".equals(screenId)) {
             this.currentGameType = "CHANGE";

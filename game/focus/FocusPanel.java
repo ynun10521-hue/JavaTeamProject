@@ -74,7 +74,14 @@ public class FocusPanel {
     private final FocusPlayPanel playPanel;
     private final FocusResultPanel resultPanel;
 
+    // 기존 호출부(정상 시작) 호환용 - 인트로부터 시작
     public FocusPanel(Runnable onExit) {
+        this(onExit, false);
+    }
+
+    // skipIntro=true면 인트로를 건너뛰고 바로 난이도 화면부터 보여줌
+    // (FlagGamePanel의 skipIntro 패턴과 동일)
+    public FocusPanel(Runnable onExit, boolean skipIntro) {
         this.onExit = onExit;
         cardContent.setOpaque(false);
 
@@ -82,7 +89,7 @@ public class FocusPanel {
         introPanel = GameIntroPanel.createFor("focus", startIdx -> showCard("DIFFICULTY"));
 
         // 난이도: 카드 클릭하면 그 인덱스(0=쉬움,1=보통,2=어려움)로 바로 게임 시작
-         difficultyPanel = GameDifficultyPanel.createFor("focus", selectedIdx -> initGame(Difficulty.values()[selectedIdx]));
+        difficultyPanel = GameDifficultyPanel.createFor("focus", selectedIdx -> initGame(Difficulty.values()[selectedIdx]));
 
         playPanel = new FocusPlayPanel(this);
         resultPanel = new FocusResultPanel(this);
@@ -91,6 +98,10 @@ public class FocusPanel {
         cardContent.add(difficultyPanel, "DIFFICULTY");
         cardContent.add(playPanel, "PLAY");
         cardContent.add(resultPanel, "RESULT");
+
+        if (skipIntro) {
+            showCard("DIFFICULTY");
+        }
     }
 
     public JPanel getPanel() {
