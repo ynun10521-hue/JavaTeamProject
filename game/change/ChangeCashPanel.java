@@ -1,43 +1,80 @@
 package game.change;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
+import java.awt.Insets;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 import view.ThemeManager;
 
 public class ChangeCashPanel extends JPanel {
 
 	private ThemeManager.RoundedPanel innerPanel;
+	private JPanel controlPanel;
+	//손님 이미지
+	private JLabel customerLabel;
+	//손님이 제출한 금액
+	private JLabel paymentLabel;
+	//물건 금액
+	private JLabel priceLabel;
+	//거스름돈
+	private JLabel selectedMoneyLabel;
 	
 	private ChangeGamePanel game;
 
 	// 화폐 버튼
 	private JButton[] billBtns = new JButton[4];
 	private JButton[] coinBtns = new JButton[4];
-
-	private String[] billImages = {
-		    "/images/images.changegame/50000.png",
-		    "/images/images.changegame/10000.png",
-		    "/images/images.changegame/5000.png",
-		    "/images/images.changegame/1000.png"
-		};
-
-		private String[] coinImages = {
-		    "/images/images.changegame/500.png",
-		    "/images/images.changegame/100.png",
-		    "/images/images.changegame/50.png",
-		    "/images/images.changegame/10.png"
-		};
+	//원본 이미지 저장 배열
+	private Image[] billOriginalImages = new Image[4];
+	private Image[] coinOriginalImages = new Image[4];
+	private Image[] customerOriginalImages = new Image[6];
 	
+	// 한 판에서 사용할 손님 순서
+	private int[] customerOrder = new int[6];
+	// 현재 문제 번호
+	private int currentQuestion = 0;
+	
+	//지폐 이미지 경로
+	private String[] billImages = {
+	    "/images/images.changegame/50000.png",
+	    "/images/images.changegame/10000.png",
+	    "/images/images.changegame/5000.png",
+	    "/images/images.changegame/1000.png"
+	};
+	//동전 이미지 경로
+	private String[] coinImages = {
+	    "/images/images.changegame/500.png",
+	    "/images/images.changegame/100.png",
+	    "/images/images.changegame/50.png",
+	    "/images/images.changegame/10.png"
+	};
+	//손님 이미지 경로
+	private String[] customerImages = {
+	    "/images/images.changegame/customer1.png",
+	    "/images/images.changegame/customer2.png",
+	    "/images/images.changegame/customer3.png",
+	    "/images/images.changegame/customer4.png",
+	    "/images/images.changegame/customer5.png",
+	    "/images/images.changegame/customer6.png"
+	};
+
 	// 조작 버튼
-	private JButton resetBtn;
-	private JButton submitBtn;
+	private ThemeManager.RoundedButton resetBtn;
+	private ThemeManager.RoundedButton submitBtn;
 	
 	//난이도별로 코인 지폐 제외를 위한 선언
 	private JPanel billPanel;
@@ -61,66 +98,219 @@ public class ChangeCashPanel extends JPanel {
         );
 
         // 하단 전체
-        JPanel bottomPanel = new JPanel(new BorderLayout(20, 0));
-        bottomPanel.setOpaque(false);
+        ThemeManager.RoundedPanel bottomPanel = new ThemeManager.RoundedPanel(
+                Color.WHITE,
+                ThemeManager.DARK_BG,
+                2,
+                ThemeManager.ARC_MID
+        );
+
+        bottomPanel.setLayout(new BorderLayout(20, 0));
+        bottomPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 10, 15));
 
         // 왼쪽 : 지폐 + 동전
         JPanel moneyArea = new JPanel(new GridLayout(2, 1, 0, 15));
         moneyArea.setOpaque(false);
-
-        // 지폐 한 줄
-        billPanel = new JPanel(new GridLayout(1, 4, 15, 0));
+        
+        //지폐 영역
+        billPanel = new JPanel();
+        billPanel.setLayout(new BoxLayout(billPanel, BoxLayout.X_AXIS));
         billPanel.setOpaque(false);
 
-        // 동전 한 줄
-        coinPanel = new JPanel(new GridLayout(1, 4, 15, 0));
+        //동전 영역
+        coinPanel = new JPanel();
+        coinPanel.setLayout(new BoxLayout(coinPanel, BoxLayout.X_AXIS));
         coinPanel.setOpaque(false);
 
-        // 오른쪽 : 초기화 + 제출
-        JPanel controlPanel = new JPanel(new GridLayout(2, 1, 0, 15));
+        //지폐 양옆 빈 공간
+        JPanel billWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        billWrapper.setOpaque(false);
+        billWrapper.add(billPanel);
+        //동전 양옆 빈 공간
+        JPanel coinWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        coinWrapper.setOpaque(false);
+        coinWrapper.add(coinPanel);
+        
+        // 오른쪽 : 초기화 + 제출 영역
+        controlPanel = new JPanel();
+        controlPanel.setLayout(new BoxLayout(controlPanel, BoxLayout.Y_AXIS));
         controlPanel.setOpaque(false);
+        controlPanel.setPreferredSize(new Dimension(160, 130));
+        
+        //상단 영역
+        JPanel gameInfoPanel = new JPanel();
+        gameInfoPanel.setOpaque(false);
+        gameInfoPanel.setLayout(new BoxLayout(gameInfoPanel, BoxLayout.Y_AXIS));
         
         //지폐 버튼
         for (int i = 0; i < billBtns.length; i++) {
             ImageIcon originIcon = new ImageIcon(getClass().getResource(billImages[i]));
-            Image resizedImage = originIcon.getImage().getScaledInstance(140, 70, Image.SCALE_SMOOTH);
+            billOriginalImages[i] = originIcon.getImage();
+            Image resizedImage = originIcon.getImage().getScaledInstance(105, 45, Image.SCALE_SMOOTH);
             billBtns[i] = new JButton(new ImageIcon(resizedImage));
             billBtns[i].setFocusPainted(false);
             billBtns[i].setContentAreaFilled(false);
             billBtns[i].setBorderPainted(false);
+            
+            billBtns[i].setMargin(new Insets(0, 0, 0, 0));
+            billBtns[i].setPreferredSize(new Dimension(105, 45));
+            billBtns[i].setMinimumSize(new Dimension(105, 45));
+            billBtns[i].setMaximumSize(new Dimension(105, 45));
         }
         
         //동전 버튼
         for (int i = 0; i < coinBtns.length; i++) {
             ImageIcon originIcon = new ImageIcon(getClass().getResource(coinImages[i]));
-            Image resizedImage = originIcon.getImage().getScaledInstance(75, 75, Image.SCALE_SMOOTH);
+            coinOriginalImages[i] = originIcon.getImage();
+            Image resizedImage = originIcon.getImage().getScaledInstance(50, 50, Image.SCALE_SMOOTH);
             coinBtns[i] = new JButton(new ImageIcon(resizedImage));
             coinBtns[i].setFocusPainted(false);
             coinBtns[i].setContentAreaFilled(false);
             coinBtns[i].setBorderPainted(false);
+            
+            coinBtns[i].setMargin(new Insets(0, 0, 0, 0));
+            coinBtns[i].setPreferredSize(new Dimension(50, 50));
+            coinBtns[i].setMinimumSize(new Dimension(50, 50));
+            coinBtns[i].setMaximumSize(new Dimension(50, 50));
         }
 
         // 초기화 / 제출
-        resetBtn = new JButton("초기화");
-        submitBtn = new JButton("제출");
+        resetBtn = new ThemeManager.RoundedButton("초기화", ThemeManager.MAIN_GREEN, Color.WHITE);
+        resetBtn.setFont(ThemeManager.titleFont(18));
+        resetBtn.setPreferredSize(new Dimension(145, 55));
+        resetBtn.setMaximumSize(new Dimension(145, 55));
+        resetBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         
+        submitBtn = new ThemeManager.RoundedButton("제출하기", ThemeManager.MAIN_GREEN, Color.WHITE);
+        submitBtn.setFont(ThemeManager.titleFont(18));
+        submitBtn.setPreferredSize(new Dimension(145, 55));
+        submitBtn.setMaximumSize(new Dimension(145, 55));
+        submitBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        controlPanel.add(Box.createVerticalGlue());
         controlPanel.add(resetBtn);
+        controlPanel.add(Box.createVerticalStrut(10));
         controlPanel.add(submitBtn);
+        controlPanel.add(Box.createVerticalGlue());
+        
+        //원본 이미지 6장을 미리 읽어두기
+        for (int i = 0; i < customerImages.length; i++) {
+            ImageIcon icon = new ImageIcon(getClass().getResource(customerImages[i]));
+            customerOriginalImages[i] = icon.getImage();
+        }
+        
+        //손님 이미지
+        customerLabel = new JLabel();
+        customerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        //손님이 지불한 금액
+        paymentLabel = new JLabel(
+                "여기 20,000원이요.",
+                SwingConstants.CENTER
+        );
+        paymentLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        //물건 가격
+        priceLabel = new JLabel(
+                "<html><center>물건 가격<br><b>15,350원</b></center></html>",
+                SwingConstants.CENTER
+        );
+        priceLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        //거스름돈
+        selectedMoneyLabel = new JLabel(
+                "<html><center>현재 거스름돈<br><b>0원</b></center></html>",
+                SwingConstants.CENTER
+        );
+        selectedMoneyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         
         // 모든 버튼 배치
-        moneyArea.add(billPanel);
-        moneyArea.add(coinPanel);
+        moneyArea.add(billWrapper);
+        moneyArea.add(coinWrapper);
 
         bottomPanel.add(moneyArea, BorderLayout.CENTER);
         bottomPanel.add(controlPanel, BorderLayout.EAST);
+        //모든 영역 거리 조절 및 배치
+        gameInfoPanel.add(customerLabel);
+        gameInfoPanel.add(Box.createVerticalStrut(10));
+        gameInfoPanel.add(paymentLabel);
+        gameInfoPanel.add(Box.createVerticalStrut(25));
+        gameInfoPanel.add(priceLabel);
+        gameInfoPanel.add(Box.createVerticalStrut(25));
+        gameInfoPanel.add(selectedMoneyLabel);
         
         innerPanel.setLayout(new BorderLayout(0, 40));
-        innerPanel.setBorder(BorderFactory.createEmptyBorder(50, 60, 60, 60));
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(40, 20, 20, 20));
+        innerPanel.add(gameInfoPanel, BorderLayout.CENTER);
         innerPanel.add(bottomPanel, BorderLayout.SOUTH);
         
         add(innerPanel, BorderLayout.CENTER);
+        
+        // 화면 크기 변경 감지
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    resizeComponents();
+                }
+            }
+        );
 	}
 	
+	private void resizeComponents() {
+		
+		double scale = game.getScale(getWidth(), getHeight());
+		
+		if (scale < 0.7) scale = 0.7;
+		
+		Dimension buttonSize = new Dimension((int)(145 * scale), (int)(55 * scale));
+		//초기화 버튼
+		resetBtn.setPreferredSize(buttonSize);
+		resetBtn.setMaximumSize(buttonSize);
+		resetBtn.setFont(ThemeManager.titleFont((int)(18 * scale)));
+		//제출 버튼
+		submitBtn.setPreferredSize(buttonSize);
+		submitBtn.setMaximumSize(buttonSize);
+		submitBtn.setFont(ThemeManager.titleFont((int)(18 * scale)));
+		//초기화 + 제출 영역
+		controlPanel.setPreferredSize(new Dimension((int)(150 * scale), (int)(130 * scale)));
+		
+        // 지폐 이미지
+        int billWidth = (int)(105 * scale);
+        int billHeight = (int)(45 * scale);
+        for (int i = 0; i < billBtns.length; i++) {
+            Image resized = billOriginalImages[i].getScaledInstance(billWidth, billHeight, Image.SCALE_SMOOTH);
+            billBtns[i].setIcon(new ImageIcon(resized));
+            
+            Dimension billSize = new Dimension(billWidth, billHeight);
+            billBtns[i].setPreferredSize(billSize);
+            billBtns[i].setMinimumSize(billSize);
+            billBtns[i].setMaximumSize(billSize);
+        }
+
+        // 동전 이미지
+        int coinSize = (int)(50 * scale);
+        for (int i = 0; i < coinBtns.length; i++) {
+            Image resized = coinOriginalImages[i].getScaledInstance(coinSize, coinSize, Image.SCALE_SMOOTH);
+            coinBtns[i].setIcon(new ImageIcon(resized));
+            
+            Dimension size = new Dimension(coinSize, coinSize);
+            coinBtns[i].setPreferredSize(size);
+            coinBtns[i].setMinimumSize(size);
+            coinBtns[i].setMaximumSize(size);
+        }
+        
+        //손님 이미지
+        if (customerLabel.getIcon() != null) {
+            int customerIndex = customerOrder[currentQuestion];
+            int width = (int)(120 * scale);
+            int height = (int)(140 * scale);
+
+            Image resized = customerOriginalImages[customerIndex].getScaledInstance(width, height, Image.SCALE_SMOOTH);
+            customerLabel.setIcon(new ImageIcon(resized));
+        }
+        
+		revalidate();
+		repaint();
+	}
+	
+	//난이도에 따라 필요한 화폐만 생성
 	private void updateMoneyButtons() {
 
 	    billPanel.removeAll();
@@ -130,41 +320,45 @@ public class ChangeCashPanel extends JPanel {
 
 	    if ("EASY".equals(difficulty)) {
 
-	        billPanel.setLayout(new GridLayout(1, 2, 15, 0));
-	        coinPanel.setLayout(new GridLayout(1, 2, 15, 0));
+	        billPanel.add(billBtns[2]);
+	        billPanel.add(Box.createHorizontalStrut(80));
+	        billPanel.add(billBtns[3]);
 
-	        billPanel.add(billBtns[2]); // 5000
-	        billPanel.add(billBtns[3]); // 1000
-
-	        coinPanel.add(coinBtns[0]); // 500
-	        coinPanel.add(coinBtns[1]); // 100
+	        coinPanel.add(coinBtns[0]);
+	        coinPanel.add(Box.createHorizontalStrut(135));
+	        coinPanel.add(coinBtns[1]);
 	    }
 
 	    else if ("NORMAL".equals(difficulty)) {
 
-	        billPanel.setLayout(new GridLayout(1, 3, 15, 0));
-	        coinPanel.setLayout(new GridLayout(1, 3, 15, 0));
+	        billPanel.add(billBtns[1]);
+	        billPanel.add(Box.createHorizontalStrut(80));
+	        billPanel.add(billBtns[2]);
+	        billPanel.add(Box.createHorizontalStrut(80));
+	        billPanel.add(billBtns[3]);
 
-	        billPanel.add(billBtns[1]); // 10000
-	        billPanel.add(billBtns[2]); // 5000
-	        billPanel.add(billBtns[3]); // 1000
-
-	        coinPanel.add(coinBtns[0]); // 500
-	        coinPanel.add(coinBtns[1]); // 100
-	        coinPanel.add(coinBtns[2]); // 50
+	        coinPanel.add(coinBtns[0]);
+	        coinPanel.add(Box.createHorizontalStrut(135));
+	        coinPanel.add(coinBtns[1]);
+	        coinPanel.add(Box.createHorizontalStrut(135));
+	        coinPanel.add(coinBtns[2]);
 	    }
-
+	    
 	    else if ("HARD".equals(difficulty)) {
+	        for (int i = 0; i < billBtns.length; i++) {
+	            billPanel.add(billBtns[i]);
 
-	        billPanel.setLayout(new GridLayout(1, 4, 15, 0));
-	        coinPanel.setLayout(new GridLayout(1, 4, 15, 0));
-
-	        for (JButton btn : billBtns) {
-	            billPanel.add(btn);
+	            if (i < billBtns.length - 1) {
+	                billPanel.add(Box.createHorizontalStrut(50));
+	            }
 	        }
 
-	        for (JButton btn : coinBtns) {
-	            coinPanel.add(btn);
+	        for (int i = 0; i < coinBtns.length; i++) {
+	            coinPanel.add(coinBtns[i]);
+
+	            if (i < coinBtns.length - 1) {
+	                coinPanel.add(Box.createHorizontalStrut(100));
+	            }
 	        }
 	    }
 
@@ -175,7 +369,43 @@ public class ChangeCashPanel extends JPanel {
 	    coinPanel.repaint();
 	}
 	
+	//손님의 순서를 섞기
+	private void shuffleCustomers() {
+
+	    for (int i = 0; i < customerOrder.length; i++) {
+	        customerOrder[i] = i;
+	    }
+
+	    java.util.Random random = new java.util.Random();
+
+	    for (int i = customerOrder.length - 1; i > 0; i--) {
+	        int j = random.nextInt(i + 1);
+	        int temp = customerOrder[i];
+	        customerOrder[i] = customerOrder[j];
+	        customerOrder[j] = temp;
+	    }
+	}
+	
+	//문제 순서에 맞춰서 손님 이미지를 차례대로 생성
+	private void showCustomer() {
+
+	    int customerIndex = customerOrder[currentQuestion];
+	    double scale = game.getScale(getWidth(), getHeight());
+
+	    if (scale < 0.7) scale = 0.7;
+
+	    int width = (int)(120 * scale);
+	    int height = (int)(140 * scale);
+
+	    Image resized = customerOriginalImages[customerIndex].getScaledInstance(width, height, Image.SCALE_SMOOTH);
+	    customerLabel.setIcon(new ImageIcon(resized));
+	}
+	
+	//게임이 시작되면 실행
 	public void startGame() {
+		currentQuestion = 0;
+		shuffleCustomers();
 		updateMoneyButtons();
+		showCustomer();
 	}
 }
