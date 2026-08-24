@@ -61,7 +61,7 @@ public class GameSelectPanel extends JPanel {
 
                 case "그림카드 짝 맞추기":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("DIFFICULTY");
+                        mainFrame.showScreen("PICTURE_INTRO");
                     });
                     break;
 
