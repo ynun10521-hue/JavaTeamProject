@@ -304,6 +304,11 @@ public class MainFrame extends JFrame {
                 registerScreen(newFocusDifficulty.getPanel(), "FOCUS_DIFFICULTY");
                 showScreen("FOCUS_DIFFICULTY");
                 break;
+            case ("CHANGE"):
+                ChangeGamePanel newChangeDifficulty = new ChangeGamePanel(this, true);
+                registerScreen(newChangeDifficulty, "CHANGE_DIFFICULTY");
+                showScreen("CHANGE_DIFFICULTY");
+                break;
         }
     }
 

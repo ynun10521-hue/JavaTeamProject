@@ -102,9 +102,9 @@ public class GameDifficultyPanel extends JPanel {
                 break;
             case "change":
                 contents = new DifficultyContent[] {
-                        new DifficultyContent("쉬운 계산 문제", "기본 동전/지폐"),
-                        new DifficultyContent("다양한 지폐", "동전 사용"),
-                        new DifficultyContent("거스름돈", "5만원권 추가")
+                        new DifficultyContent("사용 화폐 4종류", "금액 범위: 1만원 내"),
+                        new DifficultyContent("사용 화폐 6종류", "금액 범위: 5만원 내"),
+                        new DifficultyContent("사용 화폐 8종류", "금액 범위: 10만원 내")
                 };
                 break;
             default:
