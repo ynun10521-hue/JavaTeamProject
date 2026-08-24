@@ -310,9 +310,9 @@ public class MainFrame extends JFrame {
         this.currentGameType = gameType;
         switch (gameType) {
             case "PICTURE":
-                PictureDifficultyPanel newDifficulty = new PictureDifficultyPanel(this);
-                registerScreen(newDifficulty, "DIFFICULTY");
-                showScreen("DIFFICULTY");
+                PictureIntroPanel newPICTURE_INTRO = new PictureIntroPanel(this);
+                registerScreen(newPICTURE_INTRO, "PICTURE_INTRO");
+                showScreen("PICTURE_INTRO");
                 break;
             case "FOCUS":
                 FocusPanel newFocus = new FocusPanel(() -> showScreen("GAME_SELECT"));
