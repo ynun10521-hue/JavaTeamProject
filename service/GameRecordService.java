@@ -46,10 +46,14 @@ public class GameRecordService {
 		gameRecordDao.delete(recordId);
 	}
 
-	// 🌟 [신규 추가] 명예의 전당 랭킹 데이터 가져오기!
+	// [신규 추가] 명예의 전당 랭킹 데이터 가져오기!
 	public List<String[]> getTopRankings(int gameId, int difficultyValue, int limit) {
 		// GameRecordDao에 추가한 랭킹 조회 메서드를 호출합니다.
 		return gameRecordDao.getTopRankings(gameId, difficultyValue, limit);
 	}
 
+	public int getHighestScore(int seniorId, int gameId, int difficultyValue) {
+        return gameRecordDao.getHighestScore(seniorId, gameId, difficultyValue);
+    }
+	
 }

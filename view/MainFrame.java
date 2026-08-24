@@ -22,6 +22,7 @@ import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
 import game.memory.MemoryPanel;
 import game.word.WordGameContainer;
+import game.picture.PictureIntroPanel;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
@@ -87,7 +88,8 @@ public class MainFrame extends JFrame {
         ChangeGamePanel changeGamePanel = new ChangeGamePanel(this);
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         FlagGamePanel flagGamePanel = new FlagGamePanel(this);
-
+        PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
+        
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
         registerScreen(adminDashboardPanel, "DASHBOARD");
@@ -101,6 +103,7 @@ public class MainFrame extends JFrame {
         registerScreen(changeGamePanel, "CHANGE_GAME");
         registerScreen(flagGamePanel, "FLAG_GAME");
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
+        registerScreen(pictureIntroPanel, "PICTURE_INTRO");
 
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);
