@@ -64,6 +64,7 @@ public class FlagGamePanel extends JPanel {
     public FlagGamePanel(MainFrame mainFrame, boolean skipIntro) {
         this.mainFrame = mainFrame;
 
+
         // 바깥 배경
         setBackground(ThemeManager.DARK_BG);
         setLayout(new BorderLayout());

@@ -86,7 +86,7 @@ public class MainFrame extends JFrame {
         MemberManagePanel memberManagePanel = new MemberManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
         MemoryPanel memoryPanel = new MemoryPanel(this);
-        ChangeGamePanel changeGamePanel = new ChangeGamePanel(this);
+        ChangeGamePanel changeGamePanel = new ChangeGamePanel(this, false);
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
@@ -347,7 +347,7 @@ public class MainFrame extends JFrame {
                 showScreen("FLAG_GAME");
                 break;
             case "CHANGE":
-                ChangeGamePanel newChange = new ChangeGamePanel(this);
+                ChangeGamePanel newChange = new ChangeGamePanel(this, false);
                 registerScreen(newChange, "CHANGE_GAME");
                 showScreen("CHANGE_GAME");
                 break;

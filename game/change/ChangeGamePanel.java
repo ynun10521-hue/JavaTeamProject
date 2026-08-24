@@ -4,15 +4,17 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import javax.swing.*;
 
+import game.GameDifficultyPanel;
+import game.GameIntroPanel;
 import game.memory.DifficultyPanel;
 import game.memory.IntroPanel;
 import game.memory.ListMemoryPanel;
 import game.memory.ResultPanel;
 import game.memory.ShoppingPanel;
 import view.MainFrame;
+import view.ThemeManager;
 
 public class ChangeGamePanel extends JPanel {
 	
@@ -21,42 +23,82 @@ public class ChangeGamePanel extends JPanel {
 	private String difficulty;
 	private ChangeCashPanel changeCashPanel;
 	private MainFrame mainFrame;
+    private ThemeManager.RoundedPanel mainCard;
 	
-	public ChangeGamePanel(MainFrame mainFrame) {
+	public ChangeGamePanel(MainFrame mainFrame, boolean skipIntro) {
 		
 		this.mainFrame = mainFrame;
 
-		setLayout(new BorderLayout());
-		
-		//화면 전환용 CardLayout();
-		cardLayout = new CardLayout();
-		container = new JPanel(cardLayout);
-		
-		//각 화면 생성
-        ChangeStartPanel startPanel = new ChangeStartPanel(this);
-        ChangeDifficultyPanel difficultyPanel = new ChangeDifficultyPanel(this);
-        changeCashPanel = new ChangeCashPanel(this);
-        ChangeResultPanel resultPanel = new ChangeResultPanel(this);
+        // 바깥 배경
+        setBackground(ThemeManager.DARK_BG);
+        setLayout(new BorderLayout());
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // 화면 등록
-        container.add(new ChangeStartPanel(this), "START");
-        container.add(new ChangeDifficultyPanel(this), "DIFFICULTY");
-        container.add(changeCashPanel, "CASH");
-        container.add(new ChangeResultPanel(this), "RESULT");
-        add(container, BorderLayout.CENTER);
-        
-        // 처음 들어왔을 때 인트로 화면
-        showScreen("START");
+        // 메인 둥근 크림색 카드 생성
+        mainCard = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        mainCard.setLayout(new BorderLayout(10, 10));
+        mainCard.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+
+        add(mainCard, BorderLayout.CENTER);
+
+        if (skipIntro) {
+            showDifficultyScreen();
+        } else {
+            showIntroScreen();
+        }
 	}
-	
-	  //화면 전환 역할
+
+    // 인트로
+    private void showIntroScreen() {
+        mainCard.removeAll();
+
+        GameIntroPanel introPanel = GameIntroPanel.createFor("change", onStartCallback -> {
+            showDifficultyScreen();
+        });
+
+        mainCard.add(introPanel, BorderLayout.CENTER);
+        mainCard.revalidate();
+        mainCard.repaint();
+    }
+
+    // 난이도
+    private void showDifficultyScreen() {
+        mainCard.removeAll();
+
+        GameDifficultyPanel difficultyPanel = GameDifficultyPanel.createFor("change", selectedIdx -> {
+            startGame(selectedIdx);
+        });
+
+        mainCard.add(difficultyPanel, BorderLayout.CENTER);
+        mainCard.revalidate();
+        mainCard.repaint();
+    }
+
+
+    // 임시
     public void showScreen(String screenName) {
         cardLayout.show(container, screenName);
     }
-	
-    public void startCashScreen() {
-        changeCashPanel.startGame();
-        showScreen("CASH");
+
+
+    // 게임 시작
+    public void startGame(int difficulty) {
+
+        switch (difficulty) {
+            case 0:
+
+                break;
+
+            case 1:
+
+                break;
+
+            case 2:
+            default:
+
+                break;
+        }
     }
     
     //초기화면값을 기준으로 크기에 따라 같이 조정
@@ -66,26 +108,4 @@ public class ChangeGamePanel extends JPanel {
     	
     	return Math.min(scaleX, scaleY);
     }
-    
-    //난이도 setter
-    public void setDifficulty(String difficulty) {
-        this.difficulty = difficulty;
-    }
-    
-    //난이도 getter
-    public String getDifficulty() {
-        return difficulty;
-    }
-    
-	public static void main(String[] args) {
-		
-		JFrame frame = new JFrame("거스름돈 게임 테스트");
-	    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-	    frame.setSize(900, 600);
-	    frame.setLocationRelativeTo(null);
-
-	    // 임시 테스트 화면
-	    frame.add(new ChangeGamePanel(null));
-	    frame.setVisible(true);
-	}
 }
