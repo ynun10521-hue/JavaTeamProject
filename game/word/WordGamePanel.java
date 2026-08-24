@@ -15,8 +15,8 @@ import view.ThemeManager;
 public class WordGamePanel extends JPanel {
 
     // 🌟 게임 종료 신호와 점수를 메인 화면으로 전달할 리스너
-    public interface WordGameListener {
-        void onGameOver(int score);
+	public interface WordGameListener {
+        void onGameOver(int score, int correctCount, int errorCount, int playTimeSec, boolean isValid);
     }
 
     private WordGameListener gameListener;
@@ -242,6 +242,20 @@ public class WordGamePanel extends JPanel {
 
     private void initGameTimer() {
         gameTimer = new Timer(1000, e -> {
+            
+            // 🌟 [추가된 궁극의 좀비 킬러] 1초마다 화면에 잘 붙어있는지 생존 검사!
+            if (!isShowing()) {
+                gameTimer.stop(); // 화면에서 안 보이면 즉시 타이머 처형!
+                isGameOver = true;
+                if (gameListener != null) {
+                    int playedTime = 120 - timeLeft;
+                    // 강제 종료 신호(false) 발사! -> 컨테이너가 이걸 받고 DB에 0으로 저장함
+                    gameListener.onGameOver(0, correctCount, wrongCount, playedTime, false);
+                }
+                return; // 0초로 가는 걸 막기 위해 바로 여기서 멈춤
+            }
+
+            // --- 아래는 원래 있던 정상 카운트다운 로직 ---
             if (isGameOver) return;
             timeLeft--;
             timeLabel.setText("남은 시간: " + timeLeft + "초");
@@ -281,13 +295,13 @@ public class WordGamePanel extends JPanel {
             problemList.addAll(sajaPool.subList(0, 4));
         }
 
-        // 🌟 3. 추출된 10문제를 한 번 더 섞기 (출제 순서 랜덤화)
+        // 3. 추출된 10문제를 한 번 더 섞기 (출제 순서 랜덤화)
         Collections.shuffle(problemList);
 
         gameTimer.start();
         loadNextProblem();
     }
-
+    
     private void loadNextProblem() {
         if (currentQuestionIndex >= MAX_QUESTIONS) {
             endGame();
@@ -518,8 +532,11 @@ public class WordGamePanel extends JPanel {
         finalScore = Math.min(100, Math.max(0, finalScore));
 
         if (gameListener != null) {
-            gameListener.onGameOver(finalScore);
+            int playedTime = 120 - timeLeft;
+            // 🌟 정상 종료이므로 마지막에 true를 전달!
+            gameListener.onGameOver(finalScore, correctCount, wrongCount, playedTime, true);
         }
+        
     }
 
     private void disableAllButtons(boolean disable) {
@@ -535,6 +552,5 @@ public class WordGamePanel extends JPanel {
             if (!answer.contains(pick)) { return pick; }
         }
     }
-
 
 }
