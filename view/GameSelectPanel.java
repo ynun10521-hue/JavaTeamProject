@@ -49,7 +49,7 @@ public class GameSelectPanel extends JPanel {
 
                 case "마트에서 장보기":
                     button.addActionListener(e -> {
-                        mainFrame.startMemoryGame();
+                        mainFrame.showScreen("MEMORY_GAME");
                     });
                     break;
 
@@ -73,7 +73,7 @@ public class GameSelectPanel extends JPanel {
 
                 case "거스름돈 주기":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("FLAG_GAME"); // 임시
+                        mainFrame.showScreen("CHANGE_GAME");
                     });
                     break;
 

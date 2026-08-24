@@ -18,26 +18,30 @@ public class ChangeGamePanel extends JPanel {
 	
 	private CardLayout cardLayout;
 	private JPanel container;
+	private String difficulty;
+	private ChangeCashPanel changeCashPanel;
 	private MainFrame mainFrame;
 	
 	public ChangeGamePanel(MainFrame mainFrame) {
+		
 		this.mainFrame = mainFrame;
 
 		setLayout(new BorderLayout());
 		
+		//화면 전환용 CardLayout();
 		cardLayout = new CardLayout();
 		container = new JPanel(cardLayout);
 		
 		//각 화면 생성
         ChangeStartPanel startPanel = new ChangeStartPanel(this);
         ChangeDifficultyPanel difficultyPanel = new ChangeDifficultyPanel(this);
-        ChangeCashPanel cashPanel = new ChangeCashPanel(this);
+        changeCashPanel = new ChangeCashPanel(this);
         ChangeResultPanel resultPanel = new ChangeResultPanel(this);
 
         // 화면 등록
         container.add(new ChangeStartPanel(this), "START");
         container.add(new ChangeDifficultyPanel(this), "DIFFICULTY");
-        container.add(new ChangeCashPanel(this), "CASH");
+        container.add(changeCashPanel, "CASH");
         container.add(new ChangeResultPanel(this), "RESULT");
         add(container, BorderLayout.CENTER);
         
@@ -50,12 +54,27 @@ public class ChangeGamePanel extends JPanel {
         cardLayout.show(container, screenName);
     }
 	
+    public void startCashScreen() {
+        changeCashPanel.startGame();
+        showScreen("CASH");
+    }
+    
     //초기화면값을 기준으로 크기에 따라 같이 조정
     public double getScale(int width, int height) {
     	double scaleX = width / 900.0;
     	double scaleY = height / 600.0;
     	
     	return Math.min(scaleX, scaleY);
+    }
+    
+    //난이도 setter
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+    
+    //난이도 getter
+    public String getDifficulty() {
+        return difficulty;
     }
     
 	public static void main(String[] args) {
@@ -67,7 +86,6 @@ public class ChangeGamePanel extends JPanel {
 
 	    // 임시 테스트 화면
 	    frame.add(new ChangeGamePanel(null));
-
 	    frame.setVisible(true);
 	}
 }
