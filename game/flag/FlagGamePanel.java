@@ -128,18 +128,18 @@ public class FlagGamePanel extends JPanel {
         switch (difficulty) {
             case 0:
                 actions = new String[]{"올려", "내려"};
-                gameSpeed = 2000;
+                gameSpeed = 2500;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
             case 1:
                 actions = new String[]{"올려", "내려", "올리지 마", "내리지 마"};
-                gameSpeed = 1000;
+                gameSpeed = 1500;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
             case 2:
             default:
                 actions = new String[]{"올려", "내려", "올리지 말고", "내리지 말고", "올리지 마", "내리지 마"};
-                gameSpeed = 500;
+                gameSpeed = 800;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
         }
@@ -208,6 +208,8 @@ public class FlagGamePanel extends JPanel {
         pnlBlueBtns.setOpaque(false);
         btnBlueUp = new ThemeManager.CircleButton("↑", Color.BLUE, ThemeManager.LINE_GRAY, Color.BLACK);
         btnBlueDown = new ThemeManager.CircleButton("↓", Color.BLUE, ThemeManager.LINE_GRAY, Color.BLACK);
+        btnBlueUp.setPreferredSize(new Dimension(45,45));
+        btnBlueDown.setPreferredSize(new Dimension(45,45));
 
         btnBlueUp.addActionListener(e -> handleUserAction("청기올려", btnBlueUp));
         btnBlueDown.addActionListener(e -> handleUserAction("청기내려", btnBlueDown));
@@ -232,6 +234,8 @@ public class FlagGamePanel extends JPanel {
         pnlWhiteBtns.setOpaque(false);
         btnWhiteUp = new ThemeManager.CircleButton("↑", Color.WHITE, ThemeManager.LINE_GRAY, ThemeManager.TEXT_DARK);
         btnWhiteDown = new ThemeManager.CircleButton("↓", Color.WHITE, ThemeManager.LINE_GRAY, ThemeManager.TEXT_DARK);
+        btnWhiteUp.setPreferredSize(new Dimension(45,45));
+        btnWhiteDown.setPreferredSize(new Dimension(45,45));
 
         btnWhiteUp.addActionListener(e -> handleUserAction("백기올려", btnWhiteUp));
         btnWhiteDown.addActionListener(e -> handleUserAction("백기내려", btnWhiteDown));
@@ -380,7 +384,7 @@ public class FlagGamePanel extends JPanel {
                             ThemeManager.LINE_GRAY,
                             sourceBtn.getForeground()
                     );
-                    clonedBtn.setPreferredSize(new Dimension(25, 25));
+                    clonedBtn.setPreferredSize(new Dimension(45, 45));
                     slot.add(clonedBtn);
                     slot.revalidate();
                     slot.repaint();
