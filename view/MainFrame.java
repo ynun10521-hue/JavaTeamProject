@@ -77,14 +77,17 @@ public class MainFrame extends JFrame {
         screenContainer.setBackground(creamBg);
 
         // 1. 패널 객체 생성
+        // 관리자 화면
         AdminLoginPanel adminLoginPanel = new AdminLoginPanel(this);
         AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
-        GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
-        PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
-        WordGameContainer wordGameContainer = new WordGameContainer(this);
         MemberManagePanel memberManagePanel = new MemberManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
+        GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
+
+        // 게임 화면
+        PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
+        WordGameContainer wordGameContainer = new WordGameContainer(this);
         MemoryPanel memoryPanel = new MemoryPanel(this);
         ChangeGamePanel changeGamePanel = new ChangeGamePanel(this, false);
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
