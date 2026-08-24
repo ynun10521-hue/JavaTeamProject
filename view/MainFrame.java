@@ -20,6 +20,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import game.change.ChangeGamePanel;
 import game.flag.FlagGamePanel;
 import game.focus.FocusPanel;
 import game.picture.PictureDifficultyPanel;
@@ -79,7 +80,8 @@ public class MainFrame extends JFrame {
         WordGameContainer wordGameContainer = new WordGameContainer(this);
         MemberManagePanel memberManagePanel = new MemberManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
-
+        MemoryPanel memoryPanel = new MemoryPanel(this);
+        ChangeGamePanel changeGamePanel = new ChangeGamePanel(this);
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         FlagGamePanel flagGamePanel = new FlagGamePanel(this);
 
@@ -92,6 +94,8 @@ public class MainFrame extends JFrame {
         registerScreen(wordGameContainer, "WORD_GAME");
         registerScreen(memberManagePanel, "MEMBER_MANAGE");
         registerScreen(showOffPanel, "SHOW_OFF");
+        registerScreen(memoryPanel, "MEMORY_GAME");
+        registerScreen(changeGamePanel, "CHANGE_GAME");
         registerScreen(flagGamePanel, "FLAG_GAME");
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
 
@@ -219,12 +223,6 @@ public class MainFrame extends JFrame {
         PictureGamePanel gamePanel = new PictureGamePanel(difficulty);
         registerScreen(gamePanel, "GAME_SCREEN");
         showScreen("GAME_SCREEN");
-    }
-
-    public void startMemoryGame() {
-        MemoryPanel memoryPanel = new MemoryPanel(this);
-        registerScreen(memoryPanel, "MEMORY_GAME");
-        showScreen("MEMORY_GAME");
     }
 
     public void showScreen(String screenId) {
