@@ -170,19 +170,9 @@ public class ListMemoryPanel extends JPanel {
         );
 
         // 제목
-        titleLabel.setFont(
-                ThemeManager.titleFont(
-                        (int)(32 * scale)
-                )
-        );
-
+        titleLabel.setFont(ThemeManager.titleFont((int)(32 * scale)));
         // 타이머
-        timerLabel.setFont(
-                ThemeManager.titleFont(
-                        (int)(36 * scale)
-                )
-        );
-
+        timerLabel.setFont(ThemeManager.titleFont((int)(36 * scale)));
         timerPanel.setPreferredSize(new Dimension((int)(160 * scale), (int)(100 * scale)));
         timerSpacer.setPreferredSize(new Dimension((int)(160 * scale), (int)(100 * scale)));
 
@@ -207,11 +197,9 @@ public class ListMemoryPanel extends JPanel {
 
     private void createRandomList() {
 
-        String[] allItems =
-                memoryPanel.getAllItems();
+        String[] allItems = memoryPanel.getAllItems();
 
-        ArrayList<String> items =
-                new ArrayList<>();
+        ArrayList<String> items = new ArrayList<>();
 
         for (String item : allItems) {
             items.add(item);
@@ -219,22 +207,16 @@ public class ListMemoryPanel extends JPanel {
 
         Collections.shuffle(items);
 
-        int listCount =
-                memoryPanel.getListCount();
+        int listCount = memoryPanel.getListCount();
 
-        ArrayList<String> selectedItems =
-                new ArrayList<>();
+        ArrayList<String> selectedItems = new ArrayList<>();
 
         for (int i = 0; i < listCount; i++) {
-            selectedItems.add(
-                    items.get(i)
-            );
+            selectedItems.add(items.get(i));
         }
 
         // ShoppingPanel에서도 사용할 수 있도록 저장
-        memoryPanel.setShoppingList(
-                selectedItems
-        );
+        memoryPanel.setShoppingList(selectedItems);
 
         // 기존 목록 제거
         itemPanel.removeAll();
@@ -244,79 +226,28 @@ public class ListMemoryPanel extends JPanel {
         itemImages.clear();
 
         // 난이도에 맞춰 세로 배치
-        itemPanel.setLayout(
-                new GridLayout(
-                        listCount,
-                        1,
-                        0,
-                        10
-                )
-        );
+        itemPanel.setLayout(new GridLayout(listCount, 1, 0, 10));
 
-        double scale =
-                memoryPanel.getScale(
-                        getWidth(),
-                        getHeight()
-                );
+        double scale = memoryPanel.getScale(getWidth(), getHeight());
 
-        if (scale < 0.7) {
-            scale = 0.7;
-        }
+        if (scale < 0.7) scale = 0.7;
 
         // 랜덤 물품 표시
         for (String item : selectedItems) {
-
-            String imagePath =
-                    memoryPanel.getItemImagePath(item);
-
-            ImageIcon originIcon =
-                    new ImageIcon(
-                            getClass().getResource(
-                                    imagePath
-                            )
-                    );
-
-            Image originalImage =
-                    originIcon.getImage();
-
-            int imageSize =
-                    (int)(40 * scale);
-
-            Image resizedImage =
-                    originalImage.getScaledInstance(
-                            imageSize,
-                            imageSize,
-                            Image.SCALE_SMOOTH
-                    );
-
-            ImageIcon itemIcon =
-                    new ImageIcon(resizedImage);
-
-            JLabel itemLabel =
-                    new JLabel(
-                            item,
-                            itemIcon,
-                            SwingConstants.CENTER
-                    );
-
-            itemLabel.setHorizontalTextPosition(
-                    SwingConstants.LEFT
-            );
-
-            itemLabel.setIconTextGap(
-                    (int)(10 * scale)
-            );
-
-            itemLabel.setFont(
-                    ThemeManager.titleFont(
-                            (int)(28 * scale)
-                    )
-            );
+            String imagePath = memoryPanel.getItemImagePath(item);
+            ImageIcon originIcon = new ImageIcon(getClass().getResource(imagePath));
+            Image originalImage = originIcon.getImage();
+            int imageSize = (int)(40 * scale);
+            Image resizedImage = originalImage.getScaledInstance(imageSize, imageSize, Image.SCALE_SMOOTH);
+            ImageIcon itemIcon = new ImageIcon(resizedImage);
+            JLabel itemLabel = new JLabel(item, itemIcon, SwingConstants.CENTER);
+            itemLabel.setHorizontalTextPosition(SwingConstants.LEFT);
+            itemLabel.setIconTextGap((int)(10 * scale));
+            itemLabel.setFont(ThemeManager.titleFont((int)(28 * scale)));
 
             // 리사이즈 때 다시 사용할 수 있도록 저장
             itemLabels.add(itemLabel);
             itemImages.add(originalImage);
-
             itemPanel.add(itemLabel);
         }
 
@@ -326,41 +257,27 @@ public class ListMemoryPanel extends JPanel {
 
     // 처음 만들어질 때 바로 실행되는 것을 방지
     public void startList() {
-
         createRandomList();
         startTimer();
     }
 
     private void startTimer() {
-
         elapsedSeconds = 0;
-
-        timerLabel.setText(
-                "00 : 00"
-        );
-
-        timer = new Timer(
-                1000,
-                e -> {
-
+        timerLabel.setText("00 : 00");
+        timer = new Timer(1000, e -> {
                     elapsedSeconds++;
-
-                    int minute =
-                            elapsedSeconds / 60;
-
-                    int second =
-                            elapsedSeconds % 60;
-
-                    timerLabel.setText(
-                            String.format(
-                                    "%02d : %02d",
-                                    minute,
-                                    second
-                            )
-                    );
+                    int minute = elapsedSeconds / 60;
+                    int second = elapsedSeconds % 60;
+                    timerLabel.setText(String.format("%02d : %02d", minute, second));
                 }
         );
 
         timer.start();
+    }
+    
+    public void stopTimer() {
+        if (timer != null && timer.isRunning()) {
+            timer.stop();
+        }
     }
 }

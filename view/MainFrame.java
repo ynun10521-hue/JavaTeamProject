@@ -15,11 +15,13 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import game.change.ChangeDifficultyPanel;
 import game.change.ChangeGamePanel;
 import game.flag.FlagGamePanel;
 import game.focus.FocusPanel;
 import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
+import game.memory.DifficultyPanel;
 import game.memory.MemoryPanel;
 import game.word.WordGameContainer;
 import game.picture.PictureIntroPanel;
@@ -35,14 +37,15 @@ public class MainFrame extends JFrame {
     private boolean sidebarOpen = false;
     private String currentScreenId = "ADMIN_LOGIN";
     private String currentGameType = "PICTURE";
-
+    private MemoryPanel currentMemoryPanel;
+    
     private static final int SIDEBAR_WIDTH = 180;
     private static final int SIDEBAR_HEIGHT = 460;
     private static final java.util.Set<String> SCREENS_WITHOUT_SIDEBAR = java.util.Set.of("ADMIN_LOGIN");
 
     private static final java.util.Set<String> GAME_SCREENS = java.util.Set.of(
             "FOCUS_GAME", "MEMORY_GAME", "WORD_GAME", "DIFFICULTY", "GAME_SCREEN", "FLAG_GAME", "CHANGE_GAME",
-            "FLAG_DIFFICULTY", "FOCUS_DIFFICULTY"
+            "FLAG_DIFFICULTY", "FOCUS_DIFFICULTY", "MEMORY_DIFFICULTY", "CHANGE_DIFFICULTY"
     );
 
     Color mainGreen = new Color(46, 117, 89);
@@ -304,6 +307,18 @@ public class MainFrame extends JFrame {
                 registerScreen(newFocusDifficulty.getPanel(), "FOCUS_DIFFICULTY");
                 showScreen("FOCUS_DIFFICULTY");
                 break;
+            case "MEMORY":
+                if (currentMemoryPanel != null) {
+                    currentMemoryPanel.returnToDifficulty();
+                    showScreen("MEMORY_GAME");
+                }
+                break;
+            case "CHANGE":
+            	ChangeGamePanel newChangeGamePanel = new ChangeGamePanel(this);
+                ChangeDifficultyPanel newChangeDifficulty = new ChangeDifficultyPanel(newChangeGamePanel);
+                registerScreen(newChangeDifficulty, "CHANGE_DIFFICULTY");
+                showScreen("CHANGE_DIFFICULTY");
+                break;
         }
     }
 
@@ -332,8 +347,8 @@ public class MainFrame extends JFrame {
                 showScreen("FOCUS_GAME");
                 break;
             case "MEMORY":
-                MemoryPanel newMemory = new MemoryPanel(this);
-                registerScreen(newMemory, "MEMORY_GAME");
+                currentMemoryPanel = new MemoryPanel(this);
+                registerScreen(currentMemoryPanel, "MEMORY_GAME");
                 showScreen("MEMORY_GAME");
                 break;
             case "WORD":
@@ -374,7 +389,7 @@ public class MainFrame extends JFrame {
 
         if ("FOCUS_GAME".equals(screenId) || "FOCUS_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "FOCUS";
-        } else if ("MEMORY_GAME".equals(screenId)) {
+        }  else if ("MEMORY_GAME".equals(screenId) || "MEMORY_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "MEMORY";
         } else if ("WORD_GAME".equals(screenId)) {
             this.currentGameType = "WORD";
@@ -382,7 +397,7 @@ public class MainFrame extends JFrame {
             this.currentGameType = "PICTURE";
         } else if ("FLAG_GAME".equals(screenId) || "FLAG_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "FLAG";
-        } else if ("CHANGE_GAME".equals(screenId)) {
+        } else if ("CHANGE_GAME".equals(screenId) || "CHANGE_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "CHANGE";
         }
 
