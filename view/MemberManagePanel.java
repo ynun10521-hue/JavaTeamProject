@@ -9,9 +9,8 @@ import java.awt.*;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
@@ -29,8 +28,16 @@ public class MemberManagePanel extends JPanel {
 
     private final JTextField nameField = new JTextField(15);
     private final JTextField nicknameField = new JTextField(15);
-    private final JTextField genderField = new JTextField(15);
-    private final JTextField birthField = new JTextField(15);
+    
+    // 🌟 성별 라디오 버튼
+    private JRadioButton maleRadio;
+    private JRadioButton femaleRadio;
+    private ButtonGroup genderGroup;
+
+    // 🌟 생년월일 콤보박스
+    private JComboBox<Integer> yearBox;
+    private JComboBox<Integer> monthBox;
+    private JComboBox<Integer> dayBox;
 
     private JLabel profileImageLabel;
     private JButton selectImageBtn;
@@ -39,10 +46,7 @@ public class MemberManagePanel extends JPanel {
     private ThemeManager.RoundedButton toggleActiveBtn; 
     private Elder selectedElder; 
     private boolean isCreatingNew = false; 
-
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     
-    // 🌟 사진이 저장될 진짜 폴더 경로 (이클립스 src 폴더 기준)
     private static final String PROFILE_DIR_PATH = "images/images.profiles";
 
     private int currentAdminId() {
@@ -155,19 +159,62 @@ public class MemberManagePanel extends JPanel {
         panel.add(picRow);
         panel.add(Box.createVerticalStrut(15));
 
+        // 입력 폼
         panel.add(formRow("이름", nameField));
         panel.add(Box.createVerticalStrut(15));
         panel.add(formRow("별명", nicknameField));
         panel.add(Box.createVerticalStrut(15));
-        panel.add(formRow("성별", genderField));
+        
+        // 🌟 성별 패널 (라디오 버튼) 생성
+        JPanel genderPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        genderPanel.setOpaque(false);
+        maleRadio = new JRadioButton("남성 (M)");
+        femaleRadio = new JRadioButton("여성 (F)");
+        maleRadio.setOpaque(false); femaleRadio.setOpaque(false);
+        maleRadio.setFont(ThemeManager.bodyFont(16));
+        femaleRadio.setFont(ThemeManager.bodyFont(16));
+        genderGroup = new ButtonGroup();
+        genderGroup.add(maleRadio);
+        genderGroup.add(femaleRadio);
+        genderPanel.add(maleRadio);
+        genderPanel.add(femaleRadio);
+        panel.add(formRow("성별", genderPanel));
         panel.add(Box.createVerticalStrut(15));
-        panel.add(formRow("생년월일", birthField));
+        
+        // 🌟 생년월일 패널 (콤보박스) 생성
+        JPanel birthPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        birthPanel.setOpaque(false);
+        
+        int currentYear = LocalDate.now().getYear();
+        Integer[] years = new Integer[100];
+        for (int i = 0; i < 100; i++) years[i] = currentYear - i;
+        yearBox = new JComboBox<>(years);
+        
+        Integer[] months = new Integer[12];
+        for (int i = 0; i < 12; i++) months[i] = i + 1;
+        monthBox = new JComboBox<>(months);
+        
+        Integer[] days = new Integer[31];
+        for (int i = 0; i < 31; i++) days[i] = i + 1;
+        dayBox = new JComboBox<>(days);
+        
+        yearBox.setFont(ThemeManager.bodyFont(14));
+        monthBox.setFont(ThemeManager.bodyFont(14));
+        dayBox.setFont(ThemeManager.bodyFont(14));
+        
+        birthPanel.add(yearBox);
+        birthPanel.add(createDateLabel("년 "));
+        birthPanel.add(monthBox);
+        birthPanel.add(createDateLabel("월 "));
+        birthPanel.add(dayBox);
+        birthPanel.add(createDateLabel("일"));
+        
+        panel.add(formRow("생년월일", birthPanel));
         panel.add(Box.createVerticalStrut(30));
 
-        // 🌟 버튼 구성 (삭제 버튼 신설!)
         ThemeManager.RoundedButton newBtn = greenButton("신규 추가");
         ThemeManager.RoundedButton editBtn = greenButton("수정");
-        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.DF_RED, Color.WHITE); // 빨간색 삭제 버튼
+        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.DF_RED, Color.WHITE); 
         deleteBtn.setFont(ThemeManager.titleFont(16));
         ThemeManager.RoundedButton confirmBtn = greenButton("확인");
         toggleActiveBtn = greenButton("비활성화");
@@ -192,7 +239,6 @@ public class MemberManagePanel extends JPanel {
             setFieldsEditable(true);
         });
 
-        // 🌟 삭제 버튼 이벤트 연결
         deleteBtn.addActionListener(e -> onDeleteClicked());
         confirmBtn.addActionListener(e -> onSaveClicked());
         toggleActiveBtn.addActionListener(e -> onToggleActiveClicked());
@@ -206,7 +252,7 @@ public class MemberManagePanel extends JPanel {
         buttonRow.setAlignmentX(Component.LEFT_ALIGNMENT);
         buttonRow.add(newBtn); 
         buttonRow.add(editBtn);
-        buttonRow.add(deleteBtn); // 삭제 버튼 추가
+        buttonRow.add(deleteBtn);
         buttonRow.add(confirmBtn);
         buttonRow.add(toggleActiveBtn);
         buttonRow.add(backBtn);
@@ -215,7 +261,15 @@ public class MemberManagePanel extends JPanel {
         return panel;
     }
 
-    private JPanel formRow(String labelText, JTextField field) {
+    private JLabel createDateLabel(String text) {
+        JLabel lbl = new JLabel(text);
+        lbl.setFont(ThemeManager.bodyFont(16));
+        lbl.setForeground(ThemeManager.TEXT_DARK);
+        return lbl;
+    }
+
+    // 🌟 텍스트 필드나 패널을 유연하게 담을 수 있도록 JComponent로 변경
+    private JPanel formRow(String labelText, JComponent comp) {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         row.setOpaque(false);
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -223,10 +277,14 @@ public class MemberManagePanel extends JPanel {
         label.setFont(ThemeManager.titleFont(18));
         label.setForeground(ThemeManager.TEXT_DARK);
         label.setPreferredSize(new Dimension(80, 30));
-        field.setPreferredSize(new Dimension(260, 34));
-        field.setFont(ThemeManager.bodyFont(16));
+        
+        if (comp instanceof JTextField) {
+            comp.setPreferredSize(new Dimension(260, 34));
+            comp.setFont(ThemeManager.bodyFont(16));
+        }
+        
         row.add(label);
-        row.add(field);
+        row.add(comp);
         return row;
     }
 
@@ -236,15 +294,18 @@ public class MemberManagePanel extends JPanel {
         return btn;
     }
 
+    // 🌟 입력 필드 활성/비활성 제어 (라디오 버튼과 콤보박스 포함)
     private void setFieldsEditable(boolean editable) {
         nameField.setEditable(editable);
         nicknameField.setEditable(editable);
-        genderField.setEditable(editable);
-        birthField.setEditable(editable);
         selectImageBtn.setEnabled(editable); 
+        maleRadio.setEnabled(editable);
+        femaleRadio.setEnabled(editable);
+        yearBox.setEnabled(editable);
+        monthBox.setEnabled(editable);
+        dayBox.setEnabled(editable);
     }
 
-    // 🌟 사진 파일 복사 로직 (지정하신 패키지 경로로 변경!)
     private void chooseProfileImage() {
         JFileChooser chooser = new JFileChooser();
         chooser.setDialogTitle("프로필 사진 선택");
@@ -294,8 +355,22 @@ public class MemberManagePanel extends JPanel {
         
         nameField.setText(m.getName());
         nicknameField.setText(m.getNickname());
-        genderField.setText(m.getGender());
-        birthField.setText(m.getBirthDate() != null ? m.getBirthDate().format(DATE_FORMAT) : "");
+        
+        // 🌟 성별 세팅
+        if ("M".equalsIgnoreCase(m.getGender())) maleRadio.setSelected(true);
+        else if ("F".equalsIgnoreCase(m.getGender())) femaleRadio.setSelected(true);
+        else genderGroup.clearSelection();
+        
+        // 🌟 생년월일 세팅
+        if (m.getBirthDate() != null) {
+            yearBox.setSelectedItem(m.getBirthDate().getYear());
+            monthBox.setSelectedItem(m.getBirthDate().getMonthValue());
+            dayBox.setSelectedItem(m.getBirthDate().getDayOfMonth());
+        } else {
+            yearBox.setSelectedIndex(0);
+            monthBox.setSelectedIndex(0);
+            dayBox.setSelectedIndex(0);
+        }
         
         currentAvatarFileName = m.getProfileAvatar();
         profileImageLabel.setText(""); 
@@ -313,24 +388,29 @@ public class MemberManagePanel extends JPanel {
 
         String name = nameField.getText().trim();
         String nickname = nicknameField.getText().trim();
-        String gender = genderField.getText().trim();
-        String birthText = birthField.getText().trim();
 
         if (name.isEmpty()) {
             JOptionPane.showMessageDialog(this, "이름을 입력해주세요.", "입력 오류", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        
+        // 🌟 성별 추출
+        String gender = maleRadio.isSelected() ? "M" : (femaleRadio.isSelected() ? "F" : "");
+        if (gender.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "성별을 선택해주세요.", "입력 오류", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
+        // 🌟 생년월일 유효성 검사 (예: 2월 30일 차단)
         LocalDate birthDate = null;
-        if (!birthText.isEmpty()) {
-            try {
-                birthDate = LocalDate.parse(birthText, DATE_FORMAT);
-            } catch (DateTimeParseException ex) {
-                JOptionPane.showMessageDialog(this,
-                        "생년월일은 yyyy-MM-dd 형식으로 입력해주세요. (예: 1950-03-02)",
-                        "입력 오류", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+        try {
+            int y = (Integer) yearBox.getSelectedItem();
+            int m = (Integer) monthBox.getSelectedItem();
+            int d = (Integer) dayBox.getSelectedItem();
+            birthDate = LocalDate.of(y, m, d);
+        } catch (DateTimeException ex) {
+            JOptionPane.showMessageDialog(this, "유효하지 않은 날짜입니다. 달력을 다시 확인해주세요.", "입력 오류", JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
         if (isCreatingNew) {
@@ -353,7 +433,6 @@ public class MemberManagePanel extends JPanel {
         reloadLists();
     }
 
-    // 🌟 물리적 이미지 파일 삭제 + DB 삭제 통합 로직
     public void onDeleteClicked() {
         if (selectedElder == null) {
             JOptionPane.showMessageDialog(this, "삭제할 회원을 먼저 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
@@ -365,16 +444,13 @@ public class MemberManagePanel extends JPanel {
                 "회원 삭제 확인", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
                 
         if (confirm == JOptionPane.YES_OPTION) {
-            // 1. 로컬에 저장된 찌꺼기 이미지 파일 먼저 삭제
             if (selectedElder.getProfileAvatar() != null && !selectedElder.getProfileAvatar().isBlank()) {
                 File imgFile = new File(PROFILE_DIR_PATH, selectedElder.getProfileAvatar());
                 if (imgFile.exists()) {
                     imgFile.delete(); 
-                    System.out.println("로컬 이미지 파일 삭제 완료: " + imgFile.getName());
                 }
             }
             
-            // 2. DB에서 회원 데이터 삭제 (MemberService와 MemberDao에 deleteMember 메서드가 필요합니다!)
             memberService.deleteMember(selectedElder.getSeniorId());
             
             JOptionPane.showMessageDialog(this, "회원이 삭제되었습니다.");
@@ -402,8 +478,10 @@ public class MemberManagePanel extends JPanel {
         
         nameField.setText("");
         nicknameField.setText("");
-        genderField.setText("");
-        birthField.setText("");
+        genderGroup.clearSelection(); // 🌟 성별 선택 초기화
+        yearBox.setSelectedIndex(0);  // 🌟 연도 초기화
+        monthBox.setSelectedIndex(0); // 🌟 월 초기화
+        dayBox.setSelectedIndex(0);   // 🌟 일 초기화
         toggleActiveBtn.setText("비활성화");
         
         profileImageLabel.setIcon(null);
