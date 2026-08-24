@@ -284,12 +284,12 @@ public class MainFrame extends JFrame {
         return btn;
     }
 
-    // 🌟 난이도 선택 버튼 클릭 시 -> '난이도 선택 화면'으로 바로 이동
+    // 난이도 선택 버튼 클릭 시 -> '난이도 선택 화면'으로 바로 이동
     private void navigateToDifficulty() {
         if ("PICTURE".equals(currentGameType)) {
             PictureDifficultyPanel newDifficulty = new PictureDifficultyPanel(this);
             registerScreen(newDifficulty, "DIFFICULTY");
-            showScreen("DIFFICULTY"); // 난이도 버튼 있는 화면으로 이동
+            showScreen("DIFFICULTY");
         } else {
             resetAndStartGame(currentGameType);
         }
@@ -305,7 +305,7 @@ public class MainFrame extends JFrame {
         syncLayerBounds();
     }
 
-    // 🌟 게임 선택 메뉴 등에서 새로 진입 시 사용
+    // 게임 선택 메뉴 등에서 새로 진입 시 사용
     public void resetAndStartGame(String gameType) {
         this.currentGameType = gameType;
         switch (gameType) {
@@ -347,7 +347,8 @@ public class MainFrame extends JFrame {
 
     public void startPictureGame(String difficulty) {
         this.currentGameType = "PICTURE";
-        PictureGamePanel gamePanel = new PictureGamePanel(difficulty);
+        // 수정됨: PictureGamePanel에 this(MainFrame) 추가
+        PictureGamePanel gamePanel = new PictureGamePanel(this, difficulty);
         registerScreen(gamePanel, "GAME_SCREEN");
         showScreen("GAME_SCREEN");
     }
