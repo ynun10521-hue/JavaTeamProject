@@ -4,6 +4,8 @@ import service.AuthService;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 public class AdminLoginPanel extends JPanel {
 
@@ -62,7 +64,8 @@ public class AdminLoginPanel extends JPanel {
         okWrap.add(okButton);
         card.add(okWrap);
 
-        okButton.addActionListener(e -> {
+        // 🌟 로그인 처리 동작 분리
+        Runnable performLogin = () -> {
             String id = idField.getText().trim();
             String pw = new String(pwField.getPassword()).trim();
             String facilityNo = facilityField.getText().trim();
@@ -74,7 +77,23 @@ public class AdminLoginPanel extends JPanel {
             } catch (AuthService.LoginException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "로그인 실패", JOptionPane.WARNING_MESSAGE);
             }
-        });
+        };
+
+        okButton.addActionListener(e -> performLogin.run());
+
+        // 🌟 엔터키 키 리스너 등록
+        KeyAdapter enterKeyListener = new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    performLogin.run();
+                }
+            }
+        };
+
+        idField.addKeyListener(enterKeyListener);
+        pwField.addKeyListener(enterKeyListener);
+        facilityField.addKeyListener(enterKeyListener);
 
         add(card);
 
