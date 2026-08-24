@@ -4,15 +4,17 @@ import model.Elder;
 import service.MemberService;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
- * S-03 회원 관리 화면 (테마 & 기능 통합본)
- * 왼쪽: 활성/비활성 회원 목록. 오른쪽: 선택한 회원 정보 폼 + 수정/확인/활성화토글/뒤로가기
+ * S-03 회원 관리 화면 
  */
 public class MemberManagePanel extends JPanel {
 
@@ -26,16 +28,27 @@ public class MemberManagePanel extends JPanel {
 
     private final JTextField nameField = new JTextField(15);
     private final JTextField nicknameField = new JTextField(15);
-    private final JTextField genderField = new JTextField(15);
-    private final JTextField birthField = new JTextField(15);
+    
+    // 🌟 성별 라디오 버튼
+    private JRadioButton maleRadio;
+    private JRadioButton femaleRadio;
+    private ButtonGroup genderGroup;
 
-    // 테마 버튼을 적용한 토글 버튼
+    // 🌟 생년월일 콤보박스
+    private JComboBox<Integer> yearBox;
+    private JComboBox<Integer> monthBox;
+    private JComboBox<Integer> dayBox;
+
+    private JLabel profileImageLabel;
+    private JButton selectImageBtn;
+    private String currentAvatarFileName = null; 
+
     private ThemeManager.RoundedButton toggleActiveBtn; 
-
     private Elder selectedElder; 
-    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private boolean isCreatingNew = false; 
+    
+    private static final String PROFILE_DIR_PATH = "images/images.profiles";
 
-    // 세션 기반 현재 관리자 ID 가져오기 로직 유지
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
         return id != null ? id : 1;
@@ -44,12 +57,10 @@ public class MemberManagePanel extends JPanel {
     public MemberManagePanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
 
-        // 바깥 배경 및 레이아웃 유지
         setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // 크림색 둥근 카드 감싸기
         ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                 ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
         card.setLayout(new BorderLayout(20, 0));
@@ -59,7 +70,6 @@ public class MemberManagePanel extends JPanel {
         card.add(buildFormPanel(), BorderLayout.CENTER);
 
         add(card, BorderLayout.CENTER);
-
         reloadLists();
     }
 
@@ -73,7 +83,7 @@ public class MemberManagePanel extends JPanel {
 
         listStack.add(sectionLabel("활성"));
         activeList.setVisibleRowCount(6);
-        activeList.setFont(ThemeManager.bodyFont(16)); // 폰트 적용
+        activeList.setFont(ThemeManager.bodyFont(16)); 
         activeList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && activeList.getSelectedValue() != null) {
                 inactiveList.clearSelection();
@@ -117,36 +127,119 @@ public class MemberManagePanel extends JPanel {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(0, 30, 0, 0)); // 폼 왼쪽 여백
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 30, 0, 0));
 
         JLabel title = new JLabel("회원 관리");
         title.setFont(ThemeManager.titleFont(28));
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(title);
-        panel.add(Box.createVerticalStrut(30));
+        panel.add(Box.createVerticalStrut(20));
 
+        JPanel picRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+        picRow.setOpaque(false);
+        picRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        
+        JLabel picLabel = new JLabel("사진");
+        picLabel.setFont(ThemeManager.titleFont(18));
+        picLabel.setForeground(ThemeManager.TEXT_DARK);
+        picLabel.setPreferredSize(new Dimension(80, 30));
+        
+        profileImageLabel = new JLabel();
+        profileImageLabel.setPreferredSize(new Dimension(100, 100));
+        profileImageLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 2));
+        profileImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        
+        selectImageBtn = new JButton("내 컴퓨터에서 찾기");
+        selectImageBtn.setFont(ThemeManager.bodyFont(14));
+        selectImageBtn.addActionListener(e -> chooseProfileImage());
+        
+        picRow.add(picLabel);
+        picRow.add(profileImageLabel);
+        picRow.add(selectImageBtn);
+        panel.add(picRow);
+        panel.add(Box.createVerticalStrut(15));
+
+        // 입력 폼
         panel.add(formRow("이름", nameField));
         panel.add(Box.createVerticalStrut(15));
         panel.add(formRow("별명", nicknameField));
         panel.add(Box.createVerticalStrut(15));
-        panel.add(formRow("성별", genderField));
+        
+        // 🌟 성별 패널 (라디오 버튼) 생성
+        JPanel genderPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        genderPanel.setOpaque(false);
+        maleRadio = new JRadioButton("남성 (M)");
+        femaleRadio = new JRadioButton("여성 (F)");
+        maleRadio.setOpaque(false); femaleRadio.setOpaque(false);
+        maleRadio.setFont(ThemeManager.bodyFont(16));
+        femaleRadio.setFont(ThemeManager.bodyFont(16));
+        genderGroup = new ButtonGroup();
+        genderGroup.add(maleRadio);
+        genderGroup.add(femaleRadio);
+        genderPanel.add(maleRadio);
+        genderPanel.add(femaleRadio);
+        panel.add(formRow("성별", genderPanel));
         panel.add(Box.createVerticalStrut(15));
-        panel.add(formRow("생년월일", birthField));
-        panel.add(Box.createVerticalStrut(40));
+        
+        // 🌟 생년월일 패널 (콤보박스) 생성
+        JPanel birthPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        birthPanel.setOpaque(false);
+        
+        int currentYear = LocalDate.now().getYear();
+        Integer[] years = new Integer[100];
+        for (int i = 0; i < 100; i++) years[i] = currentYear - i;
+        yearBox = new JComboBox<>(years);
+        
+        Integer[] months = new Integer[12];
+        for (int i = 0; i < 12; i++) months[i] = i + 1;
+        monthBox = new JComboBox<>(months);
+        
+        Integer[] days = new Integer[31];
+        for (int i = 0; i < 31; i++) days[i] = i + 1;
+        dayBox = new JComboBox<>(days);
+        
+        yearBox.setFont(ThemeManager.bodyFont(14));
+        monthBox.setFont(ThemeManager.bodyFont(14));
+        dayBox.setFont(ThemeManager.bodyFont(14));
+        
+        birthPanel.add(yearBox);
+        birthPanel.add(createDateLabel("년 "));
+        birthPanel.add(monthBox);
+        birthPanel.add(createDateLabel("월 "));
+        birthPanel.add(dayBox);
+        birthPanel.add(createDateLabel("일"));
+        
+        panel.add(formRow("생년월일", birthPanel));
+        panel.add(Box.createVerticalStrut(30));
 
-        // 버튼 생성 (팀원의 테마 버튼 로직 + 성연님의 기능 통합)
+        ThemeManager.RoundedButton newBtn = greenButton("신규 추가");
         ThemeManager.RoundedButton editBtn = greenButton("수정");
+        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.DF_RED, Color.WHITE); 
+        deleteBtn.setFont(ThemeManager.titleFont(16));
         ThemeManager.RoundedButton confirmBtn = greenButton("확인");
         toggleActiveBtn = greenButton("비활성화");
-        
-        //뒤로 가기 버튼 (테마 적용)
         ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로 가기", new Color(150, 150, 150), Color.WHITE);
         backBtn.setFont(ThemeManager.titleFont(16));
 
-        setFieldsEditable(false); // 처음엔 조회 전용, "수정" 눌러야 편집 가능
+        setFieldsEditable(false); 
 
-        // 기능 연결
-        editBtn.addActionListener(e -> setFieldsEditable(true));
+        newBtn.addActionListener(e -> {
+            clearForm();
+            isCreatingNew = true; 
+            setFieldsEditable(true);
+            JOptionPane.showMessageDialog(this, "새로운 회원 정보를 입력한 뒤 '확인'을 눌러주세요.", "신규 추가", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        editBtn.addActionListener(e -> {
+            if (selectedElder == null) {
+                JOptionPane.showMessageDialog(this, "수정할 회원을 목록에서 먼저 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            isCreatingNew = false; 
+            setFieldsEditable(true);
+        });
+
+        deleteBtn.addActionListener(e -> onDeleteClicked());
         confirmBtn.addActionListener(e -> onSaveClicked());
         toggleActiveBtn.addActionListener(e -> onToggleActiveClicked());
         backBtn.addActionListener(e -> {
@@ -154,35 +247,44 @@ public class MemberManagePanel extends JPanel {
             mainFrame.showScreen("DASHBOARD");
         });
 
-        // 버튼 행 정렬
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         buttonRow.setOpaque(false);
         buttonRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        buttonRow.add(newBtn); 
         buttonRow.add(editBtn);
+        buttonRow.add(deleteBtn);
         buttonRow.add(confirmBtn);
         buttonRow.add(toggleActiveBtn);
         buttonRow.add(backBtn);
         
         panel.add(buttonRow);
-
         return panel;
     }
 
-    private JPanel formRow(String labelText, JTextField field) {
+    private JLabel createDateLabel(String text) {
+        JLabel lbl = new JLabel(text);
+        lbl.setFont(ThemeManager.bodyFont(16));
+        lbl.setForeground(ThemeManager.TEXT_DARK);
+        return lbl;
+    }
+
+    // 🌟 텍스트 필드나 패널을 유연하게 담을 수 있도록 JComponent로 변경
+    private JPanel formRow(String labelText, JComponent comp) {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         row.setOpaque(false);
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
         JLabel label = new JLabel(labelText);
         label.setFont(ThemeManager.titleFont(18));
         label.setForeground(ThemeManager.TEXT_DARK);
         label.setPreferredSize(new Dimension(80, 30));
         
-        field.setPreferredSize(new Dimension(260, 34));
-        field.setFont(ThemeManager.bodyFont(16));
+        if (comp instanceof JTextField) {
+            comp.setPreferredSize(new Dimension(260, 34));
+            comp.setFont(ThemeManager.bodyFont(16));
+        }
         
         row.add(label);
-        row.add(field);
+        row.add(comp);
         return row;
     }
 
@@ -192,89 +294,199 @@ public class MemberManagePanel extends JPanel {
         return btn;
     }
 
+    // 🌟 입력 필드 활성/비활성 제어 (라디오 버튼과 콤보박스 포함)
     private void setFieldsEditable(boolean editable) {
         nameField.setEditable(editable);
         nicknameField.setEditable(editable);
-        genderField.setEditable(editable);
-        birthField.setEditable(editable);
+        selectImageBtn.setEnabled(editable); 
+        maleRadio.setEnabled(editable);
+        femaleRadio.setEnabled(editable);
+        yearBox.setEnabled(editable);
+        monthBox.setEnabled(editable);
+        dayBox.setEnabled(editable);
     }
 
-    // 목록에서 회원 클릭 시 폼에 정보 채워넣기
+    private void chooseProfileImage() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("프로필 사진 선택");
+        chooser.setFileFilter(new FileNameExtensionFilter("이미지 파일 (JPG, PNG)", "jpg", "jpeg", "png"));
+        
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            File selectedFile = chooser.getSelectedFile();
+            try {
+                File dir = new File(PROFILE_DIR_PATH);
+                if (!dir.exists()) dir.mkdirs(); 
+                
+                String ext = "";
+                int i = selectedFile.getName().lastIndexOf('.');
+                if (i > 0) ext = selectedFile.getName().substring(i);
+                String newFileName = "avatar_" + System.currentTimeMillis() + ext;
+                
+                File destFile = new File(dir, newFileName);
+                Files.copy(selectedFile.toPath(), destFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                
+                currentAvatarFileName = newFileName;
+                loadProfileImage(currentAvatarFileName);
+                
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "사진을 가져오는 중 오류가 발생했습니다.", "오류", JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    private void loadProfileImage(String fileName) {
+        if (fileName != null && !fileName.isBlank()) {
+            File imgFile = new File(PROFILE_DIR_PATH, fileName);
+            if (imgFile.exists()) {
+                ImageIcon originalIcon = new ImageIcon(imgFile.getAbsolutePath());
+                Image scaledImg = originalIcon.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+                profileImageLabel.setIcon(new ImageIcon(scaledImg));
+                return;
+            }
+        }
+        profileImageLabel.setIcon(null); 
+        profileImageLabel.setText("No Image");
+    }
+
     public void onMemberSelected(Elder m) {
         selectedElder = m;
+        isCreatingNew = false; 
+        
         nameField.setText(m.getName());
         nicknameField.setText(m.getNickname());
-        genderField.setText(m.getGender());
-        birthField.setText(m.getBirthDate() != null ? m.getBirthDate().format(DATE_FORMAT) : "");
-        setFieldsEditable(false);
         
-        // 회원의 활성 상태에 따라 버튼 텍스트 변경!
+        // 🌟 성별 세팅
+        if ("M".equalsIgnoreCase(m.getGender())) maleRadio.setSelected(true);
+        else if ("F".equalsIgnoreCase(m.getGender())) femaleRadio.setSelected(true);
+        else genderGroup.clearSelection();
+        
+        // 🌟 생년월일 세팅
+        if (m.getBirthDate() != null) {
+            yearBox.setSelectedItem(m.getBirthDate().getYear());
+            monthBox.setSelectedItem(m.getBirthDate().getMonthValue());
+            dayBox.setSelectedItem(m.getBirthDate().getDayOfMonth());
+        } else {
+            yearBox.setSelectedIndex(0);
+            monthBox.setSelectedIndex(0);
+            dayBox.setSelectedIndex(0);
+        }
+        
+        currentAvatarFileName = m.getProfileAvatar();
+        profileImageLabel.setText(""); 
+        loadProfileImage(currentAvatarFileName);
+        
+        setFieldsEditable(false);
         toggleActiveBtn.setText(m.isActive() ? "비활성화" : "활성화");
     }
     
-    // "확인" 버튼: 선택된 회원 있으면 수정 저장, 없으면 신규 등록
     public void onSaveClicked() {
+        if (!isCreatingNew && selectedElder == null) {
+            JOptionPane.showMessageDialog(this, "선택된 회원이 없습니다.\n새 회원을 등록하시려면 '신규 추가' 버튼을 먼저 눌러주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         String name = nameField.getText().trim();
         String nickname = nicknameField.getText().trim();
-        String gender = genderField.getText().trim();
-        String birthText = birthField.getText().trim();
 
         if (name.isEmpty()) {
             JOptionPane.showMessageDialog(this, "이름을 입력해주세요.", "입력 오류", JOptionPane.WARNING_MESSAGE);
             return;
         }
-
-        LocalDate birthDate = null;
-        if (!birthText.isEmpty()) {
-            try {
-                birthDate = LocalDate.parse(birthText, DATE_FORMAT);
-            } catch (DateTimeParseException ex) {
-                JOptionPane.showMessageDialog(this,
-                        "생년월일은 yyyy-MM-dd 형식으로 입력해주세요. (예: 1950-03-02)",
-                        "입력 오류", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+        
+        // 🌟 성별 추출
+        String gender = maleRadio.isSelected() ? "M" : (femaleRadio.isSelected() ? "F" : "");
+        if (gender.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "성별을 선택해주세요.", "입력 오류", JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
-        if (selectedElder != null) {
+        // 🌟 생년월일 유효성 검사 (예: 2월 30일 차단)
+        LocalDate birthDate = null;
+        try {
+            int y = (Integer) yearBox.getSelectedItem();
+            int m = (Integer) monthBox.getSelectedItem();
+            int d = (Integer) dayBox.getSelectedItem();
+            birthDate = LocalDate.of(y, m, d);
+        } catch (DateTimeException ex) {
+            JOptionPane.showMessageDialog(this, "유효하지 않은 날짜입니다. 달력을 다시 확인해주세요.", "입력 오류", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (isCreatingNew) {
+            Elder newElder = new Elder(currentAdminId(), name, birthDate, gender, nickname, currentAvatarFileName);
+            memberService.register(newElder);
+            JOptionPane.showMessageDialog(this, "신규 회원이 성공적으로 등록되었습니다.");
+        } else {
             selectedElder.setName(name);
             selectedElder.setNickname(nickname);
             selectedElder.setGender(gender);
             selectedElder.setBirthDate(birthDate);
+            selectedElder.setProfileAvatar(currentAvatarFileName); 
             memberService.updateInfo(selectedElder);
-        } else {
-            // 새 회원은 현재 로그인한 관리자 ID(currentAdminId)로 등록됩니다.
-            Elder newElder = new Elder(currentAdminId(), name, birthDate, gender, nickname, null);
-            memberService.register(newElder);
+            JOptionPane.showMessageDialog(this, "회원 정보가 수정되었습니다.");
         }
 
+        isCreatingNew = false;
         setFieldsEditable(false);
         clearForm();
         reloadLists();
     }
 
-    // 상태 반전 (활성화 <-> 비활성화)
+    public void onDeleteClicked() {
+        if (selectedElder == null) {
+            JOptionPane.showMessageDialog(this, "삭제할 회원을 먼저 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        int confirm = JOptionPane.showConfirmDialog(this, 
+                "정말로 이 회원을 삭제하시겠습니까?\n(프로필 사진 파일과 기록도 함께 삭제될 수 있습니다)", 
+                "회원 삭제 확인", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                
+        if (confirm == JOptionPane.YES_OPTION) {
+            if (selectedElder.getProfileAvatar() != null && !selectedElder.getProfileAvatar().isBlank()) {
+                File imgFile = new File(PROFILE_DIR_PATH, selectedElder.getProfileAvatar());
+                if (imgFile.exists()) {
+                    imgFile.delete(); 
+                }
+            }
+            
+            memberService.deleteMember(selectedElder.getSeniorId());
+            
+            JOptionPane.showMessageDialog(this, "회원이 삭제되었습니다.");
+            clearForm();
+            reloadLists();
+        }
+    }
+
     public void onToggleActiveClicked() {
         if (selectedElder == null) {
             JOptionPane.showMessageDialog(this, "상태를 변경할 회원을 먼저 선택해주세요.",
                     "알림", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        
         selectedElder.setActive(!selectedElder.isActive());
         memberService.updateInfo(selectedElder);
-        
         clearForm();
         reloadLists();
     }
 
     private void clearForm() {
         selectedElder = null;
+        isCreatingNew = false; 
+        currentAvatarFileName = null; 
+        
         nameField.setText("");
         nicknameField.setText("");
-        genderField.setText("");
-        birthField.setText("");
+        genderGroup.clearSelection(); // 🌟 성별 선택 초기화
+        yearBox.setSelectedIndex(0);  // 🌟 연도 초기화
+        monthBox.setSelectedIndex(0); // 🌟 월 초기화
+        dayBox.setSelectedIndex(0);   // 🌟 일 초기화
         toggleActiveBtn.setText("비활성화");
+        
+        profileImageLabel.setIcon(null);
+        profileImageLabel.setText("No Image");
+        
         activeList.clearSelection();
         inactiveList.clearSelection();
     }
@@ -282,8 +494,6 @@ public class MemberManagePanel extends JPanel {
     private void reloadLists() {
         activeModel.clear();
         inactiveModel.clear();
-        
-        // 팀원이 적용한 세션 관리자 ID로 회원 목록 불러오기
         List<Elder> active = memberService.getActiveMembers(currentAdminId());
         List<Elder> inactive = memberService.getInactiveMembers(currentAdminId());
         
