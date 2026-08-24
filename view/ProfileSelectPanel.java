@@ -42,17 +42,24 @@ public class ProfileSelectPanel extends JPanel {
 
     public ProfileSelectPanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
-        setLayout(new BorderLayout(0, 24));
-        setBackground(mainFrame.creamBg);
-        setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
 
-        add(buildTopArea(), BorderLayout.NORTH);
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        // 다른 화면들과 동일한 둥근 카드 배경
+        ThemeManager.RoundedPanel innerPanel =
+                new ThemeManager.RoundedPanel(mainFrame.creamBg, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        innerPanel.setLayout(new BorderLayout(0, 24));
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+
+        innerPanel.add(buildTopArea(), BorderLayout.NORTH);
 
         // 반응형 마법 적용 (ScrollableWrapper 사용)
         ScrollableWrapper gridWrapper = new ScrollableWrapper();
-        
+
         cardGrid.setOpaque(false);
-        gridWrapper.add(cardGrid, BorderLayout.NORTH); 
+        gridWrapper.add(cardGrid, BorderLayout.NORTH);
 
         JScrollPane scroll = new JScrollPane(gridWrapper);
         scroll.setOpaque(false);
@@ -60,13 +67,15 @@ public class ProfileSelectPanel extends JPanel {
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER); // 가로 스크롤 금지
-        
-        scroll.getVerticalScrollBar().setUnitIncrement(20); 
+
+        scroll.getVerticalScrollBar().setUnitIncrement(20);
         scroll.getVerticalScrollBar().setUI(new RoundedScrollBarUI());
         scroll.getVerticalScrollBar().setPreferredSize(new Dimension(10, Integer.MAX_VALUE));
         scroll.getVerticalScrollBar().setOpaque(false);
-        
-        add(scroll, BorderLayout.CENTER);
+
+        innerPanel.add(scroll, BorderLayout.CENTER);
+
+        add(innerPanel, BorderLayout.CENTER);
 
         reloadCards(memberService.getActiveMembers(TEMP_ADMIN_ID));
     }
@@ -84,7 +93,7 @@ public class ProfileSelectPanel extends JPanel {
         searchField.setOpaque(false);
         searchField.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
         searchField.setBounds(0, 0, searchW, searchH);
-        
+
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { onSearchTextChanged(); }
             public void removeUpdate(DocumentEvent e) { onSearchTextChanged(); }
@@ -95,7 +104,7 @@ public class ProfileSelectPanel extends JPanel {
         placeholderHint.setForeground(new Color(0x99, 0x99, 0x99));
         placeholderHint.setFont(new Font("맑은 고딕", Font.PLAIN, 18));
         placeholderHint.setBounds(20, 0, searchW - 40, searchH);
-        
+
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { updateHint(); }
             public void removeUpdate(DocumentEvent e) { updateHint(); }
@@ -227,7 +236,7 @@ public class ProfileSelectPanel extends JPanel {
             cardGrid.add(emptyLabel, BorderLayout.CENTER);
         } else {
             cardGrid.setLayout(new GridLayout(0, GRID_COLS, 20, 20)); // 무한 스크롤 설정
-            
+
             for (Elder e : elders) {
                 cardGrid.add(buildProfileCard(e));
             }
@@ -275,9 +284,9 @@ public class ProfileSelectPanel extends JPanel {
         @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
         @Override public int getScrollableUnitIncrement(Rectangle r, int o, int d) { return 20; }
         @Override public int getScrollableBlockIncrement(Rectangle r, int o, int d) { return 100; }
-        
+
         // 가로 폭은 항상 부모 창을 따라가게 만듦
-        @Override public boolean getScrollableTracksViewportWidth() { return true; } 
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
         @Override public boolean getScrollableTracksViewportHeight() { return false; }
     }
 
@@ -357,9 +366,9 @@ public class ProfileSelectPanel extends JPanel {
             Container parent = getParent();
             if (parent != null && parent.getWidth() > 0) {
                 // 부모 창의 가로 폭에서 카드 사이 여백(20px * 3개)을 빼고 4칸으로 나눈 실제 카드 폭
-                int cardWidth = (parent.getWidth() - (20 * 3)) / 4; 
+                int cardWidth = (parent.getWidth() - (20 * 3)) / 4;
                 int cardHeight = (int) (cardWidth * 0.75); // 세로 높이를 가로 폭의 75%로 자동 조절
-                
+
                 return new Dimension(cardWidth, cardHeight);
             }
             return new Dimension(210, 150); // 창이 완전히 뜨기 전 최초 기본값

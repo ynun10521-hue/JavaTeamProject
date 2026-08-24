@@ -1,11 +1,6 @@
 package view;
 
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.Font;
+import java.awt.*;
 import java.net.URL;
 
 import javax.swing.BorderFactory;
@@ -65,7 +60,9 @@ public class MainFrame extends JFrame {
             setIconImage(icon.getImage());
         }
 
-        setSize(900, 600);
+        Toolkit tk = Toolkit.getDefaultToolkit();
+        Dimension di = tk.getScreenSize();
+        this.setBounds( 0,0, (int) di.getWidth(), (int) di.getHeight());
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel contentPane = new JPanel(new BorderLayout());
