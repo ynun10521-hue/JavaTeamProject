@@ -26,21 +26,27 @@ import game.focus.FocusPanel;
 import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
 import game.memory.MemoryPanel;
-import game.word.WordGameContainer; // 🌟 성연님의 낱말 게임 import 유지
+import game.word.WordGameContainer;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
     private JPanel screenContainer;
-    
-    // 🌟 팀원이 추가한 사이드바 레이어 관련 변수 유지
+
     private JLayeredPane rootLayers;
     private JPanel sidebarPanel;
+    private JPanel gameSidebarPanel;
     private JButton hamburgerBtn;
     private boolean sidebarOpen = false;
+    private String currentScreenId = "ADMIN_LOGIN";
+    private String currentGameType = "PICTURE";
 
     private static final int SIDEBAR_WIDTH = 180;
     private static final int SIDEBAR_HEIGHT = 460;
     private static final java.util.Set<String> SCREENS_WITHOUT_SIDEBAR = java.util.Set.of("ADMIN_LOGIN");
+
+    private static final java.util.Set<String> GAME_SCREENS = java.util.Set.of(
+            "FOCUS_GAME", "MEMORY_GAME", "WORD_GAME", "DIFFICULTY", "GAME_SCREEN", "FLAG_GAME", "CHANGE_GAME"
+    );
 
     Color mainGreen = new Color(46, 117, 89);
     Color creamBg = new Color(250, 248, 242);
@@ -71,7 +77,7 @@ public class MainFrame extends JFrame {
         screenContainer = new JPanel(cardLayout);
         screenContainer.setBackground(creamBg);
 
-        // 1. 패널 객체 생성 (🌟 성연님과 팀원의 패널 모두 등록!)
+        // 1. 패널 객체 생성
         AdminLoginPanel adminLoginPanel = new AdminLoginPanel(this);
         AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
@@ -99,7 +105,6 @@ public class MainFrame extends JFrame {
         registerScreen(flagGamePanel, "FLAG_GAME");
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
 
-        // 🌟 팀원이 작성한 레이어(JLayeredPane) 구조 유지
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);
 
@@ -120,6 +125,10 @@ public class MainFrame extends JFrame {
         sidebarPanel.setBounds(900, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
         rootLayers.add(sidebarPanel, Integer.valueOf(3));
 
+        gameSidebarPanel = buildGameSidebar();
+        gameSidebarPanel.setBounds(900, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        rootLayers.add(gameSidebarPanel, Integer.valueOf(3));
+
         hamburgerBtn.addActionListener(e -> toggleSidebar());
 
         rootLayers.addComponentListener(new java.awt.event.ComponentAdapter() {
@@ -131,7 +140,6 @@ public class MainFrame extends JFrame {
 
         contentPane.add(rootLayers, BorderLayout.CENTER);
 
-        // 3. 프로그램 시작 시 보여줄 화면
         showScreen("ADMIN_LOGIN");
 
         setLocationRelativeTo(null);
@@ -146,6 +154,13 @@ public class MainFrame extends JFrame {
         });
     }
 
+    private JPanel getActiveSidebar() {
+        if (GAME_SCREENS.contains(currentScreenId)) {
+            return gameSidebarPanel;
+        }
+        return sidebarPanel;
+    }
+
     private void syncLayerBounds() {
         int w = rootLayers.getWidth();
         int h = rootLayers.getHeight();
@@ -158,7 +173,12 @@ public class MainFrame extends JFrame {
         int btnX = sidebarOpen ? (w - SIDEBAR_WIDTH - 55) : (w - 65);
         hamburgerBtn.setBounds(btnX, 15, 50, 50);
 
-        sidebarPanel.setBounds(sidebarOpen ? w - SIDEBAR_WIDTH : w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        sidebarPanel.setBounds(w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        gameSidebarPanel.setBounds(w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+
+        JPanel activeSidebar = getActiveSidebar();
+        activeSidebar.setBounds(sidebarOpen ? w - SIDEBAR_WIDTH : w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+
         rootLayers.repaint();
     }
 
@@ -208,6 +228,73 @@ public class MainFrame extends JFrame {
         return sidebar;
     }
 
+    private JPanel buildGameSidebar() {
+        ThemeManager.RoundedPanel sidebar = new ThemeManager.RoundedPanel(ThemeManager.DARK_BG, lineGray, 1, ThemeManager.ARC_MID);
+        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+        sidebar.setBorder(BorderFactory.createEmptyBorder(25, 15, 20, 15));
+
+        JLabel title = new JLabel("게임 메뉴", SwingConstants.CENTER);
+        title.setFont(new Font("맑은 고딕", Font.BOLD, 17));
+        title.setForeground(ThemeManager.TEXT_DARK);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        sidebar.add(title);
+        sidebar.add(Box.createVerticalStrut(25));
+
+        sidebar.add(createSidebarButton("프로필 선택", "PROFILE_SELECT"));
+        sidebar.add(Box.createVerticalStrut(15));
+
+        sidebar.add(createSidebarButton("게임 선택", "GAME_SELECT"));
+        sidebar.add(Box.createVerticalStrut(15));
+
+        ThemeManager.RoundedCardButton diffBtn = createSidebarButton("난이도 선택", null);
+        for (java.awt.event.ActionListener al : diffBtn.getActionListeners()) {
+            diffBtn.removeActionListener(al);
+        }
+        diffBtn.addActionListener(e -> {
+            navigateToDifficulty();
+            closeSidebar();
+        });
+        sidebar.add(diffBtn);
+
+        return sidebar;
+    }
+
+    private ThemeManager.RoundedCardButton createSidebarButton(String label, String screenId) {
+        ThemeManager.RoundedCardButton btn = new ThemeManager.RoundedCardButton(ThemeManager.ARC_SMALL);
+        btn.setBackground(Color.WHITE);
+        btn.setLayout(new BorderLayout());
+        btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        Dimension btnSize = new Dimension(150, 42);
+        btn.setPreferredSize(btnSize);
+        btn.setMaximumSize(btnSize);
+
+        JLabel btnLabel = new JLabel(label, SwingConstants.CENTER);
+        btnLabel.setFont(new Font("맑은 고딕", Font.BOLD, 14));
+        btnLabel.setForeground(ThemeManager.TEXT_DARK);
+        btn.add(btnLabel, BorderLayout.CENTER);
+
+        btn.addActionListener(e -> {
+            if (screenId != null) {
+                showScreen(screenId);
+            }
+            closeSidebar();
+        });
+
+        return btn;
+    }
+
+    // 🌟 난이도 선택 버튼 클릭 시 -> '난이도 선택 화면'으로 바로 이동
+    private void navigateToDifficulty() {
+        if ("PICTURE".equals(currentGameType)) {
+            PictureDifficultyPanel newDifficulty = new PictureDifficultyPanel(this);
+            registerScreen(newDifficulty, "DIFFICULTY");
+            showScreen("DIFFICULTY"); // 난이도 버튼 있는 화면으로 이동
+        } else {
+            resetAndStartGame(currentGameType);
+        }
+    }
+
     private void toggleSidebar() {
         sidebarOpen = !sidebarOpen;
         syncLayerBounds();
@@ -218,21 +305,80 @@ public class MainFrame extends JFrame {
         syncLayerBounds();
     }
 
-    // 🌟 성연님의 게임 시작 로직 유지
+    // 🌟 게임 선택 메뉴 등에서 새로 진입 시 사용
+    public void resetAndStartGame(String gameType) {
+        this.currentGameType = gameType;
+        switch (gameType) {
+            case "PICTURE":
+                PictureDifficultyPanel newDifficulty = new PictureDifficultyPanel(this);
+                registerScreen(newDifficulty, "DIFFICULTY");
+                showScreen("DIFFICULTY");
+                break;
+            case "FOCUS":
+                FocusPanel newFocus = new FocusPanel(() -> showScreen("GAME_SELECT"));
+                registerScreen(newFocus.getPanel(), "FOCUS_GAME");
+                showScreen("FOCUS_GAME");
+                break;
+            case "MEMORY":
+                MemoryPanel newMemory = new MemoryPanel(this);
+                registerScreen(newMemory, "MEMORY_GAME");
+                showScreen("MEMORY_GAME");
+                break;
+            case "WORD":
+                WordGameContainer newWord = new WordGameContainer(this);
+                registerScreen(newWord, "WORD_GAME");
+                showScreen("WORD_GAME");
+                break;
+            case "FLAG":
+                FlagGamePanel newFlag = new FlagGamePanel(this);
+                registerScreen(newFlag, "FLAG_GAME");
+                showScreen("FLAG_GAME");
+                break;
+            case "CHANGE":
+                ChangeGamePanel newChange = new ChangeGamePanel(this);
+                registerScreen(newChange, "CHANGE_GAME");
+                showScreen("CHANGE_GAME");
+                break;
+            default:
+                showScreen("GAME_SELECT");
+                break;
+        }
+    }
+
     public void startPictureGame(String difficulty) {
+        this.currentGameType = "PICTURE";
         PictureGamePanel gamePanel = new PictureGamePanel(difficulty);
         registerScreen(gamePanel, "GAME_SCREEN");
         showScreen("GAME_SCREEN");
     }
 
+    public void setCurrentGameType(String gameType) {
+        this.currentGameType = gameType;
+    }
+
     public void showScreen(String screenId) {
+        this.currentScreenId = screenId;
+
+        if ("FOCUS_GAME".equals(screenId)) {
+            this.currentGameType = "FOCUS";
+        } else if ("MEMORY_GAME".equals(screenId)) {
+            this.currentGameType = "MEMORY";
+        } else if ("WORD_GAME".equals(screenId)) {
+            this.currentGameType = "WORD";
+        } else if ("DIFFICULTY".equals(screenId) || "GAME_SCREEN".equals(screenId)) {
+            this.currentGameType = "PICTURE";
+        } else if ("FLAG_GAME".equals(screenId)) {
+            this.currentGameType = "FLAG";
+        } else if ("CHANGE_GAME".equals(screenId)) {
+            this.currentGameType = "CHANGE";
+        }
+
         cardLayout.show(screenContainer, screenId);
-        
-        // 🌟 팀원이 추가한 사이드바 상태 제어 로직 유지
+
         if (hamburgerBtn != null) {
             hamburgerBtn.setVisible(!SCREENS_WITHOUT_SIDEBAR.contains(screenId));
         }
-        if (sidebarPanel != null) {
+        if (sidebarPanel != null || gameSidebarPanel != null) {
             closeSidebar();
         }
     }
