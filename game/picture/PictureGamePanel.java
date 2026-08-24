@@ -18,11 +18,13 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
+import view.MainFrame;
 
 import view.ThemeManager;
 
 
 public class PictureGamePanel extends JPanel {
+	private MainFrame mainFrame;
     private String difficulty;
 
     private MemoryCard firstCard = null;
@@ -46,7 +48,8 @@ public class PictureGamePanel extends JPanel {
     // 실제 콘텐츠(제목/타이머/카드판)를 담는 둥근 크림색 카드 (배경 점멸도 이 카드 위에서 일어남)
     private ThemeManager.RoundedPanel card;
 
-    public PictureGamePanel(String difficulty) {
+    public PictureGamePanel(MainFrame mainFrame, String difficulty) {
+    	this.mainFrame = mainFrame;
         this.difficulty = difficulty;
 
         int centerRows = 3; int centerCols = 4;
@@ -81,7 +84,7 @@ public class PictureGamePanel extends JPanel {
         JPanel timerBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         timerBox.setOpaque(false);
 
-        // 🌟 폰트 깨짐 방지를 위해 텍스트 기호 대신 깔끔한 글자 "시간:"으로 대체 (추후 시계 이미지로 교체 가능)
+        // 폰트 깨짐 방지를 위해 텍스트 기호 대신 깔끔한 글자 "시간:"으로 대체 (추후 시계 이미지로 교체 가능)
         JLabel clockIconLbl = new JLabel("시간 :");
         clockIconLbl.setFont(new Font("맑은 고딕", Font.BOLD, 18));
         clockIconLbl.setForeground(new Color(50, 60, 55));
@@ -113,7 +116,7 @@ public class PictureGamePanel extends JPanel {
                 int seconds = timeLeft % 60;
                 timeLbl.setText(String.format("%d:%02d", minutes, seconds));
 
-                // 🌟 남은 시간이 10초 이하일 때 배경색 및 글씨 점멸
+                // 남은 시간이 10초 이하일 때 배경색 및 글씨 점멸
                 if (timeLeft <= 10) {
                     timeLbl.setForeground(Color.RED);
                     if (isWarningColor) {
@@ -222,7 +225,7 @@ public class PictureGamePanel extends JPanel {
                 secondCard = null;
                 isProcessing = false;
 
-                // 🌟 모든 카드를 다 맞췄을 때 (게임 성공)
+                // 모든 카드를 다 맞췄을 때 (게임 성공)
                 if (matchedPairs == totalPairs) {
                     gameTimer.stop();
                     handleGameClear();
@@ -251,31 +254,31 @@ public class PictureGamePanel extends JPanel {
         }
     }
 
-    // 🌟 100초 초과 시 (몇 문제 맞췄는지 안내)
+    // 100초 초과 시 (몇 문제 맞췄는지 안내)
     private void handleTimeOver() {
-        card.setBg(originalBgColor);
+    	card.setBg(originalBgColor);
+        int finalScore = matchedPairs * 10; 
+        saveScoreToDB(finalScore, 0);       
 
-        int finalScore = matchedPairs * 10; // 점수 계산
-        saveScoreToDB(finalScore, 0);       // 🌟 이 줄을 추가! (DB로 점수 쏘기)
-
-        JOptionPane.showMessageDialog(this,
-                "시간 종료!\n총 " + totalPairs + "쌍 중 " + matchedPairs + "쌍을 맞추셨습니다.",
-                "게임 종료",
-                JOptionPane.INFORMATION_MESSAGE);
+        // 결과창으로 이동!
+        showResultScreen(finalScore, matchedPairs, 0);
     }
 
-    // 🌟 100초 이내 성공 시 (몇 초 남겼는지 안내)
+    // 100초 이내 성공 시 몇 초 남겼는지 안내
     private void handleGameClear() {
-        card.setBg(originalBgColor);
-        int secondsLeft = timeLeft; // 남은 초
+    	card.setBg(originalBgColor);
+        int secondsLeft = timeLeft; 
+        int finalScore = (matchedPairs * 10) + secondsLeft; 
+        saveScoreToDB(finalScore, secondsLeft);             
 
-        int finalScore = (matchedPairs * 10) + secondsLeft; // 점수 계산
-        saveScoreToDB(finalScore, secondsLeft);             // 🌟 이 줄을 추가! (DB로 점수 쏘기)
-
-        JOptionPane.showMessageDialog(this,
-                "축하합니다! 제한시간 내에 모두 맞추셨습니다!\n남은 시간: " + secondsLeft + "초",
-                "게임 성공",
-                JOptionPane.INFORMATION_MESSAGE);
+        // 결과창으로 이동!
+        showResultScreen(finalScore, matchedPairs, secondsLeft);
+    }
+    
+    private void showResultScreen(int score, int matched, int time) {
+        PictureResultPanel resultPanel = new PictureResultPanel(mainFrame, score, matched, time);
+        mainFrame.registerScreen(resultPanel, "PICTURE_RESULT");
+        mainFrame.showScreen("PICTURE_RESULT");
     }
 
     private void saveScoreToDB(int score, int time) {
