@@ -93,7 +93,25 @@ public class ElderDao {
             System.err.println("[ElderDao] update 실패: " + e.getMessage());
         }
     }
- 
+    
+    public void delete(int seniorId) {
+        String sql = "DELETE FROM user_senior WHERE senior_id = ?";
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, seniorId);
+            int rowsAffected = pstmt.executeUpdate();
+
+            if (rowsAffected > 0) {
+                System.out.println("[ElderDao] DB 회원 삭제 완료! (ID: " + seniorId + ")");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("[ElderDao] DB 회원 삭제 실패: " + e.getMessage());
+        }
+    }
+    
     private Elder mapRow(ResultSet rs) throws SQLException {
         Elder e = new Elder();
         e.setSeniorId(rs.getInt("senior_id"));
