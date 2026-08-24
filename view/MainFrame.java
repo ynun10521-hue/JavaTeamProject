@@ -32,7 +32,7 @@ public class MainFrame extends JFrame {
     private CardLayout cardLayout;
     private JPanel screenContainer;
     
-    // 🌟 팀원이 추가한 사이드바 레이어 관련 변수 유지
+    // 팀원이 추가한 사이드바 레이어 관련 변수 유지
     private JLayeredPane rootLayers;
     private JPanel sidebarPanel;
     private JButton hamburgerBtn;
@@ -71,7 +71,7 @@ public class MainFrame extends JFrame {
         screenContainer = new JPanel(cardLayout);
         screenContainer.setBackground(creamBg);
 
-        // 1. 패널 객체 생성 (🌟 성연님과 팀원의 패널 모두 등록!)
+        // 1. 패널 객체 생성 (성연님과 팀원의 패널 모두 등록!)
         AdminLoginPanel adminLoginPanel = new AdminLoginPanel(this);
         AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
@@ -99,7 +99,7 @@ public class MainFrame extends JFrame {
         registerScreen(flagGamePanel, "FLAG_GAME");
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
 
-        // 🌟 팀원이 작성한 레이어(JLayeredPane) 구조 유지
+        // 팀원이 작성한 레이어(JLayeredPane) 구조 유지
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);
 
@@ -218,9 +218,9 @@ public class MainFrame extends JFrame {
         syncLayerBounds();
     }
 
-    // 🌟 성연님의 게임 시작 로직 유지
+    // 성연님의 게임 시작 로직 유지
     public void startPictureGame(String difficulty) {
-        PictureGamePanel gamePanel = new PictureGamePanel(difficulty);
+        PictureGamePanel gamePanel = new PictureGamePanel(this, difficulty);
         registerScreen(gamePanel, "GAME_SCREEN");
         showScreen("GAME_SCREEN");
     }
@@ -228,7 +228,7 @@ public class MainFrame extends JFrame {
     public void showScreen(String screenId) {
         cardLayout.show(screenContainer, screenId);
         
-        // 🌟 팀원이 추가한 사이드바 상태 제어 로직 유지
+        // 팀원이 추가한 사이드바 상태 제어 로직 유지
         if (hamburgerBtn != null) {
             hamburgerBtn.setVisible(!SCREENS_WITHOUT_SIDEBAR.contains(screenId));
         }
