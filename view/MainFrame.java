@@ -290,9 +290,9 @@ public class MainFrame extends JFrame {
 
         switch (currentGameType){
             case ("PICTURE"):
-                PictureDifficultyPanel newDifficulty = new PictureDifficultyPanel(this);
-                registerScreen(newDifficulty, "DIFFICULTY");
-                showScreen("DIFFICULTY");
+                PictureDifficultyPanel newPictureDifficulty = new PictureDifficultyPanel(this);
+                registerScreen(newPictureDifficulty, "PICTURE_DIFFICULTY");
+                showScreen("PICTURE_DIFFICULTY");
                 break;
             case ("FLAG"):
                 FlagGamePanel newFlagDifficulty = new FlagGamePanel(this, true);
