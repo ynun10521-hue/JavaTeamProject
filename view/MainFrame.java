@@ -37,10 +37,11 @@ public class MainFrame extends JFrame {
     private boolean sidebarOpen = false;
     private String currentScreenId = "ADMIN_LOGIN";
     private String currentGameType = "PICTURE";
-    private MemoryPanel currentMemoryPanel;
-    
+
     private static final int SIDEBAR_WIDTH = 180;
     private static final int SIDEBAR_HEIGHT = 460;
+    private static final int TOPBAR_Y = 5;
+    private static final int BTN_RIGHT_MARGIN = 75;
     private static final java.util.Set<String> SCREENS_WITHOUT_SIDEBAR = java.util.Set.of("ADMIN_LOGIN");
 
     private static final java.util.Set<String> GAME_SCREENS = java.util.Set.of(
@@ -87,6 +88,7 @@ public class MainFrame extends JFrame {
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
         MemberManagePanel memberManagePanel = new MemberManagePanel(this);
+        GuardianManagePanel guardianManagePanel = new GuardianManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
         MemoryPanel memoryPanel = new MemoryPanel(this);
         ChangeGamePanel changeGamePanel = new ChangeGamePanel(this);
@@ -103,6 +105,7 @@ public class MainFrame extends JFrame {
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
         registerScreen(memberManagePanel, "MEMBER_MANAGE");
+        registerScreen(guardianManagePanel, "GUARDIAN_MANAGE");
         registerScreen(showOffPanel, "SHOW_OFF");
         registerScreen(memoryPanel, "MEMORY_GAME");
         registerScreen(changeGamePanel, "CHANGE_GAME");
@@ -124,15 +127,15 @@ public class MainFrame extends JFrame {
         hamburgerBtn.setFocusPainted(false);
         hamburgerBtn.setFont(new Font("맑은 고딕", Font.BOLD, 30));
         hamburgerBtn.setForeground(mainGreen);
-        hamburgerBtn.setBounds(900 - 65, 15, 50, 50);
+        hamburgerBtn.setBounds(900 - BTN_RIGHT_MARGIN, TOPBAR_Y, 50, 50);
         rootLayers.add(hamburgerBtn, Integer.valueOf(2));
 
         sidebarPanel = buildSidebar();
-        sidebarPanel.setBounds(900, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        sidebarPanel.setBounds(900, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
         rootLayers.add(sidebarPanel, Integer.valueOf(3));
 
         gameSidebarPanel = buildGameSidebar();
-        gameSidebarPanel.setBounds(900, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        gameSidebarPanel.setBounds(900, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
         rootLayers.add(gameSidebarPanel, Integer.valueOf(3));
 
         hamburgerBtn.addActionListener(e -> toggleSidebar());
@@ -176,14 +179,14 @@ public class MainFrame extends JFrame {
         screenContainer.revalidate();
         screenContainer.repaint();
 
-        int btnX = sidebarOpen ? (w - SIDEBAR_WIDTH - 55) : (w - 65);
-        hamburgerBtn.setBounds(btnX, 15, 50, 50);
+        int btnX = sidebarOpen ? (w - SIDEBAR_WIDTH - BTN_RIGHT_MARGIN + 10) : (w - BTN_RIGHT_MARGIN);
+        hamburgerBtn.setBounds(btnX, TOPBAR_Y, 50, 50);
 
-        sidebarPanel.setBounds(w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
-        gameSidebarPanel.setBounds(w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        sidebarPanel.setBounds(w, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        gameSidebarPanel.setBounds(w, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
 
         JPanel activeSidebar = getActiveSidebar();
-        activeSidebar.setBounds(sidebarOpen ? w - SIDEBAR_WIDTH : w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        activeSidebar.setBounds(sidebarOpen ? w - SIDEBAR_WIDTH : w, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
 
         rootLayers.repaint();
     }
@@ -201,7 +204,7 @@ public class MainFrame extends JFrame {
         sidebar.add(Box.createVerticalStrut(15));
 
         String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", null, null, null, "SHOW_OFF"};
+        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", null, null, "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
@@ -310,13 +313,13 @@ public class MainFrame extends JFrame {
                 showScreen("FOCUS_DIFFICULTY");
                 break;
             case "MEMORY":
-                if (currentMemoryPanel != null) {
-                    currentMemoryPanel.returnToDifficulty();
-                    showScreen("MEMORY_GAME");
-                }
+                MemoryPanel newMemoryPanel = new MemoryPanel(this);
+                DifficultyPanel newMemoryDifficulty = new DifficultyPanel(newMemoryPanel);
+                registerScreen(newMemoryDifficulty, "MEMORY_DIFFICULTY");
+                showScreen("MEMORY_DIFFICULTY");
                 break;
             case "CHANGE":
-            	ChangeGamePanel newChangeGamePanel = new ChangeGamePanel(this);
+                ChangeGamePanel newChangeGamePanel = new ChangeGamePanel(this);
                 ChangeDifficultyPanel newChangeDifficulty = new ChangeDifficultyPanel(newChangeGamePanel);
                 registerScreen(newChangeDifficulty, "CHANGE_DIFFICULTY");
                 showScreen("CHANGE_DIFFICULTY");
@@ -349,8 +352,8 @@ public class MainFrame extends JFrame {
                 showScreen("FOCUS_GAME");
                 break;
             case "MEMORY":
-                currentMemoryPanel = new MemoryPanel(this);
-                registerScreen(currentMemoryPanel, "MEMORY_GAME");
+                MemoryPanel newMemory = new MemoryPanel(this);
+                registerScreen(newMemory, "MEMORY_GAME");
                 showScreen("MEMORY_GAME");
                 break;
             case "WORD":

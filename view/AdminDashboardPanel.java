@@ -58,7 +58,7 @@ public class AdminDashboardPanel extends JPanel {
                     break;
                 case "보호자 등록":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("MEMBER_MANAGE");
+                        mainFrame.showScreen("GUARDIAN_MANAGE");
                     });
                     break;
                 case "기록 관리":
