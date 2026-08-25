@@ -2,15 +2,23 @@ package game.flag;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.util.Random;
 
 import game.GameDifficultyPanel;
-import game.GameIntroPanel;
 import view.MainFrame;
 import view.ThemeManager;
 
 public class FlagGamePanel extends JPanel {
+
+    private static final int BASE_W = 900;
+    private static final int BASE_H = 600;
+
+    // 인트로 화면 반응형 처리를 위해 필드로 저장
+    private JLabel introTitle;
+    private JLabel introDescription;
+    private ThemeManager.RoundedButton introStartBtn;
+    private JPanel introButtonPanel;
+    private boolean showingIntro = false;
 
     private final MainFrame mainFrame;
     private JLabel lblTitle;
@@ -84,22 +92,96 @@ public class FlagGamePanel extends JPanel {
         }
 
         initGameTimer();
+
+        // 🌟 화면 크기 변경 감지 (인트로 화면일 때만 폰트/여백 스케일링)
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                if (showingIntro) resizeIntroComponents();
+            }
+        });
     }
 
+    // 🌟 FocusIntroPanel/IntroPanel과 동일한 레이아웃(제목-설명-버튼)으로 직접 구성.
+    // mainCard 자체가 이미 둥근 크림색 카드라서, 여기서 카드를 또 만들지 않고 내용만 채움.
     private void showIntroScreen() {
+        showingIntro = true;
         mainCard.removeAll();
+        mainCard.setBorder(BorderFactory.createEmptyBorder(50, 70, 50, 70));
+        mainCard.setLayout(new BorderLayout());
 
-        GameIntroPanel introPanel = GameIntroPanel.createFor("flag", onStartCallback -> {
-            showDifficultyScreen();
-        });
+        introTitle = new JLabel("집행기능 | 청기 백기", SwingConstants.CENTER);
+        introTitle.setFont(ThemeManager.titleFont(56));
+        introTitle.setForeground(ThemeManager.TEXT_DARK);
+        introTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 40, 0));
 
-        mainCard.add(introPanel, BorderLayout.CENTER);
+        introDescription = new JLabel(
+                "<html><center>"
+                        + "청기·백기 지시에 따라<br>"
+                        + "<b>맞는 깃발만</b> 올리고 내리는 게임!<br><br>"
+                        + "'올리지 마', '내리지 마' 지시엔<br>"
+                        + "아무것도 <b>누르지 않아야</b> 성공!"
+                        + "</center></html>",
+                SwingConstants.CENTER
+        );
+        introDescription.setFont(ThemeManager.bodyFont(28));
+        introDescription.setForeground(ThemeManager.TEXT_DARK);
+
+        JPanel descriptionWrap = new JPanel(new GridBagLayout());
+        descriptionWrap.setOpaque(false);
+        descriptionWrap.add(introDescription);
+
+        introStartBtn = new ThemeManager.RoundedButton(
+                "게임시작", ThemeManager.MAIN_GREEN, Color.WHITE);
+        introStartBtn.setFont(ThemeManager.titleFont(38));
+        introStartBtn.setBorder(BorderFactory.createEmptyBorder(26, 70, 26, 70));
+        introStartBtn.addActionListener(e -> showDifficultyScreen());
+
+        introButtonPanel = new JPanel();
+        introButtonPanel.setOpaque(false);
+        introButtonPanel.setBorder(BorderFactory.createEmptyBorder(50, 0, 0, 0));
+        introButtonPanel.add(introStartBtn);
+
+        mainCard.add(introTitle, BorderLayout.NORTH);
+        mainCard.add(descriptionWrap, BorderLayout.CENTER);
+        mainCard.add(introButtonPanel, BorderLayout.SOUTH);
+
+        mainCard.revalidate();
+        mainCard.repaint();
+
+        resizeIntroComponents(); // 현재 창 크기에 맞춰 즉시 한 번 반영
+    }
+
+    // 🌟 WordIntroPanel/PictureIntroPanel과 동일한 반응형 스케일링
+    private void resizeIntroComponents() {
+        if (introTitle == null || getWidth() == 0 || getHeight() == 0) return;
+
+        double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
+        if (scale < 0.7) scale = 0.7;
+
+        introTitle.setFont(ThemeManager.titleFont((int) (56 * scale)));
+        introTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, (int) (40 * scale), 0));
+
+        introDescription.setFont(ThemeManager.bodyFont((int) (28 * scale)));
+
+        introStartBtn.setFont(ThemeManager.titleFont((int) (38 * scale)));
+        introStartBtn.setBorder(BorderFactory.createEmptyBorder(
+                (int) (26 * scale), (int) (70 * scale), (int) (26 * scale), (int) (70 * scale)));
+
+        mainCard.setBorder(BorderFactory.createEmptyBorder(
+                (int) (50 * scale), (int) (70 * scale), (int) (50 * scale), (int) (70 * scale)));
+
+        introButtonPanel.setBorder(BorderFactory.createEmptyBorder((int) (50 * scale), 0, 0, 0));
+
         mainCard.revalidate();
         mainCard.repaint();
     }
 
     private void showDifficultyScreen() {
+        showingIntro = false;
         mainCard.removeAll();
+        mainCard.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+        mainCard.setLayout(new BorderLayout(10, 10));
 
         GameDifficultyPanel difficultyPanel = GameDifficultyPanel.createFor("flag", selectedIdx -> {
             startGame(selectedIdx);
@@ -150,6 +232,7 @@ public class FlagGamePanel extends JPanel {
         }
 
         mainCard.removeAll();
+        mainCard.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
         initGamePlayUI();
         mainCard.revalidate();
         mainCard.repaint();
