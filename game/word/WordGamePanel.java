@@ -86,13 +86,35 @@ public class WordGamePanel extends JPanel {
         layeredPane.setPreferredSize(new Dimension(800, 600));
         add(layeredPane, BorderLayout.CENTER);
 
-        // --- 상단 타이머 및 진행도 UI 세팅 ---
-        infoPanel.add(progressLabel, BorderLayout.WEST);
-        infoPanel.add(timeLabel, BorderLayout.EAST);
-        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        infoPanel.setBackground(Color.WHITE);
+     // --- 상단 타이머 및 진행도 UI 세팅 ---
+        infoPanel.removeAll(); // 기존 세팅 지우기
+        infoPanel.setLayout(new GridLayout(1, 3)); // 상단을 3등분으로 쪼개서 영역 분리!
+        
+        // 1. 왼쪽 구역 (33%): 현재 문제 진행도
+        JPanel leftBox = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        leftBox.setOpaque(false);
+        leftBox.add(progressLabel);
+        
+        // 2. 가운데 구역 (33%): 타이머 (화면 정중앙 고정 = 절대 안 겹치는 안전지대!)
+        JPanel centerBox = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        centerBox.setOpaque(false);
+        centerBox.add(timeLabel);
+        
+        // 3. 오른쪽 구역 (33%): 텅 빈 공간 (햄버거 메뉴와 사이드바가 덮을 수 있게 비워둠!)
+        JPanel rightBox = new JPanel(); 
+        rightBox.setOpaque(false);
+
+        // 조립하기
+        infoPanel.add(leftBox);
+        infoPanel.add(centerBox);
+        infoPanel.add(rightBox);
+
+        // 햄버거 버튼과 높이가 맞도록 위쪽 여백(25)을 주고 좌측 여백(40) 확보
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(25, 40, 10, 0));
+        infoPanel.setOpaque(false); // 배경 투명화
         timeLabel.setForeground(Color.RED);
 
+       
         // --- 배경색 세팅 ---
         Color lightYellowBg = ThemeManager.CREAM_BG;
         ((ThemeManager.RoundedPanel) mainPanel).setBg(lightYellowBg);

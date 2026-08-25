@@ -323,6 +323,12 @@ public class MainFrame extends JFrame {
                 registerScreen(newChangeDifficulty, "CHANGE_DIFFICULTY");
                 showScreen("CHANGE_DIFFICULTY");
                 break;
+            case "WORD":
+                WordGameContainer newWordContainer = new WordGameContainer(this);
+                newWordContainer.showDifficultyScreen(); // 인트로 스킵하고 바로 난이도 화면 세팅!
+                registerScreen(newWordContainer, "WORD_GAME");
+                showScreen("WORD_GAME");
+                break;
         }
     }
 
