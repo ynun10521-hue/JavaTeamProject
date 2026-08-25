@@ -37,7 +37,6 @@ public class MainFrame extends JFrame {
     private boolean sidebarOpen = false;
     private String currentScreenId = "ADMIN_LOGIN";
     private String currentGameType = "PICTURE";
-    private MemoryPanel currentMemoryPanel;
     
     private static final int SIDEBAR_WIDTH = 180;
     private static final int SIDEBAR_HEIGHT = 460;
@@ -310,10 +309,10 @@ public class MainFrame extends JFrame {
                 showScreen("FOCUS_DIFFICULTY");
                 break;
             case "MEMORY":
-                if (currentMemoryPanel != null) {
-                    currentMemoryPanel.returnToDifficulty();
-                    showScreen("MEMORY_GAME");
-                }
+                MemoryPanel newMemoryPanel = new MemoryPanel(this);
+                DifficultyPanel newMemoryDifficulty = new DifficultyPanel(newMemoryPanel);
+                registerScreen(newMemoryDifficulty, "MEMORY_DIFFICULTY");
+                showScreen("MEMORY_DIFFICULTY");
                 break;
             case "CHANGE":
             	ChangeGamePanel newChangeGamePanel = new ChangeGamePanel(this);
@@ -349,8 +348,8 @@ public class MainFrame extends JFrame {
                 showScreen("FOCUS_GAME");
                 break;
             case "MEMORY":
-                currentMemoryPanel = new MemoryPanel(this);
-                registerScreen(currentMemoryPanel, "MEMORY_GAME");
+                MemoryPanel newMemory = new MemoryPanel(this);
+                registerScreen(newMemory, "MEMORY_GAME");
                 showScreen("MEMORY_GAME");
                 break;
             case "WORD":
