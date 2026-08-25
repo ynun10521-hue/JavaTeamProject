@@ -2,8 +2,6 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
@@ -16,6 +14,8 @@ public class PersonalStatsPanel extends JPanel {
 	private MainFrame mainFrame;
 	private JComboBox<SeniorComboItem> seniorComboBox;
 	private JLabel seniorNameLabel;
+
+	private final service.StatsService statsService = new service.StatsService();
 
 	private List<Integer> recentScores = Arrays.asList(0, 0, 0, 0, 0, 0);
 	private List<Integer> pastScores = Arrays.asList(0, 0, 0, 0, 0, 0);
@@ -71,7 +71,7 @@ public class PersonalStatsPanel extends JPanel {
 			});
 			headerPanel.add(seniorComboBox);
 
-			// 🌟 기간 콤보박스 추가!
+			// 🌟 기간 콤보박스
 			String[] periods = { "1주 전과 비교", "2주 전과 비교", "3주 전과 비교", "1달 전과 비교 (기본)" };
 			periodComboBox = new JComboBox<>(periods);
 			periodComboBox.setSelectedIndex(3);
@@ -230,8 +230,8 @@ public class PersonalStatsPanel extends JPanel {
 
 	// 🌟 꺾은선 그래프만 기간에 맞춰서 잘라주는 전용 메서드!
 	private void refreshLineChart() {
-		int gameId = getGameIdByCategory(currentCategory);
-		List<Integer> weekly = fetchWeeklyScores(currentSeniorId, gameId);
+		// 🌟 statsService의 검증된 매핑/쿼리 사용 (game_master 기준으로 정정된 매핑)
+		List<Integer> weekly = statsService.getWeeklyScoresByCategory(currentSeniorId, currentCategory);
 
 		int periodIdx = (periodComboBox != null) ? periodComboBox.getSelectedIndex() : 3;
 		int startIndex = 3 - periodIdx;
@@ -343,7 +343,7 @@ public class PersonalStatsPanel extends JPanel {
 		}
 
 		private void drawDataText(Graphics2D g2, int cx, int cy, double maxR, int sides, List<Integer> scores,
-				Color color, boolean isRecent, List<Integer> otherScores, FontMetrics fm) {
+								  Color color, boolean isRecent, List<Integer> otherScores, FontMetrics fm) {
 			for (int i = 0; i < sides; i++) {
 				double angle = Math.PI * 2 * i / sides - Math.PI / 2;
 				double r = maxR * (scores.get(i) / 100.0);
@@ -370,47 +370,6 @@ public class PersonalStatsPanel extends JPanel {
 				g2.setColor(color);
 				g2.drawString(scoreText, textX, textY);
 			}
-		}
-	}
-
-	private List<Integer> fetchWeeklyScores(int seniorId, int gameId) {
-		List<Integer> weeklyScores = new ArrayList<>(Arrays.asList(0, 0, 0, 0, 0));
-		String weightSql = "CASE difficulty WHEN 1 THEN converted_score * 0.6 WHEN 2 THEN converted_score * 0.8 ELSE converted_score END";
-		String sql = "SELECT DATEDIFF(NOW(), played_at) DIV 7 AS weeks_ago, " + "       AVG(" + weightSql
-				+ ") AS avg_val, " + "       MAX(" + weightSql + ") AS max_val " + "FROM play_record "
-				+ "WHERE senior_id = ? AND game_id = ? AND is_valid = 1 "
-				+ "  AND played_at >= DATE_SUB(NOW(), INTERVAL 35 DAY) " + "GROUP BY weeks_ago";
-
-		try (java.sql.Connection conn = dao.DBUtil.getConnection();
-				java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
-			pstmt.setInt(1, seniorId);
-			pstmt.setInt(2, gameId);
-			try (java.sql.ResultSet rs = pstmt.executeQuery()) {
-				while (rs.next()) {
-					int weeksAgo = rs.getInt("weeks_ago");
-					if (weeksAgo >= 0 && weeksAgo < 5) {
-						double avg = rs.getDouble("avg_val");
-						double max = rs.getDouble("max_val");
-						int finalScore = (int) Math.round((avg + max) / 2.0);
-						weeklyScores.set(4 - weeksAgo, finalScore);
-					}
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return weeklyScores;
-	}
-
-	private int getGameIdByCategory(String category) {
-		switch (category) {
-		case "기억력": return 3;
-		case "언어능력": return 4;
-		case "시각능력": return 1;
-		case "집중력": return 2;
-		case "집행기능": return 5;
-		case "계산능력": return 6;
-		default: return 1;
 		}
 	}
 
@@ -565,13 +524,13 @@ public class PersonalStatsPanel extends JPanel {
 
 		int periodIdx = (periodComboBox != null) ? periodComboBox.getSelectedIndex() : 3;
 		int targetPastIndex = 3 - periodIdx;
-		
+
 		String rawSelected = (periodComboBox != null) ? (String) periodComboBox.getSelectedItem() : "1달 전과 비교";
 		String cleanPastLabel = rawSelected.split("과")[0].trim();
-		
+
 		for (String category : categories) {
-			int gameId = getGameIdByCategory(category);
-			List<Integer> weekly = fetchWeeklyScores(seniorId, gameId);
+			// 🌟 statsService의 검증된 매핑/쿼리 사용
+			List<Integer> weekly = statsService.getWeeklyScoresByCategory(seniorId, category);
 
 			int past = weekly.get(targetPastIndex);
 
@@ -601,7 +560,7 @@ public class PersonalStatsPanel extends JPanel {
 		List<Integer> radarRecent = new ArrayList<>();
 		List<Integer> radarPast = new ArrayList<>();
 		for (int i = 0; i < 6; i++) {
-			radarRecent.add(Math.max(20, newRecentScores.get(i))); 
+			radarRecent.add(Math.max(20, newRecentScores.get(i)));
 			radarPast.add(Math.max(20, newPastScores.get(i)));
 		}
 		radarChartPanel.setScores(radarRecent, radarPast, cleanPastLabel);
