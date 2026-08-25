@@ -1,50 +1,86 @@
 package view;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
+import model.Elder;
+import service.CertificateService;
+import service.MemberService;
 
+import java.awt.Desktop;
+import java.io.File;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.List;
+
+/**
+ * S-06 자랑하기 화면
+ * - 왼쪽: 실제 등록된 회원(활성/비활성) 목록
+ * - 오른쪽: 선택한 회원의 상장(인증서) 미리보기
+ */
 public class ShowOffPanel extends JPanel {
 
-    public ShowOffPanel(MainFrame mainFrame) {
-        // 전체 패널 설정 (좌우 배치를 위해 BorderLayout 사용)
-        setLayout(new BorderLayout());
-        setBackground(new Color(245, 242, 235)); // 배경색 (이미지와 유사한 연한 베이지톤)
-        setBorder(new EmptyBorder(20, 20, 20, 20));
+    private final MemberService memberService = new MemberService();
+    private final CertificateService certificateService = new CertificateService();
 
-        // 1. 좌측: 사용자 목록 영역 (JList 또는 커스텀 패널 활용)
-        JPanel leftPanel = createLeftPanel();
+    private final DefaultListModel<Elder> memberModel = new DefaultListModel<>();
+    private final JList<Elder> memberList = new JList<>(memberModel);
 
-        // 2. 우측: 자랑하기 타이틀 및 상자(카드) 영역
-        JPanel rightPanel = createRightPanel();
+    private JLabel infoLabel;
+    private Elder selectedElder;
 
-        // 좌우 영역을 감싸는 분할 패널
-        JPanel centerContainer = new JPanel(new GridLayout(1, 2, 30, 0));
-        centerContainer.setOpaque(false);
-        centerContainer.add(leftPanel);
-        centerContainer.add(rightPanel);
-
-        add(centerContainer, BorderLayout.CENTER);
+    private int currentAdminId() {
+        Integer id = SessionContext.getInstance().getCurrentAdminId();
+        return id != null ? id : 1;
     }
 
-    // 좌측 목록 패널 생성
+    public ShowOffPanel(MainFrame mainFrame) {
+        setLayout(new GridBagLayout()); // 카드를 화면 중앙에 배치
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        card.setLayout(new BorderLayout(50, 0));
+        card.setBorder(BorderFactory.createEmptyBorder(32, 60, 32, 60));
+
+        card.add(createLeftPanel(), BorderLayout.WEST);
+        card.add(createRightPanel(), BorderLayout.CENTER);
+
+        add(card);
+        reloadMemberList();
+    }
+
+    // 좌측 회원 목록 패널 (실제 DB 데이터)
     private JPanel createLeftPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createLineBorder(new Color(210, 210, 210)));
+        JPanel outer = new JPanel(new BorderLayout());
+        outer.setOpaque(false);
 
-        // 임시 리스트 데이터 (활성 / 비활성)
-        String[] data = {"-----------활성-----------", "이순자", " ", "-----------비활성-----------", "정덕배"};
-        JList<String> list = new JList<>(data);
-        list.setFont(new Font("SansSerif", Font.BOLD, 14));
-        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.setSelectedIndex(1); // '이순자' 기본 선택 느낌
+        JLabel title = new JLabel("회원 목록", SwingConstants.CENTER);
+        title.setFont(ThemeManager.titleFont(22));
+        title.setForeground(ThemeManager.MAIN_GREEN);
+        outer.add(title, BorderLayout.NORTH);
 
-        JScrollPane scrollPane = new JScrollPane(list);
+        ThemeManager.RoundedPanel listCard = new ThemeManager.RoundedPanel(
+                Color.WHITE, new Color(210, 210, 210), 1, ThemeManager.ARC_MID);
+        listCard.setLayout(new BorderLayout());
+        listCard.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        memberList.setFont(ThemeManager.bodyFont(22));
+        memberList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        memberList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && memberList.getSelectedValue() != null) {
+                onMemberSelected(memberList.getSelectedValue());
+            }
+        });
+
+        JScrollPane scrollPane = new JScrollPane(memberList);
         scrollPane.setBorder(null);
+        scrollPane.setOpaque(false);
+        scrollPane.getViewport().setOpaque(false);
+        scrollPane.setPreferredSize(new Dimension(380, 520));
 
-        panel.add(scrollPane, BorderLayout.CENTER);
-        return panel;
+        listCard.add(scrollPane, BorderLayout.CENTER);
+        outer.add(listCard, BorderLayout.CENTER);
+        return outer;
     }
 
     // 우측 콘텐츠 패널 생성
@@ -53,44 +89,38 @@ public class ShowOffPanel extends JPanel {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
 
-        // 상단 타이틀
         JLabel titleLabel = new JLabel("자랑하기");
-        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        titleLabel.setFont(ThemeManager.titleFont(38));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // 상장 생성 버튼
-        JButton createBtn = new JButton("상장 생성");
-        createBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
-        createBtn.setForeground(new Color(34, 112, 63));
-        createBtn.setBackground(new Color(230, 245, 235));
-        createBtn.setFocusPainted(false);
+        ThemeManager.RoundedButton createBtn = new ThemeManager.RoundedButton(
+                "상장 생성", ThemeManager.MAIN_GREEN, Color.WHITE);
+        createBtn.setFont(ThemeManager.titleFont(20));
         createBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        createBtn.setMaximumSize(new Dimension(120, 35));
+        createBtn.addActionListener(e -> onCreateCertificateClicked());
 
-        // 인증서(상장) 카드 미리보기 패널
-        JPanel cardPanel = new JPanel();
+        // 인증서(상장) 카드 미리보기 패널 - 둥근 모서리
+        ThemeManager.RoundedPanel cardPanel = new ThemeManager.RoundedPanel(
+                Color.WHITE, new Color(180, 180, 180), 2, ThemeManager.ARC_MID);
         cardPanel.setLayout(new BoxLayout(cardPanel, BoxLayout.Y_AXIS));
-        cardPanel.setBackground(Color.WHITE);
-        cardPanel.setBorder(BorderFactory.createLineBorder(new Color(100, 100, 100)));
-        cardPanel.setMaximumSize(new Dimension(280, 340));
+        cardPanel.setMaximumSize(new Dimension(380, 460));
+        cardPanel.setPreferredSize(new Dimension(380, 460));
         cardPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // 카드 내부 내용 (이미지 및 텍스트 렌더링 영역)
-        JLabel imgPlaceholder = new JLabel("👑 (할머니 캐릭터 이미지)", JLabel.CENTER);
-        imgPlaceholder.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        JLabel imgPlaceholder = new JLabel("👑", JLabel.CENTER);
+        imgPlaceholder.setFont(new Font("SansSerif", Font.PLAIN, 64));
         imgPlaceholder.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel infoLabel = new JLabel("<html><div style='text-align: center;'>20대 청춘 두뇌!<br>인지등급 A급<br><b>이순자님</b></div></html>");
-        infoLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        infoLabel = new JLabel(buildInfoHtml(null), SwingConstants.CENTER);
+        infoLabel.setFont(ThemeManager.titleFont(20));
         infoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        cardPanel.add(Box.createVerticalStrut(20));
+        cardPanel.add(Box.createVerticalStrut(30));
         cardPanel.add(imgPlaceholder);
         cardPanel.add(Box.createVerticalStrut(20));
         cardPanel.add(infoLabel);
-        cardPanel.add(Box.createVerticalStrut(20));
+        cardPanel.add(Box.createVerticalStrut(30));
 
-        // 전체 우측 패널에 컴포넌트 조립
         panel.add(titleLabel);
         panel.add(Box.createVerticalStrut(15));
         panel.add(createBtn);
@@ -98,5 +128,49 @@ public class ShowOffPanel extends JPanel {
         panel.add(cardPanel);
 
         return panel;
+    }
+
+    private String buildInfoHtml(Elder elder) {
+        String name = (elder != null) ? elder.getDisplayName() : "회원을 선택해주세요";
+        return "<html><div style='text-align: center;'>20대 청춘 두뇌!<br>인지등급 A급<br><b>"
+                + name + (elder != null ? "님" : "") + "</b></div></html>";
+    }
+
+    private void onMemberSelected(Elder elder) {
+        selectedElder = elder;
+        infoLabel.setText(buildInfoHtml(elder));
+    }
+
+    private void onCreateCertificateClicked() {
+        if (selectedElder == null) {
+            JOptionPane.showMessageDialog(this, "상장을 생성할 회원을 목록에서 먼저 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            // 🌟 통계 기능 완성되면 여기서 실제 등급 텍스트를 계산해서 넘기면 됨 (지금은 예시 문구)
+            File certFile = certificateService.generateCertificate(selectedElder, null);
+            int open = JOptionPane.showConfirmDialog(this,
+                    "상장이 생성되었습니다.\n" + certFile.getAbsolutePath() + "\n\n지금 열어볼까요?",
+                    "상장 생성 완료", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
+            if (open == JOptionPane.YES_OPTION && Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(certFile);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "상장 생성 중 오류가 발생했습니다.\n" + ex.getMessage(),
+                    "오류", JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
+        }
+    }
+
+    private void reloadMemberList() {
+        memberModel.clear();
+        List<Elder> active = memberService.getActiveMembers(currentAdminId());
+        List<Elder> inactive = memberService.getInactiveMembers(currentAdminId());
+        for (Elder e : active) memberModel.addElement(e);
+        for (Elder e : inactive) memberModel.addElement(e);
+
+        if (!memberModel.isEmpty()) {
+            memberList.setSelectedIndex(0);
+        }
     }
 }
