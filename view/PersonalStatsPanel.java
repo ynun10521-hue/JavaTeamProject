@@ -599,7 +599,7 @@ public class PersonalStatsPanel extends JPanel {
 			}
 		}
 
-		refreshLineChart(); // 🌟 왼쪽 꺾은선 그래프도 함께 갱신!
+		refreshLineChart(); //  왼쪽 꺾은선 그래프도 함께 갱신!
 		revalidate();
 		repaint();
 	}
