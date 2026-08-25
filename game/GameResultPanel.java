@@ -4,6 +4,7 @@ import view.ThemeManager;
 
 import javax.swing.*;
 import java.awt.*;
+import java.sql.*;
 
 import static view.ThemeManager.*;
 
@@ -89,5 +90,52 @@ public class GameResultPanel extends JPanel {
         }
 
         return new GameResultPanel(badgeText, score, record, listener);
+    }
+
+    public static int getBestScore(String gameType, int difficulty) {
+        int gameId = convertGameTypeToId(gameType);
+
+        if (gameId == -1) {
+            return 0;
+        }
+
+        int bestScore = 0;
+        String sql = "SELECT MAX(converted_score) FROM play_record WHERE game_id = ? AND difficulty = ?";
+
+        try (Connection conn = dao.DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, gameId);
+            pstmt.setInt(2, difficulty+1);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    bestScore = rs.getInt(1); // MAX(score) 결과값 가져오기
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return bestScore;
+    }
+
+    private static int convertGameTypeToId(String gameType) {
+        switch (gameType.toLowerCase()) {
+            case "focus":
+                return 2;
+            case "memory":
+                return 3;
+            case "word":
+                return 4;
+            case "picture":
+                return 1;
+            case "flag":
+                return 5;
+            case "change":
+                return 6;
+            default:
+                return -1;
+        }
     }
 }

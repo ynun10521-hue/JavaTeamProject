@@ -375,7 +375,7 @@ public class ThemeManager {
             g2.setFont(new Font("맑은 고딕", Font.BOLD, 30));
             g2.setColor(TEXT_DARK);
             drawLabel(g2, "점수", 0, row1Y);
-            drawLabel(g2, "신기록", 0, row2Y);
+            drawLabel(g2, "최고기록", 0, row2Y);
 
             drawBarRow(g2, scoreVal, chartStartX, row1Y, chartMaxWidth, axisX);
             drawBarRow(g2, recordVal, chartStartX, row2Y, chartMaxWidth, axisX);

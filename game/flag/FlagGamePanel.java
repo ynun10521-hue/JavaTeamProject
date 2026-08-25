@@ -38,6 +38,7 @@ public class FlagGamePanel extends JPanel {
 
     // ================= 게임 제어 및 타이머 관련 변수 =================
     private Timer gameLoopTimer;
+    private int playTimeSeconds;
 
     private enum GamePhase {
         IDLE,
@@ -49,8 +50,10 @@ public class FlagGamePanel extends JPanel {
 
     private int stepIndex = 0;
     private int score = 100;
+    private int goodCount = 0;
     private int missCount = 0;
     private int roundCount = 0;
+    private long startTime;
 
     private final int MAX_ROUNDS = 10;
     private int gameSpeed = 0;
@@ -132,7 +135,9 @@ public class FlagGamePanel extends JPanel {
         this.selectedIdx = difficulty;
         score = 100;
         missCount = 0;
+        goodCount = 0;
         roundCount = 0;
+        startTime = System.currentTimeMillis();
 
         switch (difficulty) {
             case 0:
@@ -363,6 +368,7 @@ public class FlagGamePanel extends JPanel {
                 if (isCorrect) {
                     lblFeedback.setForeground(new Color(46, 204, 113));
                     lblFeedback.setText("정답!");
+                    goodCount++;
                 } else {
                     lblFeedback.setForeground(Color.RED);
                     lblFeedback.setText("오답!");
@@ -427,15 +433,52 @@ public class FlagGamePanel extends JPanel {
         }
     }
 
+    private void saveScoreToDB(int rawScore, int convertedScore) {
+
+        model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
+        if (currentElder == null || currentElder.getSeniorId() == null) {
+            System.out.println("선택된 어르신이 없어서 기록을 저장하지 않음");
+            return;
+        }
+
+        String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, "
+                + "error_count, base_score, final_score, converted_score, is_valid, played_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, currentElder.getSeniorId());
+            pstmt.setInt(2, 5);
+            pstmt.setInt(3, selectedIdx+1);
+            pstmt.setInt(4, playTimeSeconds);
+            pstmt.setInt(5, goodCount);
+            pstmt.setInt(6, missCount);
+            pstmt.setInt(7, rawScore);
+            pstmt.setInt(8, rawScore);
+            pstmt.setInt(9, convertedScore);
+
+            pstmt.executeUpdate();
+            System.out.println("점수 저장 성공!");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("점수 저장 실패: " + e.getMessage());
+        }
+    }
+
     private void endGame() {
         gameLoopTimer.stop();
         currentPhase = GamePhase.IDLE;
+        long endTime = System.currentTimeMillis();
+        playTimeSeconds = (int) (endTime - startTime) / 1000;
 
         int finalScore = Math.max(0, 100 - (missCount * 10));
-        int bestScore = 90;
+        saveScoreToDB(finalScore,finalScore);
 
         mainCard.removeAll();
         mainCard.setLayout(new GridBagLayout());
+
+        int bestScore = GameResultPanel.getBestScore("flag", selectedIdx);
 
         GameResultPanel gameResultPanel = GameResultPanel.createFor("flag", selectedIdx, finalScore, bestScore, new GameResultPanel.ResultActionListener() {
             @Override
