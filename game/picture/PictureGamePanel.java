@@ -345,7 +345,9 @@ public class PictureGamePanel extends JPanel {
 
 			pstmt.executeUpdate();
 			System.out.println("점수 저장 성공! (유효여부: " + isValid + ")");
-
+			if(isValid==0) {
+				System.out.println("⚠️ 게임 강제 이탈 - 무효 기록(is_Valid="+isValid+") 저장 완료!");
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			System.out.println("점수 저장 실패: " + e.getMessage());
