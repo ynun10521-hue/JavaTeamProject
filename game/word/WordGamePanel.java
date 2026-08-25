@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import game.SoundManager;
 
 import model.Difficulty;
 import view.ThemeManager;
@@ -447,6 +448,7 @@ public class WordGamePanel extends JPanel {
     }
 
     private void showCorrectFeedback() {
+    	SoundManager.playSound("correct.wav");
         feedbackLabel.setText("◯");
         feedbackLabel.setFont(new Font("SansSerif", Font.PLAIN, 400));
         feedbackLabel.setForeground(new Color(80, 221, 60));
@@ -466,6 +468,7 @@ public class WordGamePanel extends JPanel {
     }
 
     private void showWrongFeedback() {
+    	SoundManager.playSound("wrong.wav");
         feedbackLabel.setText("✕");
         feedbackLabel.setFont(new Font("SansSerif", Font.PLAIN, 450));
         feedbackLabel.setForeground(Color.RED);
@@ -528,6 +531,11 @@ public class WordGamePanel extends JPanel {
         isGameOver = true;
         if (gameTimer != null) gameTimer.stop();
 
+        if (correctCount == MAX_QUESTIONS) {
+            SoundManager.playSound("game_clear.wav"); // 퍼펙트 클리어!
+        } else {
+            SoundManager.playSound("game_over.wav"); // 게임 종료 (타임오버 또는 다 못 맞춤)
+        }
         // 기획하신 황금 밸런스 점수 공식 적용!
 
         // 1. 기본 점수 (정답 1개당 7점 = 10문제 다 맞추면 80점)

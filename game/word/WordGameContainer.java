@@ -11,6 +11,7 @@ import view.SessionContext;
 import model.Elder;
 import service.GameRecordService;
 import java.util.List;
+import game.SoundManager;
 
 public class WordGameContainer extends JPanel {
 	private MainFrame mainFrame;
@@ -96,6 +97,7 @@ public class WordGameContainer extends JPanel {
 
 			if (finalScore > realHighScore) {
 				realHighScore = finalScore;
+				SoundManager.playSound("highscore.wav");
 			}
 
 			// 랭킹 화면에서 돌아온 게 아닐 때(shouldSave == true)만 DB에 저장합니다!
