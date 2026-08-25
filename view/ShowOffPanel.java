@@ -3,6 +3,7 @@ package view;
 import model.Elder;
 import service.CertificateService;
 import service.MemberService;
+import service.StatsService;
 
 import java.awt.Desktop;
 import java.io.File;
@@ -20,6 +21,7 @@ public class ShowOffPanel extends JPanel {
 
     private final MemberService memberService = new MemberService();
     private final CertificateService certificateService = new CertificateService();
+    private final StatsService statsService = new StatsService();
 
     private final DefaultListModel<Elder> memberModel = new DefaultListModel<>();
     private final JList<Elder> memberList = new JList<>(memberModel);
@@ -130,10 +132,15 @@ public class ShowOffPanel extends JPanel {
         return panel;
     }
 
+    // 실제 통계 서비스에서 등급을 가져와 미리보기에도 반영
     private String buildInfoHtml(Elder elder) {
-        String name = (elder != null) ? elder.getDisplayName() : "회원을 선택해주세요";
-        return "<html><div style='text-align: center;'>20대 청춘 두뇌!<br>인지등급 A급<br><b>"
-                + name + (elder != null ? "님" : "") + "</b></div></html>";
+        if (elder == null) {
+            return "<html><div style='text-align: center;'>회원을 선택해주세요</div></html>";
+        }
+        String grade = statsService.getOverallGrade(statsService.getLatestScores(elder.getSeniorId()));
+        String gradeLine = "-".equals(grade) ? "아직 기록이 없습니다" : "인지등급 " + grade + "급";
+        return "<html><div style='text-align: center;'>20대 청춘 두뇌!<br>" + gradeLine + "<br><b>"
+                + elder.getDisplayName() + "님</b></div></html>";
     }
 
     private void onMemberSelected(Elder elder) {
@@ -147,8 +154,11 @@ public class ShowOffPanel extends JPanel {
             return;
         }
         try {
-            // 🌟 통계 기능 완성되면 여기서 실제 등급 텍스트를 계산해서 넘기면 됨 (지금은 예시 문구)
-            File certFile = certificateService.generateCertificate(selectedElder, null);
+            // 통계 서비스에서 종합등급 / 카테고리별 등급을 따로 계산해서 넘김
+            java.util.Map<String, Integer> latest = statsService.getLatestScores(selectedElder.getSeniorId());
+            String overallGrade = statsService.getOverallGrade(latest);
+            String categoryLine = statsService.buildCategoryGradeLine(latest);
+            File certFile = certificateService.generateCertificate(selectedElder, overallGrade, categoryLine);
             int open = JOptionPane.showConfirmDialog(this,
                     "상장이 생성되었습니다.\n" + certFile.getAbsolutePath() + "\n\n지금 열어볼까요?",
                     "상장 생성 완료", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
