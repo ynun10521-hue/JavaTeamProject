@@ -618,11 +618,20 @@ public class PersonalStatsPanel extends JPanel {
 				String status = "주의";
 				Color statusColor = Color.RED;
 
-				if (score >= 80) {
-					status = "좋음";
+				if (score >= 90) {
+					status = "최상";
 					statusColor = new Color(46, 117, 89);
-				} else if (score >= 60) {
+				} else if (score >= 80) {
+					status = "좋음";
+					statusColor = Color.BLACK;
+				} else if (score >= 70) {
 					status = "양호";
+					statusColor = Color.BLACK;
+				} else if (score >= 60) {
+					status = "보통";
+					statusColor = Color.BLACK;
+				} else if (score >= 50) {
+					status = "미흡";
 					statusColor = Color.BLACK;
 				}
 
