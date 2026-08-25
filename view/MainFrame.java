@@ -93,7 +93,8 @@ public class MainFrame extends JFrame {
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
-
+        PersonalStatsPanel personalstats = new PersonalStatsPanel(this);
+        
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
         registerScreen(adminDashboardPanel, "DASHBOARD");
@@ -108,6 +109,7 @@ public class MainFrame extends JFrame {
         registerScreen(flagGamePanel, "FLAG_GAME");
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
         registerScreen(pictureIntroPanel, "PICTURE_INTRO");
+        registerScreen(personalstats, "PERSONAL_STATS");
 
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);

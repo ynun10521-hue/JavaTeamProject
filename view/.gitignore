@@ -37,3 +37,5 @@
 >>>>>>> branch 'main' of https://github.com/ynun10521-hue/JavaTeamProject.git
 /ProfileSelectPanel$ScrollableWrapper.class
 /AdminLoginPanel$1.class
+/PersonalStatsPanel$LineChartPanel.class
+/PersonalStatsPanel$RadarChartPanel.class
