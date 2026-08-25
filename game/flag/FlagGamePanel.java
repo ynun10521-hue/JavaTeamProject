@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Random;
 
+import dao.GameRecordDao;
 import game.GameDifficultyPanel;
 import game.GameIntroPanel;
 import game.GameResultPanel;
@@ -553,6 +554,7 @@ public class FlagGamePanel extends JPanel {
         currentPhase = GamePhase.IDLE;
         long endTime = System.currentTimeMillis();
         playTimeSeconds = (int) (endTime - startTime) / 1000;
+
 
         int finalScore = Math.max(0, 100 - (missCount * 10));
         saveScoreToDB(finalScore,finalScore);

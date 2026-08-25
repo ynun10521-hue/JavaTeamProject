@@ -48,7 +48,7 @@ public class GameRecord implements Serializable {
         return seniorId;
     }
  
-    public void setElderId(Integer seniorId) {
+    public void setSeniorId(Integer seniorId) {
         this.seniorId = seniorId;
     }
  

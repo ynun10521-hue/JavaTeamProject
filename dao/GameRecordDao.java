@@ -20,8 +20,76 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 		return item.getRecordId();
 	}
 
-	public List<GameRecord> findByElder(Integer seniorId) {
+	/*public List<GameRecord> findByElder(Integer seniorId) {
 		return findAll().stream().filter(r -> seniorId.equals(r.getSeniorId())).collect(Collectors.toList());
+	}*/
+
+	public List<GameRecord> findByElder(Integer seniorId) {
+		List<GameRecord> records = new ArrayList<>();
+		// play_record 테이블에서 해당 어르신의 기록을 조회 (최신순)
+		String sql = "SELECT * FROM play_record WHERE senior_id = ? ORDER BY played_at DESC";
+
+		try (Connection conn = DBUtil.getConnection();
+		     PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+			pstmt.setInt(1, seniorId);
+
+			try (ResultSet rs = pstmt.executeQuery()) {
+				while (rs.next()) {
+					GameRecord record = new GameRecord();
+
+					// 1. 기본 필드 매핑
+					int recordDbId = rs.getInt("record_id"); // PK가 숫자라면
+					record.setRecordId(String.valueOf(recordDbId));
+					record.setSeniorId(rs.getInt("senior_id"));
+
+					// 2. 점수 매핑 (final_score나 score 컬럼명에 맞게 조정)
+					int score = rs.getInt("final_score");
+					record.setScore(score);
+
+					// 3. 플레이 시간 (LocalDateTime 변환)
+					java.sql.Timestamp playedAt = rs.getTimestamp("played_at");
+					if (playedAt != null) {
+						record.setPlayDateTime(playedAt.toLocalDateTime());
+					}
+
+					// 4. game_id를 GameType으로 변환 (숫자 -> Enum 매핑)
+					int gameId = rs.getInt("game_id");
+					record.setGameType(parseGameType(gameId));
+
+					// 5. difficulty (숫자 -> Difficulty Enum 또는 정수형 변환)
+					int diffValue = rs.getInt("difficulty");
+					record.setDifficulty(parseDifficulty(diffValue));
+
+					records.add(record);
+				}
+			}
+		} catch (SQLException e) {
+			System.err.println("[GameRecordDao] findByElder DB 조회 실패: " + e.getMessage());
+		}
+
+		return records;
+	}
+
+	// game_id 숫자를 GameType Enum으로 변환해주는 헬퍼 메서드
+	private model.GameType parseGameType(int gameId) {
+		return switch (gameId) {
+			case 1 -> model.GameType.FOCUS_TARGET;
+			case 2 -> model.GameType.MART_SHOPPING;
+			case 3 -> model.GameType.WORD_MATCH;
+			case 4 -> model.GameType.CARD_MATCH;
+			case 5 -> model.GameType.FLAG_GAME;
+			case 6 -> model.GameType.CHANGE_GIVING;
+			default -> null;
+		};
+	}
+
+	// 난이도 숫자를 Difficulty Enum으로 변환해주는 헬퍼 메서드 (Difficulty 구조에 맞게 조절 가능)
+	private model.Difficulty parseDifficulty(int diffValue) {
+		if (diffValue >= 0 && diffValue < model.Difficulty.values().length) {
+			return model.Difficulty.values()[diffValue];
+		}
+		return null;
 	}
 
 	// 1. 명예의 전당 랭킹 조회 (SELECT)
@@ -116,4 +184,23 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 			System.err.println("[GameRecordDao] DB 기록 저장 실패: " + e.getMessage());
 		}
 	}
+
+	// 🌟 DB에서 특정 게임 기록 삭제
+	public void delete(int recordId) {
+		String sql = "DELETE FROM play_record WHERE record_id = ?";
+
+		try (Connection conn = DBUtil.getConnection();
+		     PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+			pstmt.setInt(1, recordId);
+			int rows = pstmt.executeUpdate();
+
+			if (rows > 0) {
+				System.out.println("[GameRecordDao] DB 기록 삭제 완료! (ID: " + recordId + ")");
+			}
+		} catch (SQLException e) {
+			System.err.println("[GameRecordDao] DB 기록 삭제 실패: " + e.getMessage());
+		}
+	}
+
 }

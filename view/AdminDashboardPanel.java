@@ -63,7 +63,7 @@ public class AdminDashboardPanel extends JPanel {
                     break;
                 case "기록 관리":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("MEMBER_MANAGE");
+                        mainFrame.showScreen("GAME_RECORD");
                     });
                     break;
                 case "통계 확인":

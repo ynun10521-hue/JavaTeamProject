@@ -43,7 +43,12 @@ public class GameRecordService {
 
 	// 기록 삭제 (관리자가 이상치 기록 보정할 때 사용)
 	public void deleteRecord(String recordId) {
-		gameRecordDao.delete(recordId);
+		try {
+			int id = Integer.parseInt(recordId);
+			gameRecordDao.delete(id); // 🌟 이 부분이 반드시 있어야 DAO의 DB 삭제 쿼리가 실행됩니다!
+		} catch (NumberFormatException e) {
+			System.err.println("[GameRecordService] 기록 ID 형식이 올바르지 않습니다: " + recordId);
+		}
 	}
 
 	// [신규 추가] 명예의 전당 랭킹 데이터 가져오기!
