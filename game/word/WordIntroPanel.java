@@ -22,7 +22,7 @@ public class WordIntroPanel extends JPanel {
 
         // 1. 타이틀 영역
         gbc.insets = new Insets(0, 0, 80, 0); 
-        JLabel titleLabel = new JLabel("언어 능력 | 낱말 맞추기 📝"); 
+        JLabel titleLabel = new JLabel("언어 능력 | 낱말 맞추기"); 
         titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 55));
         titleLabel.setForeground(ThemeManager.TEXT_DARK);
         add(titleLabel, gbc);
