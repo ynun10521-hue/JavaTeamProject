@@ -20,6 +20,7 @@ public class ChangeGamePanel extends JPanel {
 	private JPanel container;
 	private String difficulty;
 	private ChangeCashPanel changeCashPanel;
+	private ChangeResultPanel resultPanel;
 	private MainFrame mainFrame;
 	
 	public ChangeGamePanel(MainFrame mainFrame) {
@@ -36,13 +37,13 @@ public class ChangeGamePanel extends JPanel {
         ChangeStartPanel startPanel = new ChangeStartPanel(this);
         ChangeDifficultyPanel difficultyPanel = new ChangeDifficultyPanel(this);
         changeCashPanel = new ChangeCashPanel(this);
-        ChangeResultPanel resultPanel = new ChangeResultPanel(this);
+        resultPanel = new ChangeResultPanel(this);
 
         // 화면 등록
         container.add(new ChangeStartPanel(this), "START");
         container.add(new ChangeDifficultyPanel(this), "DIFFICULTY");
         container.add(changeCashPanel, "CASH");
-        container.add(new ChangeResultPanel(this), "RESULT");
+        container.add(resultPanel, "RESULT");
         add(container, BorderLayout.CENTER);
         
         // 처음 들어왔을 때 인트로 화면
@@ -57,6 +58,11 @@ public class ChangeGamePanel extends JPanel {
     public void startCashScreen() {
         changeCashPanel.startGame();
         showScreen("CASH");
+    }
+    
+    public void showResultScreen() {
+        resultPanel.showResult();
+        showScreen("RESULT");
     }
     
     //초기화면값을 기준으로 크기에 따라 같이 조정
@@ -77,12 +83,23 @@ public class ChangeGamePanel extends JPanel {
         return difficulty;
     }
     
+    public int getScore() {
+        return changeCashPanel.getScore();
+    }
+
+    public int getCorrectCount() {
+        return changeCashPanel.getCorrectCount();
+    }
+
+    public int getTotalPlayTimeSec() {
+        return changeCashPanel.getTotalPlayTimeSec();
+    }
+    
 	public static void main(String[] args) {
 		
 		JFrame frame = new JFrame("거스름돈 게임 테스트");
 	    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-	    frame.setSize(900, 600);
-	    frame.setLocationRelativeTo(null);
+	    frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
 	    // 임시 테스트 화면
 	    frame.add(new ChangeGamePanel(null));
