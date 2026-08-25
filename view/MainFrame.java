@@ -46,8 +46,7 @@ public class MainFrame extends JFrame {
 
     private static final java.util.Set<String> GAME_SCREENS = java.util.Set.of(
             "FOCUS_GAME", "MEMORY_GAME", "WORD_GAME", "DIFFICULTY", "GAME_SCREEN", "FLAG_GAME", "CHANGE_GAME",
-            "FLAG_DIFFICULTY", "FOCUS_DIFFICULTY", "MEMORY_DIFFICULTY", "CHANGE_DIFFICULTY"
-    );
+            "FLAG_DIFFICULTY", "FOCUS_DIFFICULTY", "MEMORY_DIFFICULTY","PICTURE_INTRO", "CHANGE_DIFFICULTY");
 
     Color mainGreen = new Color(46, 117, 89);
     Color creamBg = new Color(250, 248, 242);
@@ -379,7 +378,6 @@ public class MainFrame extends JFrame {
 
     public void startPictureGame(String difficulty) {
         this.currentGameType = "PICTURE";
-        // 수정됨: PictureGamePanel에 this(MainFrame) 추가
         PictureGamePanel gamePanel = new PictureGamePanel(this, difficulty);
         registerScreen(gamePanel, "GAME_SCREEN");
         showScreen("GAME_SCREEN");
