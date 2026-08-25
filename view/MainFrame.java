@@ -87,6 +87,7 @@ public class MainFrame extends JFrame {
         ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
         MemberManagePanel memberManagePanel = new MemberManagePanel(this);
+        GuardianManagePanel guardianManagePanel = new GuardianManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
         MemoryPanel memoryPanel = new MemoryPanel(this);
         ChangeGamePanel changeGamePanel = new ChangeGamePanel(this);
@@ -102,6 +103,7 @@ public class MainFrame extends JFrame {
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
         registerScreen(memberManagePanel, "MEMBER_MANAGE");
+        registerScreen(guardianManagePanel, "GUARDIAN_MANAGE");
         registerScreen(showOffPanel, "SHOW_OFF");
         registerScreen(memoryPanel, "MEMORY_GAME");
         registerScreen(changeGamePanel, "CHANGE_GAME");
@@ -199,7 +201,7 @@ public class MainFrame extends JFrame {
         sidebar.add(Box.createVerticalStrut(15));
 
         String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", null, null, null, "SHOW_OFF"};
+        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", null, null, "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
