@@ -15,11 +15,13 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import game.change.ChangeDifficultyPanel;
 import game.change.ChangeGamePanel;
 import game.flag.FlagGamePanel;
 import game.focus.FocusPanel;
 import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
+import game.memory.DifficultyPanel;
 import game.memory.MemoryPanel;
 import game.word.WordGameContainer;
 import game.picture.PictureIntroPanel;
@@ -38,12 +40,13 @@ public class MainFrame extends JFrame {
 
     private static final int SIDEBAR_WIDTH = 180;
     private static final int SIDEBAR_HEIGHT = 460;
+    private static final int TOPBAR_Y = 5;
+    private static final int BTN_RIGHT_MARGIN = 75;
     private static final java.util.Set<String> SCREENS_WITHOUT_SIDEBAR = java.util.Set.of("ADMIN_LOGIN");
 
     private static final java.util.Set<String> GAME_SCREENS = java.util.Set.of(
             "FOCUS_GAME", "MEMORY_GAME", "WORD_GAME", "DIFFICULTY", "GAME_SCREEN", "FLAG_GAME", "CHANGE_GAME",
-            "FLAG_DIFFICULTY", "FOCUS_DIFFICULTY"
-    );
+            "FLAG_DIFFICULTY", "FOCUS_DIFFICULTY", "MEMORY_DIFFICULTY","PICTURE_INTRO", "CHANGE_DIFFICULTY");
 
     Color mainGreen = new Color(46, 117, 89);
     Color creamBg = new Color(250, 248, 242);
@@ -77,22 +80,21 @@ public class MainFrame extends JFrame {
         screenContainer.setBackground(creamBg);
 
         // 1. 패널 객체 생성
-        // 관리자 화면
         AdminLoginPanel adminLoginPanel = new AdminLoginPanel(this);
         AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
-        ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
-        MemberManagePanel memberManagePanel = new MemberManagePanel(this);
-        ShowOffPanel showOffPanel = new ShowOffPanel(this);
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
-
-        // 게임 화면
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
+        ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
+        MemberManagePanel memberManagePanel = new MemberManagePanel(this);
+        GuardianManagePanel guardianManagePanel = new GuardianManagePanel(this);
+        ShowOffPanel showOffPanel = new ShowOffPanel(this);
         MemoryPanel memoryPanel = new MemoryPanel(this);
         ChangeGamePanel changeGamePanel = new ChangeGamePanel(this, false);
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
+        PersonalStatsPanel personalstats = new PersonalStatsPanel(this);
 
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -102,12 +104,14 @@ public class MainFrame extends JFrame {
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
         registerScreen(memberManagePanel, "MEMBER_MANAGE");
+        registerScreen(guardianManagePanel, "GUARDIAN_MANAGE");
         registerScreen(showOffPanel, "SHOW_OFF");
         registerScreen(memoryPanel, "MEMORY_GAME");
         registerScreen(changeGamePanel, "CHANGE_GAME");
         registerScreen(flagGamePanel, "FLAG_GAME");
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
         registerScreen(pictureIntroPanel, "PICTURE_INTRO");
+        registerScreen(personalstats, "PERSONAL_STATS");
 
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);
@@ -122,15 +126,15 @@ public class MainFrame extends JFrame {
         hamburgerBtn.setFocusPainted(false);
         hamburgerBtn.setFont(new Font("맑은 고딕", Font.BOLD, 30));
         hamburgerBtn.setForeground(mainGreen);
-        hamburgerBtn.setBounds(900 - 65, 15, 50, 50);
+        hamburgerBtn.setBounds(900 - BTN_RIGHT_MARGIN, TOPBAR_Y, 50, 50);
         rootLayers.add(hamburgerBtn, Integer.valueOf(2));
 
         sidebarPanel = buildSidebar();
-        sidebarPanel.setBounds(900, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        sidebarPanel.setBounds(900, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
         rootLayers.add(sidebarPanel, Integer.valueOf(3));
 
         gameSidebarPanel = buildGameSidebar();
-        gameSidebarPanel.setBounds(900, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        gameSidebarPanel.setBounds(900, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
         rootLayers.add(gameSidebarPanel, Integer.valueOf(3));
 
         hamburgerBtn.addActionListener(e -> toggleSidebar());
@@ -174,14 +178,14 @@ public class MainFrame extends JFrame {
         screenContainer.revalidate();
         screenContainer.repaint();
 
-        int btnX = sidebarOpen ? (w - SIDEBAR_WIDTH - 55) : (w - 65);
-        hamburgerBtn.setBounds(btnX, 15, 50, 50);
+        int btnX = sidebarOpen ? (w - SIDEBAR_WIDTH - BTN_RIGHT_MARGIN + 10) : (w - BTN_RIGHT_MARGIN);
+        hamburgerBtn.setBounds(btnX, TOPBAR_Y, 50, 50);
 
-        sidebarPanel.setBounds(w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
-        gameSidebarPanel.setBounds(w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        sidebarPanel.setBounds(w, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        gameSidebarPanel.setBounds(w, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
 
         JPanel activeSidebar = getActiveSidebar();
-        activeSidebar.setBounds(sidebarOpen ? w - SIDEBAR_WIDTH : w, 15, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
+        activeSidebar.setBounds(sidebarOpen ? w - SIDEBAR_WIDTH : w, TOPBAR_Y, SIDEBAR_WIDTH, SIDEBAR_HEIGHT);
 
         rootLayers.repaint();
     }
@@ -199,7 +203,7 @@ public class MainFrame extends JFrame {
         sidebar.add(Box.createVerticalStrut(15));
 
         String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", null, null, null, "SHOW_OFF"};
+        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", null, "PERSONAL_STATS", "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
@@ -307,6 +311,18 @@ public class MainFrame extends JFrame {
                 registerScreen(newFocusDifficulty.getPanel(), "FOCUS_DIFFICULTY");
                 showScreen("FOCUS_DIFFICULTY");
                 break;
+            case "MEMORY":
+                MemoryPanel newMemoryPanel = new MemoryPanel(this);
+                DifficultyPanel newMemoryDifficulty = new DifficultyPanel(newMemoryPanel);
+                registerScreen(newMemoryDifficulty, "MEMORY_DIFFICULTY");
+                showScreen("MEMORY_DIFFICULTY");
+                break;
+            case "WORD":
+                WordGameContainer newWordContainer = new WordGameContainer(this);
+                newWordContainer.showDifficultyScreen(); // 인트로 스킵하고 바로 난이도 화면 세팅!
+                registerScreen(newWordContainer, "WORD_GAME");
+                showScreen("WORD_GAME");
+                break;
             case ("CHANGE"):
                 ChangeGamePanel newChangeDifficulty = new ChangeGamePanel(this, true);
                 registerScreen(newChangeDifficulty, "CHANGE_DIFFICULTY");
@@ -367,7 +383,6 @@ public class MainFrame extends JFrame {
 
     public void startPictureGame(String difficulty) {
         this.currentGameType = "PICTURE";
-        // 수정됨: PictureGamePanel에 this(MainFrame) 추가
         PictureGamePanel gamePanel = new PictureGamePanel(this, difficulty);
         registerScreen(gamePanel, "GAME_SCREEN");
         showScreen("GAME_SCREEN");
@@ -382,7 +397,7 @@ public class MainFrame extends JFrame {
 
         if ("FOCUS_GAME".equals(screenId) || "FOCUS_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "FOCUS";
-        } else if ("MEMORY_GAME".equals(screenId)) {
+        }  else if ("MEMORY_GAME".equals(screenId) || "MEMORY_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "MEMORY";
         } else if ("WORD_GAME".equals(screenId)) {
             this.currentGameType = "WORD";
@@ -390,7 +405,7 @@ public class MainFrame extends JFrame {
             this.currentGameType = "PICTURE";
         } else if ("FLAG_GAME".equals(screenId) || "FLAG_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "FLAG";
-        } else if ("CHANGE_GAME".equals(screenId)) {
+        } else if ("CHANGE_GAME".equals(screenId) || "CHANGE_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "CHANGE";
         }
 

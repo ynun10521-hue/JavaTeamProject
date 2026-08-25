@@ -44,7 +44,7 @@ public class AdminDashboardPanel extends JPanel {
             label.setForeground(ThemeManager.TEXT_DARK);
             button.add(label, BorderLayout.CENTER);
 
-            // 🌟 꼬여있던 switch문과 괄호 완벽 정리!
+            // 꼬여있던 switch문과 괄호 완벽 정리!
             switch (title) {
                 case "프로필 선택":
                     button.addActionListener(e -> {
@@ -58,7 +58,7 @@ public class AdminDashboardPanel extends JPanel {
                     break;
                 case "보호자 등록":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("MEMBER_MANAGE");
+                        mainFrame.showScreen("GUARDIAN_MANAGE");
                     });
                     break;
                 case "기록 관리":
@@ -68,7 +68,7 @@ public class AdminDashboardPanel extends JPanel {
                     break;
                 case "통계 확인":
                     button.addActionListener(e -> {
-                        mainFrame.showScreen("MEMBER_MANAGE");
+                        mainFrame.showScreen("PERSONAL_STATS");
                     });
                     break;
                 case "자랑하기":

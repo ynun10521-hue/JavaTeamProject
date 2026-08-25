@@ -2,3 +2,6 @@
 /AuthService$LoginException.class
 /GameRecordService.class
 /MemberService.class
+/GuardianService.class
+/CertificateService.class
+/StatsService.class

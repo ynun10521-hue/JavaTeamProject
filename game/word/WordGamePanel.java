@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import game.SoundManager;
 
 import model.Difficulty;
 import view.ThemeManager;
@@ -15,8 +16,8 @@ import view.ThemeManager;
 public class WordGamePanel extends JPanel {
 
     // 🌟 게임 종료 신호와 점수를 메인 화면으로 전달할 리스너
-    public interface WordGameListener {
-        void onGameOver(int score);
+	public interface WordGameListener {
+        void onGameOver(int score, int correctCount, int errorCount, int playTimeSec, boolean isValid);
     }
 
     private WordGameListener gameListener;
@@ -86,13 +87,35 @@ public class WordGamePanel extends JPanel {
         layeredPane.setPreferredSize(new Dimension(800, 600));
         add(layeredPane, BorderLayout.CENTER);
 
-        // --- 상단 타이머 및 진행도 UI 세팅 ---
-        infoPanel.add(progressLabel, BorderLayout.WEST);
-        infoPanel.add(timeLabel, BorderLayout.EAST);
-        infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        infoPanel.setBackground(Color.WHITE);
+     // --- 상단 타이머 및 진행도 UI 세팅 ---
+        infoPanel.removeAll(); // 기존 세팅 지우기
+        infoPanel.setLayout(new GridLayout(1, 3)); // 상단을 3등분으로 쪼개서 영역 분리!
+        
+        // 1. 왼쪽 구역 (33%): 현재 문제 진행도
+        JPanel leftBox = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        leftBox.setOpaque(false);
+        leftBox.add(progressLabel);
+        
+        // 2. 가운데 구역 (33%): 타이머 (화면 정중앙 고정 = 절대 안 겹치는 안전지대!)
+        JPanel centerBox = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        centerBox.setOpaque(false);
+        centerBox.add(timeLabel);
+        
+        // 3. 오른쪽 구역 (33%): 텅 빈 공간 (햄버거 메뉴와 사이드바가 덮을 수 있게 비워둠!)
+        JPanel rightBox = new JPanel(); 
+        rightBox.setOpaque(false);
+
+        // 조립하기
+        infoPanel.add(leftBox);
+        infoPanel.add(centerBox);
+        infoPanel.add(rightBox);
+
+        // 햄버거 버튼과 높이가 맞도록 위쪽 여백(25)을 주고 좌측 여백(40) 확보
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(25, 40, 10, 0));
+        infoPanel.setOpaque(false); // 배경 투명화
         timeLabel.setForeground(Color.RED);
 
+       
         // --- 배경색 세팅 ---
         Color lightYellowBg = ThemeManager.CREAM_BG;
         ((ThemeManager.RoundedPanel) mainPanel).setBg(lightYellowBg);
@@ -242,6 +265,20 @@ public class WordGamePanel extends JPanel {
 
     private void initGameTimer() {
         gameTimer = new Timer(1000, e -> {
+            
+            // [추가된 궁극의 좀비 킬러] 1초마다 화면에 잘 붙어있는지 생존 검사!
+            if (!isShowing()) {
+                gameTimer.stop(); // 화면에서 안 보이면 즉시 타이머 처형!
+                isGameOver = true;
+                if (gameListener != null) {
+                    int playedTime = 120 - timeLeft;
+                    // 강제 종료 신호(false) 발사! -> 컨테이너가 이걸 받고 DB에 0으로 저장함
+                    gameListener.onGameOver(0, correctCount, wrongCount, playedTime, false);
+                }
+                return; // 0초로 가는 걸 막기 위해 바로 여기서 멈춤
+            }
+
+            // --- 아래는 원래 있던 정상 카운트다운 로직 ---
             if (isGameOver) return;
             timeLeft--;
             timeLabel.setText("남은 시간: " + timeLeft + "초");
@@ -281,13 +318,13 @@ public class WordGamePanel extends JPanel {
             problemList.addAll(sajaPool.subList(0, 4));
         }
 
-        // 🌟 3. 추출된 10문제를 한 번 더 섞기 (출제 순서 랜덤화)
+        // 3. 추출된 10문제를 한 번 더 섞기 (출제 순서 랜덤화)
         Collections.shuffle(problemList);
 
         gameTimer.start();
         loadNextProblem();
     }
-
+    
     private void loadNextProblem() {
         if (currentQuestionIndex >= MAX_QUESTIONS) {
             endGame();
@@ -411,6 +448,7 @@ public class WordGamePanel extends JPanel {
     }
 
     private void showCorrectFeedback() {
+    	SoundManager.playSound("correct.wav");
         feedbackLabel.setText("◯");
         feedbackLabel.setFont(new Font("SansSerif", Font.PLAIN, 400));
         feedbackLabel.setForeground(new Color(80, 221, 60));
@@ -430,6 +468,7 @@ public class WordGamePanel extends JPanel {
     }
 
     private void showWrongFeedback() {
+    	SoundManager.playSound("wrong.wav");
         feedbackLabel.setText("✕");
         feedbackLabel.setFont(new Font("SansSerif", Font.PLAIN, 450));
         feedbackLabel.setForeground(Color.RED);
@@ -492,6 +531,11 @@ public class WordGamePanel extends JPanel {
         isGameOver = true;
         if (gameTimer != null) gameTimer.stop();
 
+        if (correctCount == MAX_QUESTIONS) {
+            SoundManager.playSound("game_clear.wav"); // 퍼펙트 클리어!
+        } else {
+            SoundManager.playSound("game_over.wav"); // 게임 종료 (타임오버 또는 다 못 맞춤)
+        }
         // 기획하신 황금 밸런스 점수 공식 적용!
 
         // 1. 기본 점수 (정답 1개당 7점 = 10문제 다 맞추면 80점)
@@ -518,8 +562,11 @@ public class WordGamePanel extends JPanel {
         finalScore = Math.min(100, Math.max(0, finalScore));
 
         if (gameListener != null) {
-            gameListener.onGameOver(finalScore);
+            int playedTime = 120 - timeLeft;
+            // 🌟 정상 종료이므로 마지막에 true를 전달!
+            gameListener.onGameOver(finalScore, correctCount, wrongCount, playedTime, true);
         }
+        
     }
 
     private void disableAllButtons(boolean disable) {
@@ -535,6 +582,5 @@ public class WordGamePanel extends JPanel {
             if (!answer.contains(pick)) { return pick; }
         }
     }
-
 
 }

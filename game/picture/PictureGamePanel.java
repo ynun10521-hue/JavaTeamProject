@@ -103,6 +103,15 @@ public class PictureGamePanel extends JPanel {
 		gameTimer = new Timer(1000, new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				
+				// [추가된 궁극의 좀비 킬러] 1초마다 화면에 잘 붙어있는지 생존 검사
+				if (!isShowing()) {
+					gameTimer.stop(); // 1. 타이머 즉시 처형
+					int playedTime = 120 - timeLeft;
+					saveScoreToDB(0, playedTime, 0); // 2. 점수 0점, 유효여부 0(무효)으로 강제 저장!
+					return; // 더 이상 밑으로 안 내려가게 방어
+				}
+
 				timeLeft--;
 
 				if (timeLeft < 0) {
@@ -273,15 +282,15 @@ public class PictureGamePanel extends JPanel {
 	private void handleTimeOver() {
 		card.setBg(originalBgColor);
 		int finalScore = calculateScore();
-		saveScoreToDB(finalScore, MAX_TIME); // 100초 다 씀
+		saveScoreToDB(finalScore, 120, 1); // 100초 다 씀
 		showResultScreen(finalScore, matchedPairs, 0, errorCount); // 결과창으로 이동
 	}
 
 	private void handleGameClear() {
 		card.setBg(originalBgColor);
 		int finalScore = calculateScore();
-		int playedTime = MAX_TIME - timeLeft;
-		saveScoreToDB(finalScore, playedTime);
+		int playedTime = 120 - timeLeft;
+		saveScoreToDB(finalScore, playedTime, 1);
 		showResultScreen(finalScore, matchedPairs, timeLeft, errorCount); // 결과창으로 이동
 	}
 
@@ -307,11 +316,12 @@ public class PictureGamePanel extends JPanel {
         mainFrame.showScreen("PICTURE_RESULT");
     }
 	
-	private void saveScoreToDB(int score, int playedTime) {
+	private void saveScoreToDB(int score, int playedTime, int isValid) {
 		model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
 		Integer seniorId = (currentElder != null) ? currentElder.getSeniorId() : 1;
 
-		String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, error_count, base_score, final_score, converted_score, is_valid, played_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+		// 쿼리문 VALUES의 10번째 값을 고정 1이 아니라 ?로 변경!
+		String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, error_count, base_score, final_score, converted_score, is_valid, played_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
 
 		try (java.sql.Connection conn = dao.DBUtil.getConnection();
 				java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -331,10 +341,13 @@ public class PictureGamePanel extends JPanel {
 			pstmt.setInt(7, score);
 			pstmt.setInt(8, score);
 			pstmt.setInt(9, score);
+			pstmt.setInt(10, isValid); // 정상일 땐 1, 도망갔을 땐 0이 들어감!
 
 			pstmt.executeUpdate();
-			System.out.println("점수 저장 성공!");
-
+			System.out.println("점수 저장 성공! (유효여부: " + isValid + ")");
+			if(isValid==0) {
+				System.out.println("⚠️ 게임 강제 이탈 - 무효 기록(is_Valid="+isValid+") 저장 완료!");
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			System.out.println("점수 저장 실패: " + e.getMessage());
