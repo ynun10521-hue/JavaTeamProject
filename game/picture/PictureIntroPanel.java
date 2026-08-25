@@ -6,15 +6,20 @@ import view.MainFrame;
 import view.ThemeManager;
 
 public class PictureIntroPanel extends JPanel {
-    
+
     private MainFrame mainFrame;
 
     public PictureIntroPanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
 
-        // 사진처럼 중앙 정렬을 쉽게 하기 위해 GridBagLayout 사용
-        setLayout(new GridBagLayout());
-        setBackground(ThemeManager.CREAM_BG); 
+        // 🌟 바깥 배경 + 카드로 감싸기 (GameSelectPanel과 동일한 구조)
+        setLayout(new BorderLayout());
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        card.setLayout(new GridBagLayout());
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -26,7 +31,7 @@ public class PictureIntroPanel extends JPanel {
         JLabel titleLabel = new JLabel("시각 인지 | 그림 맞추기"); // 카테고리 이름은 원하시는 대로 수정하세요!
         titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 55));
         titleLabel.setForeground(ThemeManager.TEXT_DARK);
-        add(titleLabel, gbc);
+        card.add(titleLabel, gbc);
 
         // 2. 게임 설명 영역
         gbc.gridy = 1;
@@ -39,12 +44,12 @@ public class PictureIntroPanel extends JPanel {
         JLabel descLabel = new JLabel(descText);
         descLabel.setFont(new Font("맑은 고딕", Font.PLAIN, 28));
         descLabel.setForeground(ThemeManager.TEXT_DARK);
-        add(descLabel, gbc);
+        card.add(descLabel, gbc);
 
         // 3. 게임 시작 버튼 영역
         gbc.gridy = 2;
         gbc.insets = new Insets(0, 0, 0, 0);
-        
+
         // 사진에 있는 둥근 초록색 버튼 디자인 완벽 재현
         JButton startBtn = new JButton("게임시작") {
             @Override
@@ -68,12 +73,14 @@ public class PictureIntroPanel extends JPanel {
         startBtn.setBorderPainted(false);
         startBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         startBtn.setPreferredSize(new Dimension(320, 90)); // 사진처럼 가로로 넓직한 사이즈
-        
+
         startBtn.addActionListener(e -> {
             // [게임시작] 버튼을 누르면 난이도 선택 화면으로 넘어가게 합니다!
-            mainFrame.showScreen("DIFFICULTY"); 
+            mainFrame.showScreen("DIFFICULTY");
         });
-        
-        add(startBtn, gbc);
+
+        card.add(startBtn, gbc);
+
+        add(card, BorderLayout.CENTER);
     }
 }
