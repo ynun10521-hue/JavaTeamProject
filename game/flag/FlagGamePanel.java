@@ -5,6 +5,8 @@ import java.awt.*;
 import java.util.Random;
 
 import game.GameDifficultyPanel;
+import game.GameIntroPanel;
+import game.GameResultPanel;
 import view.MainFrame;
 import view.ThemeManager;
 
@@ -21,6 +23,7 @@ public class FlagGamePanel extends JPanel {
     private boolean showingIntro = false;
 
     private final MainFrame mainFrame;
+    private int selectedIdx = 0;
     private JLabel lblTitle;
     private JLabel lblRound;
     private JLabel lblFeedback;
@@ -44,6 +47,7 @@ public class FlagGamePanel extends JPanel {
 
     // ================= 게임 제어 및 타이머 관련 변수 =================
     private Timer gameLoopTimer;
+    private int playTimeSeconds;
 
     private enum GamePhase {
         IDLE,
@@ -55,8 +59,10 @@ public class FlagGamePanel extends JPanel {
 
     private int stepIndex = 0;
     private int score = 100;
+    private int goodCount = 0;
     private int missCount = 0;
     private int roundCount = 0;
+    private long startTime;
 
     private final int MAX_ROUNDS = 10;
     private int gameSpeed = 0;
@@ -77,6 +83,7 @@ public class FlagGamePanel extends JPanel {
 
     public FlagGamePanel(MainFrame mainFrame, boolean skipIntro) {
         this.mainFrame = mainFrame;
+
 
         // 바깥 배경
         setBackground(ThemeManager.DARK_BG);
@@ -210,9 +217,12 @@ public class FlagGamePanel extends JPanel {
     }
 
     public void startGame(int difficulty) {
+        this.selectedIdx = difficulty;
         score = 100;
         missCount = 0;
+        goodCount = 0;
         roundCount = 0;
+        startTime = System.currentTimeMillis();
 
         switch (difficulty) {
             case 0:
@@ -444,6 +454,7 @@ public class FlagGamePanel extends JPanel {
                 if (isCorrect) {
                     lblFeedback.setForeground(new Color(46, 204, 113));
                     lblFeedback.setText("정답!");
+                    goodCount++;
                 } else {
                     lblFeedback.setForeground(Color.RED);
                     lblFeedback.setText("오답!");
@@ -504,20 +515,66 @@ public class FlagGamePanel extends JPanel {
         }
     }
 
+    private void saveScoreToDB(int rawScore, int convertedScore) {
+
+        model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
+        if (currentElder == null || currentElder.getSeniorId() == null) {
+            System.out.println("선택된 어르신이 없어서 기록을 저장하지 않음");
+            return;
+        }
+
+        String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, "
+                + "error_count, base_score, final_score, converted_score, is_valid, played_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, currentElder.getSeniorId());
+            pstmt.setInt(2, 5);
+            pstmt.setInt(3, selectedIdx+1);
+            pstmt.setInt(4, playTimeSeconds);
+            pstmt.setInt(5, goodCount);
+            pstmt.setInt(6, missCount);
+            pstmt.setInt(7, rawScore);
+            pstmt.setInt(8, rawScore);
+            pstmt.setInt(9, convertedScore);
+
+            pstmt.executeUpdate();
+            System.out.println("점수 저장 성공!");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("점수 저장 실패: " + e.getMessage());
+        }
+    }
+
     private void endGame() {
         gameLoopTimer.stop();
         currentPhase = GamePhase.IDLE;
+        long endTime = System.currentTimeMillis();
+        playTimeSeconds = (int) (endTime - startTime) / 1000;
 
         int finalScore = Math.max(0, 100 - (missCount * 10));
+        saveScoreToDB(finalScore,finalScore);
 
         mainCard.removeAll();
         mainCard.setLayout(new GridBagLayout());
 
-        JLabel lblResult = new JLabel("게임 종료! 최종 점수: " + finalScore + "점 (오답 횟수: " + missCount + "회)", SwingConstants.CENTER);
-        lblResult.setFont(ThemeManager.titleFont(30));
-        lblResult.setForeground(ThemeManager.TEXT_DARK);
+        int bestScore = GameResultPanel.getBestScore("flag", selectedIdx);
 
-        mainCard.add(lblResult);
+        GameResultPanel gameResultPanel = GameResultPanel.createFor("flag", selectedIdx, finalScore, bestScore, new GameResultPanel.ResultActionListener() {
+            @Override
+            public void onRestart() {
+                showIntroScreen();
+            }
+
+            @Override
+            public void onOtherGame() {
+                mainFrame.showScreen("GAME_SELECT");
+            }
+        });
+
+        mainCard.add(gameResultPanel);
         mainCard.revalidate();
         mainCard.repaint();
     }
