@@ -1,96 +1,196 @@
 package view;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
+import model.Elder;
+import service.CertificateService;
+import service.MemberService;
+import service.StatsService;
 
+import java.awt.Desktop;
+import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Map;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.List;
+
+/**
+ * S-06 자랑하기 화면
+ */
 public class ShowOffPanel extends JPanel {
 
+    private final MemberService memberService = new MemberService();
+    private final CertificateService certificateService = new CertificateService();
+    private final StatsService statsService = new StatsService();
+
+    private final DefaultListModel<Elder> memberModel = new DefaultListModel<>();
+    private final JList<Elder> memberList = new JList<>(memberModel);
+
+    private JLabel previewNameLabel;
+    private JLabel previewBodyLabel;
+    private JLabel previewOverallLabel;
+    private JLabel previewCategoryLabel;
+    private JLabel previewDateLabel;
+    private Elder selectedElder;
+
+    private int currentAdminId() {
+        Integer id = SessionContext.getInstance().getCurrentAdminId();
+        return id != null ? id : 1;
+    }
+
     public ShowOffPanel(MainFrame mainFrame) {
-        // 전체 패널 설정 (좌우 배치를 위해 BorderLayout 사용)
-        setLayout(new BorderLayout());
-        setBackground(new Color(245, 242, 235)); // 배경색 (이미지와 유사한 연한 베이지톤)
-        setBorder(new EmptyBorder(20, 20, 20, 20));
+        setLayout(new GridBagLayout()); // 화면 중앙 배치 (GuardianManagePanel과 동일한 방식)
+        setBackground(ThemeManager.DARK_BG);
+        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // 1. 좌측: 사용자 목록 영역 (JList 또는 커스텀 패널 활용)
-        JPanel leftPanel = createLeftPanel();
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        card.setLayout(new BorderLayout(50, 0));
+        card.setBorder(BorderFactory.createEmptyBorder(32, 60, 32, 60)); // 🌟 GuardianManagePanel과 동일한 여백
 
-        // 2. 우측: 자랑하기 타이틀 및 상자(카드) 영역
-        JPanel rightPanel = createRightPanel();
+        // 🌟 카드 자체 고정 크기(820x560) 제거 - 내부 요소들이 커진 만큼 자연스럽게 카드도 커짐
 
-        // 좌우 영역을 감싸는 분할 패널
-        JPanel centerContainer = new JPanel(new GridLayout(1, 2, 30, 0));
-        centerContainer.setOpaque(false);
-        centerContainer.add(leftPanel);
-        centerContainer.add(rightPanel);
+        card.add(createLeftPanel(), BorderLayout.WEST);
+        card.add(createRightPanel(), BorderLayout.CENTER);
 
-        add(centerContainer, BorderLayout.CENTER);
+        add(card);
+        reloadMemberList();
     }
 
-    // 좌측 목록 패널 생성
+    // 좌측 회원 목록 패널
     private JPanel createLeftPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createLineBorder(new Color(210, 210, 210)));
+        JPanel outer = new JPanel(new BorderLayout());
+        outer.setOpaque(false);
 
-        // 임시 리스트 데이터 (활성 / 비활성)
-        String[] data = {"-----------활성-----------", "이순자", " ", "-----------비활성-----------", "정덕배"};
-        JList<String> list = new JList<>(data);
-        list.setFont(new Font("SansSerif", Font.BOLD, 14));
-        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.setSelectedIndex(1); // '이순자' 기본 선택 느낌
+        JLabel title = new JLabel("회원 목록", SwingConstants.CENTER);
+        title.setFont(ThemeManager.titleFont(22)); // 🌟 20 -> 22
+        title.setForeground(ThemeManager.MAIN_GREEN);
+        title.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        outer.add(title, BorderLayout.NORTH);
 
-        JScrollPane scrollPane = new JScrollPane(list);
+        ThemeManager.RoundedPanel listCard = new ThemeManager.RoundedPanel(
+                Color.WHITE, new Color(210, 210, 210), 1, ThemeManager.ARC_MID);
+        listCard.setLayout(new BorderLayout());
+        listCard.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        memberList.setFont(ThemeManager.bodyFont(22)); // 🌟 18 -> 22
+        memberList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        memberList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && memberList.getSelectedValue() != null) {
+                onMemberSelected(memberList.getSelectedValue());
+            }
+        });
+
+        JScrollPane scrollPane = new JScrollPane(memberList);
         scrollPane.setBorder(null);
+        scrollPane.setOpaque(false);
+        scrollPane.getViewport().setOpaque(false);
+        scrollPane.setPreferredSize(new Dimension(380, 520)); // 🌟 260x420 -> 380x520 (Guardian과 동일)
 
-        panel.add(scrollPane, BorderLayout.CENTER);
-        return panel;
+        listCard.add(scrollPane, BorderLayout.CENTER);
+        outer.add(listCard, BorderLayout.CENTER);
+        return outer;
     }
 
-    // 우측 콘텐츠 패널 생성
+    // 우측 콘텐츠 패널
     private JPanel createRightPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
 
-        // 상단 타이틀
         JLabel titleLabel = new JLabel("자랑하기");
-        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        titleLabel.setFont(ThemeManager.titleFont(38)); // 🌟 30 -> 38
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // 상장 생성 버튼
-        JButton createBtn = new JButton("상장 생성");
-        createBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
-        createBtn.setForeground(new Color(34, 112, 63));
-        createBtn.setBackground(new Color(230, 245, 235));
-        createBtn.setFocusPainted(false);
+        ThemeManager.RoundedButton createBtn = new ThemeManager.RoundedButton(
+                "상장 생성", ThemeManager.MAIN_GREEN, Color.WHITE);
+        createBtn.setFont(ThemeManager.titleFont(20)); // 🌟 17 -> 20
         createBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        createBtn.setMaximumSize(new Dimension(120, 35));
+        createBtn.addActionListener(e -> onCreateCertificateClicked());
 
-        // 인증서(상장) 카드 미리보기 패널
-        JPanel cardPanel = new JPanel();
-        cardPanel.setLayout(new BoxLayout(cardPanel, BoxLayout.Y_AXIS));
-        cardPanel.setBackground(Color.WHITE);
-        cardPanel.setBorder(BorderFactory.createLineBorder(new Color(100, 100, 100)));
-        cardPanel.setMaximumSize(new Dimension(280, 340));
+        // 미리보기 카드
+        ThemeManager.RoundedPanel cardPanel = new ThemeManager.RoundedPanel(
+                Color.WHITE, ThemeManager.MAIN_GREEN, 4, ThemeManager.ARC_MID);
+        cardPanel.setLayout(new BorderLayout());
+        cardPanel.setMaximumSize(new Dimension(400, 560)); // 🌟 340x440 -> 400x560
+        cardPanel.setPreferredSize(new Dimension(400, 560));
         cardPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // 카드 내부 내용 (이미지 및 텍스트 렌더링 영역)
-        JLabel imgPlaceholder = new JLabel("👑 (할머니 캐릭터 이미지)", JLabel.CENTER);
-        imgPlaceholder.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        imgPlaceholder.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel innerBorderWrap = new JPanel(new BorderLayout());
+        innerBorderWrap.setOpaque(false);
+        innerBorderWrap.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createEmptyBorder(14, 14, 14, 14),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(ThemeManager.MAIN_GREEN, 1),
+                        BorderFactory.createEmptyBorder(24, 22, 24, 22)
+                )
+        ));
 
-        JLabel infoLabel = new JLabel("<html><div style='text-align: center;'>20대 청춘 두뇌!<br>인지등급 A급<br><b>이순자님</b></div></html>");
-        infoLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
-        infoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JPanel content = new JPanel();
+        content.setOpaque(false);
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
-        cardPanel.add(Box.createVerticalStrut(20));
-        cardPanel.add(imgPlaceholder);
-        cardPanel.add(Box.createVerticalStrut(20));
-        cardPanel.add(infoLabel);
-        cardPanel.add(Box.createVerticalStrut(20));
+        JLabel certTitle = new JLabel("상        장", SwingConstants.CENTER);
+        certTitle.setFont(ThemeManager.titleFont(32)); // 🌟 26 -> 32
+        certTitle.setForeground(ThemeManager.MAIN_GREEN);
+        certTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // 전체 우측 패널에 컴포넌트 조립
+        previewNameLabel = new JLabel("", SwingConstants.CENTER);
+        previewNameLabel.setFont(ThemeManager.titleFont(22)); // 🌟 18 -> 22
+        previewNameLabel.setForeground(ThemeManager.TEXT_DARK);
+        previewNameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        previewBodyLabel = new JLabel("", SwingConstants.CENTER);
+        previewBodyLabel.setFont(ThemeManager.bodyFont(14)); // 🌟 12 -> 14
+        previewBodyLabel.setForeground(ThemeManager.TEXT_DARK);
+        previewBodyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        previewOverallLabel = new JLabel("", SwingConstants.CENTER);
+        previewOverallLabel.setFont(ThemeManager.titleFont(18)); // 🌟 16 -> 18
+        previewOverallLabel.setForeground(ThemeManager.MAIN_GREEN);
+        previewOverallLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        previewCategoryLabel = new JLabel("", SwingConstants.CENTER);
+        previewCategoryLabel.setFont(ThemeManager.bodyFont(13)); // 🌟 11 -> 13
+        previewCategoryLabel.setForeground(ThemeManager.TEXT_DARK);
+        previewCategoryLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel crownLabel = new JLabel("\uD83D\uDC51", SwingConstants.CENTER);
+        crownLabel.setFont(new Font("SansSerif", Font.PLAIN, 40)); // 🌟 32 -> 40
+        crownLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        previewDateLabel = new JLabel("", SwingConstants.CENTER);
+        previewDateLabel.setFont(ThemeManager.bodyFont(13)); // 🌟 11 -> 13
+        previewDateLabel.setForeground(ThemeManager.TEXT_DARK);
+        previewDateLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel orgLabel = new JLabel("인 지 마 루", SwingConstants.CENTER);
+        orgLabel.setFont(ThemeManager.titleFont(15)); // 🌟 13 -> 15
+        orgLabel.setForeground(ThemeManager.MAIN_GREEN);
+        orgLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        content.add(certTitle);
+        content.add(Box.createVerticalStrut(22));
+        content.add(previewNameLabel);
+        content.add(Box.createVerticalStrut(14));
+        content.add(previewBodyLabel);
+        content.add(Box.createVerticalStrut(18));
+        content.add(previewOverallLabel);
+        content.add(Box.createVerticalStrut(6));
+        content.add(previewCategoryLabel);
+        content.add(Box.createVerticalStrut(16));
+        content.add(crownLabel);
+        content.add(Box.createVerticalGlue());
+        content.add(previewDateLabel);
+        content.add(Box.createVerticalStrut(4));
+        content.add(orgLabel);
+
+        innerBorderWrap.add(content, BorderLayout.CENTER);
+        cardPanel.add(innerBorderWrap, BorderLayout.CENTER);
+
+        updatePreview(null);
+
         panel.add(titleLabel);
         panel.add(Box.createVerticalStrut(15));
         panel.add(createBtn);
@@ -98,5 +198,70 @@ public class ShowOffPanel extends JPanel {
         panel.add(cardPanel);
 
         return panel;
+    }
+
+    private void updatePreview(Elder elder) {
+        if (elder == null) {
+            previewNameLabel.setText("회원을 선택해주세요");
+            previewBodyLabel.setText("");
+            previewOverallLabel.setText("");
+            previewCategoryLabel.setText("");
+            previewDateLabel.setText("");
+            return;
+        }
+
+        Map<String, Integer> latest = statsService.getLatestScores(elder.getSeniorId());
+        String overall = statsService.getOverallGrade(latest);
+        String categoryLine = statsService.buildCategoryGradeLine(latest);
+        String dateText = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy년 MM월 dd일"));
+
+        previewNameLabel.setText(elder.getDisplayName() + " 님");
+        previewBodyLabel.setText("<html><div style='text-align:center; width:280px;'>"
+                + "인지마루 두뇌게임 프로그램에 성실히 참여하여<br>우수한 성과를 거두었기에 이 상장을 드립니다."
+                + "</div></html>");
+        previewOverallLabel.setText("종합등급  " + overall);
+        previewCategoryLabel.setText("<html><div style='text-align:center; width:280px;'>"
+                + categoryLine.replace("  |  ", " | ") + "</div></html>");
+        previewDateLabel.setText(dateText);
+    }
+
+    private void onMemberSelected(Elder elder) {
+        selectedElder = elder;
+        updatePreview(elder);
+    }
+
+    private void onCreateCertificateClicked() {
+        if (selectedElder == null) {
+            JOptionPane.showMessageDialog(this, "상장을 생성할 회원을 목록에서 먼저 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            java.util.Map<String, Integer> latest = statsService.getLatestScores(selectedElder.getSeniorId());
+            String overallGrade = statsService.getOverallGrade(latest);
+            String categoryLine = statsService.buildCategoryGradeLine(latest);
+            File certFile = certificateService.generateCertificate(selectedElder, overallGrade, categoryLine);
+            int open = JOptionPane.showConfirmDialog(this,
+                    "상장이 생성되었습니다.\n" + certFile.getAbsolutePath() + "\n\n지금 열어볼까요?",
+                    "상장 생성 완료", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
+            if (open == JOptionPane.YES_OPTION && Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(certFile);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "상장 생성 중 오류가 발생했습니다.\n" + ex.getMessage(),
+                    "오류", JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
+        }
+    }
+
+    private void reloadMemberList() {
+        memberModel.clear();
+        List<Elder> active = memberService.getActiveMembers(currentAdminId());
+        List<Elder> inactive = memberService.getInactiveMembers(currentAdminId());
+        for (Elder e : active) memberModel.addElement(e);
+        for (Elder e : inactive) memberModel.addElement(e);
+
+        if (!memberModel.isEmpty()) {
+            memberList.setSelectedIndex(0);
+        }
     }
 }

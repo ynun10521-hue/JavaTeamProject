@@ -10,9 +10,6 @@ import java.util.Random;
 
 import static game.focus.FocusUiComponents.*;
 
-import game.GameIntroPanel;
-import game.GameDifficultyPanel;
-
 /**
  * G1. 집중 타겟 - 컨트롤러.
  * CardLayout으로 인트로/난이도/플레이/결과 4개 화면을 전환하고,
@@ -69,8 +66,8 @@ public class FocusPanel {
     boolean cleared = false;
     int targetsSpawnedSoFar; // 지금까지 판에 등장시킨 목표그림 누적 개수(스폰 총량 제한용)
 
-    private final GameIntroPanel introPanel;
-    private final GameDifficultyPanel difficultyPanel;
+    private final FocusIntroPanel introPanel;
+    private final FocusDifficultyPanel difficultyPanel;
     private final FocusPlayPanel playPanel;
     private final FocusResultPanel resultPanel;
 
@@ -79,21 +76,14 @@ public class FocusPanel {
         this(onExit, false);
     }
 
-    // skipIntro=true면 인트로를 건너뛰고 바로 난이도 화면부터 보여줌
-    // (FlagGamePanel의 skipIntro 패턴과 동일)
     public FocusPanel(Runnable onExit, boolean skipIntro) {
         this.onExit = onExit;
-        cardContent.setOpaque(false);
-
-        // 인트로: "게임시작" 누르면 난이도 화면으로 전환
-        introPanel = GameIntroPanel.createFor("focus", startIdx -> showCard("DIFFICULTY"));
-
-        // 난이도: 카드 클릭하면 그 인덱스(0=쉬움,1=보통,2=어려움)로 바로 게임 시작
-        difficultyPanel = GameDifficultyPanel.createFor("focus", selectedIdx -> initGame(Difficulty.values()[selectedIdx]));
-
+        cardContent.setOpaque(true);
+        cardContent.setBackground(COLOR_OUTER_BG);
+        introPanel = new FocusIntroPanel(this);
+        difficultyPanel = new FocusDifficultyPanel(this);
         playPanel = new FocusPlayPanel(this);
         resultPanel = new FocusResultPanel(this);
-
         cardContent.add(introPanel, "INTRO");
         cardContent.add(difficultyPanel, "DIFFICULTY");
         cardContent.add(playPanel, "PLAY");
@@ -105,16 +95,14 @@ public class FocusPanel {
     }
 
     public JPanel getPanel() {
-        JPanel outer = new JPanel(new BorderLayout());
-        outer.setBackground(COLOR_OUTER_BG);
-        outer.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        cardContent.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        return cardContent;
+    }
 
-        RoundedPanel roundedCard = new RoundedPanel(COLOR_BG, COLOR_CARD, 3, ARC_LARGE);
-        roundedCard.setLayout(new BorderLayout());
-        roundedCard.add(cardContent, BorderLayout.CENTER);
-
-        outer.add(roundedCard, BorderLayout.CENTER);
-        return outer;
+    public double getScale(int width, int height) {
+        double scaleX = width / 900.0;
+        double scaleY = height / 600.0;
+        return Math.min(scaleX, scaleY);
     }
 
     void showCard(String name) {
@@ -386,10 +374,7 @@ public class FocusPanel {
         showCard("RESULT");
     }
 
-    // TODO: game_master 테이블에서 "집중 타겟"의 실제 game_id 확인해서 교체 (그림맞추기=1로 확인됨)
     private static final int FOCUS_GAME_ID = 2;
-
-    /** play_record 테이블에 이번 판 결과 저장 (그림카드 짝맞추기 게임과 같은 방식) */
     private void saveScoreToDB(int rawScore, int convertedScore) {
         model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
         if (currentElder == null || currentElder.getSeniorId() == null) {

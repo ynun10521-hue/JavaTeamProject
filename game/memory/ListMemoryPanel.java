@@ -274,10 +274,4 @@ public class ListMemoryPanel extends JPanel {
 
         timer.start();
     }
-    
-    public void stopTimer() {
-        if (timer != null && timer.isRunning()) {
-            timer.stop();
-        }
-    }
 }
