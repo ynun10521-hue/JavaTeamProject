@@ -271,7 +271,16 @@ public class ListMemoryPanel extends JPanel {
                     timerLabel.setText(String.format("%02d : %02d", minute, second));
                 }
         );
-
         timer.start();
+    }
+    
+    public void stopTimer() {
+        if (timer != null && timer.isRunning()) {
+            timer.stop();
+        }
+    }
+    
+    public int getElapsedSeconds() {
+        return elapsedSeconds;
     }
 }

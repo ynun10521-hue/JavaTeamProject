@@ -38,7 +38,9 @@ public class MainFrame extends JFrame {
     private boolean sidebarOpen = false;
     private String currentScreenId = "ADMIN_LOGIN";
     private String currentGameType = "PICTURE";
-
+    private MemoryPanel memoryPanel;
+    private ChangeGamePanel changeGamePanel;
+    
     private static final int SIDEBAR_WIDTH = 180;
     private static final int SIDEBAR_HEIGHT = 460;
     private static final int TOPBAR_Y = 5;
@@ -90,8 +92,8 @@ public class MainFrame extends JFrame {
         MemberManagePanel memberManagePanel = new MemberManagePanel(this);
         GuardianManagePanel guardianManagePanel = new GuardianManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
-        MemoryPanel memoryPanel = new MemoryPanel(this);
-        ChangeGamePanel changeGamePanel = new ChangeGamePanel(this);
+        memoryPanel = new MemoryPanel(this);
+        changeGamePanel = new ChangeGamePanel(this);
         FocusPanel focusPanel = new FocusPanel(() -> showScreen("GAME_SELECT"));
         FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
@@ -262,6 +264,7 @@ public class MainFrame extends JFrame {
             diffBtn.removeActionListener(al);
         }
         diffBtn.addActionListener(e -> {
+        	abortCurrentGame();
             navigateToDifficulty();
             closeSidebar();
         });
@@ -287,11 +290,11 @@ public class MainFrame extends JFrame {
 
         btn.addActionListener(e -> {
             if (screenId != null) {
+            	abortCurrentGame();
                 showScreen(screenId);
             }
             closeSidebar();
         });
-
         return btn;
     }
 
@@ -360,8 +363,8 @@ public class MainFrame extends JFrame {
                 showScreen("FOCUS_GAME");
                 break;
             case "MEMORY":
-                MemoryPanel newMemory = new MemoryPanel(this);
-                registerScreen(newMemory, "MEMORY_GAME");
+                memoryPanel = new MemoryPanel(this);
+                registerScreen(memoryPanel, "MEMORY_GAME");
                 showScreen("MEMORY_GAME");
                 break;
             case "WORD":
@@ -375,8 +378,8 @@ public class MainFrame extends JFrame {
                 showScreen("FLAG_GAME");
                 break;
             case "CHANGE":
-                ChangeGamePanel newChange = new ChangeGamePanel(this);
-                registerScreen(newChange, "CHANGE_GAME");
+                changeGamePanel = new ChangeGamePanel(this);
+                registerScreen(changeGamePanel, "CHANGE_GAME");
                 showScreen("CHANGE_GAME");
                 break;
             default:
@@ -391,7 +394,16 @@ public class MainFrame extends JFrame {
         registerScreen(gamePanel, "GAME_SCREEN");
         showScreen("GAME_SCREEN");
     }
-
+    
+    private void abortCurrentGame() {
+        if ("CHANGE".equals(currentGameType)) {
+            changeGamePanel.abortGame();
+        }
+        else if ("MEMORY".equals(currentGameType)) {
+        	memoryPanel.abortGame();
+        }
+    }
+    
     public void setCurrentGameType(String gameType) {
         this.currentGameType = gameType;
     }

@@ -48,6 +48,8 @@ public class ChangeCashPanel extends JPanel {
 	private int score = 0;
 	// 현재 문제가 재도전 상태인지
 	private boolean retry = false;
+	//현재 게임이 진행중인 상태인지
+	private boolean gameRunning = false;
 	//남은 손님 수 표시
 	private JLabel remainingCustomerLabel;
 	//게임 시작하면 시간 측정 시작
@@ -666,11 +668,14 @@ public class ChangeCashPanel extends JPanel {
 	    
 	    // 5문제를 모두 풀었으면 종료
 	    if (currentQuestion >= TOTAL_QUESTIONS) {
+	    	//게임 종료
+	    	gameRunning = false;
+	    	
 	    	questionTimer.stop();
 	    	long gameEndTime = System.currentTimeMillis();
 	        totalPlayTimeSec = (int)((gameEndTime - gameStartTime) / 1000);
-	        
-	        saveScoreToDB();
+	        //is_valid = 1 로 정상 종료로 DB에 저장
+	        saveScoreToDB(1);
 	        
 	        game.showResultScreen();
 	        
@@ -791,6 +796,9 @@ public class ChangeCashPanel extends JPanel {
 	
 	//게임이 시작되면 실행
 	public void startGame() {
+		
+		gameRunning = true;
+		
 		correctCount = 0;
 		currentQuestion = 0;
 		score = 0;
@@ -806,7 +814,7 @@ public class ChangeCashPanel extends JPanel {
 		startQuestionTimer();
 	}
 	
-	private void saveScoreToDB() {
+	private void saveScoreToDB(int isValid) {
 
 	    // 현재 선택된 어르신
 	    model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
@@ -823,7 +831,7 @@ public class ChangeCashPanel extends JPanel {
 	            + "(senior_id, game_id, difficulty, play_time_sec, "
 	            + "correct_count, error_count, base_score, final_score, "
 	            + "converted_score, is_valid, played_at) "
-	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
 
 	    try (java.sql.Connection conn = dao.DBUtil.getConnection();
 	        java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -848,7 +856,8 @@ public class ChangeCashPanel extends JPanel {
 	        // 현재 점수 체계: 20 / 10 / 0 합산
 	        pstmt.setInt(7, score);
 	        pstmt.setInt(8, score);
-	        pstmt.setInt(9, score);
+	        pstmt.setInt(9, score);	        
+	        pstmt.setInt(10, isValid);	        
 	        pstmt.executeUpdate();
 	        
 	        System.out.println("거스름돈 게임 기록 저장 성공!");
@@ -857,5 +866,24 @@ public class ChangeCashPanel extends JPanel {
 	        e.printStackTrace();
 	        System.out.println("거스름돈 게임 기록 저장 실패: " + e.getMessage());
 	    }
+	}
+	//게임 도중에 화면 이탈 시 실행
+	public void abortGame() {
+	    // 실제 게임 진행 중이 아니면 아무것도 하지 않음
+	    if (!gameRunning) return;
+
+	    gameRunning = false;
+
+	    // 문제 제한시간 종료
+	    if (questionTimer != null && questionTimer.isRunning()) {
+	        questionTimer.stop();
+	    }
+
+	    // 지금까지의 전체 플레이 시간 계산
+	    long gameEndTime = System.currentTimeMillis();
+
+	    totalPlayTimeSec = (int)((gameEndTime - gameStartTime) / 1000);
+	    // 비정상 종료 기록 저장
+	    saveScoreToDB(0);
 	}
 }
