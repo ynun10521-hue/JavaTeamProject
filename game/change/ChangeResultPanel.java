@@ -90,12 +90,83 @@ public class ChangeResultPanel extends JPanel {
         buttonPanel.add(retryBtn);
         buttonPanel.add(backBtn);
 
+        // 다시하기
+        retryBtn.addActionListener(e -> {
+            game.retryGame();
+        });
+
+        // 다른 게임
+        backBtn.addActionListener(e -> {
+            game.goToGameSelect();
+        });
+        
         // 전체 배치
         innerPanel.add(titlePanel, BorderLayout.NORTH);
         innerPanel.add(resultWrapper, BorderLayout.CENTER);
         innerPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         add(innerPanel, BorderLayout.CENTER);
+        
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+	            @Override
+	            public void componentResized(
+	                    java.awt.event.ComponentEvent e) {
+	                resizeComponents();
+	            }
+	        }
+	    );
+    }
+    
+    private void resizeComponents() {
+
+        double scale = game.getScale(getWidth(), getHeight());
+
+        if (scale < 0.7) scale = 0.7;
+
+        // 제목
+        titleLabel.setFont(ThemeManager.titleFont((int)(36 * scale)));
+        // 버튼 글자
+        retryBtn.setFont(ThemeManager.titleFont((int)(24 * scale)));
+        backBtn.setFont(ThemeManager.titleFont((int)(24 * scale)));
+
+        // 결과창 좌우 여백
+        resultWrapper.setBorder(
+                BorderFactory.createEmptyBorder(
+                        (int)(10 * scale),
+                        (int)(100 * scale),
+                        (int)(10 * scale),
+                        (int)(100 * scale)
+                )
+        );
+
+        // 버튼 영역 여백
+        buttonPanel.setBorder(
+                BorderFactory.createEmptyBorder(
+                        (int)(10 * scale),
+                        (int)(120 * scale),
+                        (int)(10 * scale),
+                        (int)(120 * scale)
+                )
+        );
+
+        // 결과 글자
+        Font resultFont = ThemeManager.bodyFont((int)(22 * scale));
+
+        // 아직 showResult()가 실행되기 전일 수 있으므로 null 검사
+        if (difficultyLabel != null)
+            difficultyLabel.setFont(resultFont);
+        
+        if (scoreLabel != null)
+            scoreLabel.setFont(resultFont);
+
+        if (correctLabel != null)
+            correctLabel.setFont(resultFont);
+
+        if (totalTimeLabel != null)
+            totalTimeLabel.setFont(resultFont);
+
+        revalidate();
+        repaint();
     }
     
     public void showResult() {
@@ -106,9 +177,15 @@ public class ChangeResultPanel extends JPanel {
         String difficulty = game.getDifficulty();
         String difficultyText = "";
 
-        if ("EASY".equals(difficulty)) difficultyText = "쉬움";
-        else if ("NORMAL".equals(difficulty)) difficultyText = "보통";
-        else if ("HARD".equals(difficulty)) difficultyText = "어려움";
+        if ("EASY".equals(difficulty)) {
+        	difficultyText = "쉬움";
+        }
+        else if ("NORMAL".equals(difficulty)) {
+        	difficultyText = "보통";
+        }
+        else if ("HARD".equals(difficulty)) {
+        	difficultyText = "어려움";
+        }
 
         int score = game.getScore();
         int correctCount = game.getCorrectCount();
@@ -142,7 +219,7 @@ public class ChangeResultPanel extends JPanel {
                 SwingConstants.CENTER
         );
 
-        Font resultFont = ThemeManager.bodyFont(22);
+        Font resultFont = ThemeManager.bodyFont(36);
 
         difficultyLabel.setFont(resultFont);
         scoreLabel.setFont(resultFont);

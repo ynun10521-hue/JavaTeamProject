@@ -9,7 +9,6 @@ import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
 
-import javax.net.ssl.SSLContext;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -18,7 +17,6 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
-import javax.swing.OverlayLayout;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
@@ -228,7 +226,6 @@ public class ChangeCashPanel extends JPanel {
         timerInfoPanel.add(Box.createVerticalStrut(8));
         timerInfoPanel.add(remainingCustomerLabel);
         
-        timerPanel.add(timeBar);
         timerPanel.add(timerInfoPanel);
         
         //지폐 버튼

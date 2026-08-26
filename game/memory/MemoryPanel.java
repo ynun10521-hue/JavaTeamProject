@@ -192,6 +192,11 @@ public class MemoryPanel extends JPanel {
     	shoppingPanel.resetShopping();
     }
     
+    public void goToGameSelect() {
+    	resetGame();
+    	mainFrame.showScreen("GAME_SELECT");
+    }
+    
     //이미지 소스 저장
     public String getItemImagePath(String item) {
 
@@ -260,10 +265,5 @@ public class MemoryPanel extends JPanel {
         default:
             return null;
         }
-    }
-    
-    public void goToGameSelect() {
-    	resetGame();
-    	mainFrame.showScreen("GAME_SELECT");
     }
 }
