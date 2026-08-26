@@ -420,7 +420,7 @@ public class WordGamePanel extends JPanel {
             currentAttempt++;
 
             if (currentAttempt == 1) {
-                retryCount++; // 🌟 처음 틀렸을 때 감점 카운트 1 증가!
+                retryCount++; // 처음 틀렸을 때 감점 카운트 1 증가!
                 showRetryFeedback();
             } else {
                 wrongCount++;
@@ -563,7 +563,7 @@ public class WordGamePanel extends JPanel {
 
         if (gameListener != null) {
             int playedTime = 120 - timeLeft;
-            // 🌟 정상 종료이므로 마지막에 true를 전달!
+            // 정상 종료이므로 마지막에 true를 전달!
             gameListener.onGameOver(finalScore, correctCount, wrongCount, playedTime, true);
         }
         
