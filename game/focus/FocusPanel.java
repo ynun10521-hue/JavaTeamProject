@@ -186,12 +186,20 @@ public class FocusPanel {
             countdownTimer.stop();
         }
         countdownTimer = new Timer(1000, e -> {
+            // 더 이상 카운트다운을 진행하지 않고, 무효 기록(is_valid=0)으로 즉시 저장 후 종료.
+            if (!playPanel.isShowing()) {
+                countdownTimer.stop();
+                cleared = false;
+                endGame(false);
+                return;
+            }
+
             timeLeft--;
             updateClockLabel();
             if (timeLeft <= 0) {
                 countdownTimer.stop();
                 cleared = false;
-                endGame();
+                endGame(true);
             }
         });
         countdownTimer.start();
@@ -211,7 +219,7 @@ public class FocusPanel {
         }
     }
 
-    /** 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 로직 적용) */
+    // 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 로직 적용)
     private void assignRandomItemToTile(int index, boolean forceTarget) {
         String name;
         String imagePath;
@@ -300,7 +308,7 @@ public class FocusPanel {
             if (correctCount >= difficulty.targetCount) {
                 countdownTimer.stop();
                 cleared = true;
-                endGame();
+                endGame(true);
                 return;
             }
 
@@ -334,7 +342,7 @@ public class FocusPanel {
         flashTimer.start();
     }
 
-    /** 단어의 마지막 글자 받침 유무로 "을"/"를" 조사를 판별 */
+    // 단어의 마지막 글자 받침 유무로 "을"/"를" 조사를 판별
     private String particleEulReul(String word) {
         if (word == null || word.isEmpty()) return "을";
         char last = word.charAt(word.length() - 1);
@@ -354,10 +362,21 @@ public class FocusPanel {
                 "점수 " + score + " · " + correctCount + "/" + difficulty.targetCount + " 찾음 · 오답 " + wrongCount);
     }
 
-    /** G1-03 결과 화면: 난이도 상관없이 100점 만점으로 환산해서 표시 */
-    private void endGame() {
+    /**
+     * G1-03 결과 처리: 점수 계산 + DB 저장.
+     * @param isValid true면 정상 종료(시간초과/클리어)라서 결과 화면까지 보여줌.
+     *                false면 사이드바 등으로 화면을 벗어나 방치된 경우라서, DB에는 is_valid=0으로 남기되
+     *                결과 화면으로 강제로 데려오지 않음*/
+    private void endGame(boolean isValid) {
         int maxRawForDifficulty = difficulty.targetCount * SCORE_CORRECT;
         int displayScore = Math.max(0, Math.min(100, Math.round(score * 100f / maxRawForDifficulty)));
+
+        saveScoreToDB(score, displayScore, isValid);
+
+        if (!isValid) {
+            // 화면에 없는 상태이므로 결과 화면 UI는 갱신하지 않고 조용히 저장만 하고 끝냄
+            return;
+        }
 
         int previousHighScore = highScoreMap.getOrDefault(difficulty, 0);
         int highScore = Math.max(previousHighScore, displayScore);
@@ -369,13 +388,13 @@ public class FocusPanel {
         // 막대그래프 축은 항상 100점 고정 -> 99점이어도 막대 끝~100 사이에 짧은 연결선이 항상 보임
         resultPanel.resultChart.setValues(displayScore, highScore, 100, difficulty.color);
 
-        saveScoreToDB(score, displayScore);
-
         showCard("RESULT");
     }
 
     private static final int FOCUS_GAME_ID = 2;
-    private void saveScoreToDB(int rawScore, int convertedScore) {
+
+    /** play_record 테이블에 이번 판 결과 저장. isValid=false면 is_valid 컬럼에 0으로 저장됨. */
+    private void saveScoreToDB(int rawScore, int convertedScore, boolean isValid) {
         model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
         if (currentElder == null || currentElder.getSeniorId() == null) {
             System.out.println("[FocusPanel] 선택된 어르신이 없어서 기록을 저장하지 않음(단독 실행 테스트 등)");
@@ -384,7 +403,7 @@ public class FocusPanel {
 
         String sql = "INSERT INTO play_record (senior_id, game_id, difficulty, play_time_sec, correct_count, "
                 + "error_count, base_score, final_score, converted_score, is_valid, played_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
 
         try (java.sql.Connection conn = dao.DBUtil.getConnection();
              java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -401,9 +420,10 @@ public class FocusPanel {
             pstmt.setInt(7, rawScore);
             pstmt.setInt(8, rawScore);
             pstmt.setInt(9, convertedScore);
+            pstmt.setInt(10, isValid ? 1 : 0); // 🌟 방치되어 끝난 경우 0으로 저장됨
 
             pstmt.executeUpdate();
-            System.out.println("[FocusPanel] 점수 저장 성공!");
+            System.out.println("[FocusPanel] 점수 저장 성공! (is_valid=" + (isValid ? 1 : 0) + ")");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("[FocusPanel] 점수 저장 실패: " + e.getMessage());
