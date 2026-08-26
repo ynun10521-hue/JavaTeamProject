@@ -46,3 +46,6 @@
 /GuardianManagePanel$RoundedTextField.class
 /MemberManagePanel$RoundedTextField.class
 /MemberManagePanel$RoundedToggleButton.class
+/GameRecordDetailPanel$GameRecordItem.class
+/GameRecordListPanel$GameRecordItem.class
+/ThemeManager$ScoreRecordChart.class

@@ -45,11 +45,7 @@ public class ResultPanel extends JPanel {
         setBackground(ThemeManager.DARK_BG);
 
         // 바깥 여백
-        setBorder(
-                BorderFactory.createEmptyBorder(
-                        30, 30, 30, 30
-                )
-        );
+        setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
 
         // 내부 배경
         ThemeManager.RoundedPanel innerPanel =
@@ -59,29 +55,18 @@ public class ResultPanel extends JPanel {
                         3,
                         ThemeManager.ARC_LARGE
                 );
-
         innerPanel.setLayout(new BorderLayout());
 
         // 제목
-        titleLabel = new JLabel(
-                "게임 결과",
-                SwingConstants.CENTER
-        );
-
-        titleLabel.setFont(
-                ThemeManager.titleFont(36)
-        );
+        titleLabel = new JLabel("게임 결과", SwingConstants.CENTER);
+        titleLabel.setFont(ThemeManager.titleFont(36));
 
         // 제목 영역
         JPanel titlePanel = new JPanel();
         titlePanel.setOpaque(false);
-
-        titlePanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 0, 10, 0
-                )
-        );
-
+        titlePanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        titlePanel.add(titleLabel);
+        
         // 결과창
         resultArea = new ThemeManager.RoundedPanel(
                 Color.WHITE,
@@ -91,18 +76,11 @@ public class ResultPanel extends JPanel {
         );
 
         // 결과창 바깥 영역
-        resultWrapper = new JPanel(
-                new BorderLayout()
-        );
-
+        resultWrapper = new JPanel(new BorderLayout());
         resultWrapper.setOpaque(false);
-
-        resultWrapper.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 100, 10, 100
-                )
-        );
-
+        resultWrapper.setBorder(BorderFactory.createEmptyBorder(10, 100, 10, 100));
+        resultWrapper.add(resultArea, BorderLayout.CENTER);
+        
         // 다시하기 버튼
         retryBtn = new ThemeManager.RoundedButton(
                 "다시 하기",
@@ -117,116 +95,55 @@ public class ResultPanel extends JPanel {
                 Color.WHITE
         );
 
-        retryBtn.setFont(
-                ThemeManager.titleFont(24)
-        );
-
-        backBtn.setFont(
-                ThemeManager.titleFont(24)
-        );
+        retryBtn.setFont(ThemeManager.titleFont(24));
+        backBtn.setFont(ThemeManager.titleFont(24));
 
         // 버튼 영역
-        buttonPanel = new JPanel(
-                new GridLayout(1, 2, 30, 0)
-        );
-
+        buttonPanel = new JPanel(new GridLayout(1, 2, 30, 0));
         buttonPanel.setOpaque(false);
-
-        buttonPanel.setBorder(
-                BorderFactory.createEmptyBorder(
-                        10, 120, 10, 120
-                )
-        );
-
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 120, 10, 120));
         buttonPanel.add(retryBtn);
         buttonPanel.add(backBtn);
 
         // 다시하기
         retryBtn.addActionListener(e -> {
-
             memoryPanel.resetGame();
             memoryPanel.showScreen("DIFFICULTY");
         });
 
         // 다른 게임
         backBtn.addActionListener(e -> {
-
             memoryPanel.goToGameSelect();
         });
 
-        // 화면 배치
-        titlePanel.add(titleLabel);
+        innerPanel.add(titlePanel, BorderLayout.NORTH);
+        innerPanel.add(resultWrapper, BorderLayout.CENTER);
+        innerPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-        resultWrapper.add(
-                resultArea,
-                BorderLayout.CENTER
-        );
-
-        innerPanel.add(
-                titlePanel,
-                BorderLayout.NORTH
-        );
-
-        innerPanel.add(
-                resultWrapper,
-                BorderLayout.CENTER
-        );
-
-        innerPanel.add(
-                buttonPanel,
-                BorderLayout.SOUTH
-        );
-
-        add(
-                innerPanel,
-                BorderLayout.CENTER
-        );
+        add(innerPanel, BorderLayout.CENTER);
 
         // 화면 크기 변경 감지
-        addComponentListener(
-                new java.awt.event.ComponentAdapter() {
-
-                    @Override
-                    public void componentResized(
-                            java.awt.event.ComponentEvent e) {
-
-                        resizeComponents();
-                    }
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+                @Override
+                public void componentResized(
+                        java.awt.event.ComponentEvent e) {
+                    resizeComponents();
                 }
+            }
         );
     }
 
     private void resizeComponents() {
 
-        double scale =
-                memoryPanel.getScale(
-                        getWidth(),
-                        getHeight()
-                );
+        double scale = memoryPanel.getScale(getWidth(), getHeight());
 
-        if (scale < 0.7) {
-            scale = 0.7;
-        }
+        if (scale < 0.7) scale = 0.7;
 
         // 제목
-        titleLabel.setFont(
-                ThemeManager.titleFont(
-                        (int)(36 * scale)
-                )
-        );
-
+        titleLabel.setFont(ThemeManager.titleFont((int)(36 * scale)));
         // 버튼 글자
-        retryBtn.setFont(
-                ThemeManager.titleFont(
-                        (int)(24 * scale)
-                )
-        );
-
-        backBtn.setFont(
-                ThemeManager.titleFont(
-                        (int)(24 * scale)
-                )
-        );
+        retryBtn.setFont(ThemeManager.titleFont((int)(24 * scale)));
+        backBtn.setFont(ThemeManager.titleFont((int)(24 * scale)));
 
         // 결과창 좌우 여백
         resultWrapper.setBorder(
@@ -249,15 +166,12 @@ public class ResultPanel extends JPanel {
         );
 
         // 결과 글자
-        Font resultFont =
-                ThemeManager.bodyFont(
-                        (int)(22 * scale)
-                );
+        Font resultFont = ThemeManager.bodyFont((int)(22 * scale));
 
         // 아직 showResult()가 실행되기 전일 수 있으므로 null 검사
         if (difficultyLabel != null)
             difficultyLabel.setFont(resultFont);
-
+        
         if (scoreLabel != null)
             scoreLabel.setFont(resultFont);
 
@@ -283,26 +197,14 @@ public class ResultPanel extends JPanel {
     // 결과창 출력
     public void showResult() {
 
-        int memoryTime =
-                memoryPanel.getMemoryTime();
-
-        int shoppingTime =
-                memoryPanel.getShoppingTime();
-
-        int totalTime =
-                memoryTime + shoppingTime;
+        int memoryTime = memoryPanel.getMemoryTime();
+        int shoppingTime = memoryPanel.getShoppingTime();
+        int totalTime = memoryTime + shoppingTime;
 
         resultArea.removeAll();
+        resultArea.setLayout(new GridLayout(7, 1, 0, 10));
 
-        resultArea.setLayout(
-                new GridLayout(
-                        7, 1, 0, 10
-                )
-        );
-
-        String difficulty =
-                memoryPanel.getDifficulty();
-
+        String difficulty = memoryPanel.getDifficulty();
         String difficultyText = "";
 
         if ("EASY".equals(difficulty)) {
@@ -315,14 +217,9 @@ public class ResultPanel extends JPanel {
             difficultyText = "어려움";
         }
 
-        int score =
-                memoryPanel.getScore();
-
-        ArrayList<String> wrongItems =
-                memoryPanel.getWrongItems();
-
-        ArrayList<String> missingItems =
-                memoryPanel.getMissingItems();
+        int score = memoryPanel.getScore();
+        ArrayList<String> wrongItems = memoryPanel.getWrongItems();
+        ArrayList<String> missingItems = memoryPanel.getMissingItems();
 
         // 중앙 정렬 + 중요 정보 굵게
         difficultyLabel = new JLabel(

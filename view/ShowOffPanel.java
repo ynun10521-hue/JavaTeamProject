@@ -17,6 +17,8 @@ import java.util.List;
 
 /**
  * S-06 자랑하기 화면
+ * - titleFont/bodyFont가 창 크기에 따라 자동으로 커지는(ThemeManager.Responsive) 구조라서,
+ *   라벨/카드 쪽에 픽셀 고정 크기를 두지 않고 내용물(폰트)에 맞춰 자연스럽게 커지도록 구성함.
  */
 public class ShowOffPanel extends JPanel {
 
@@ -40,16 +42,16 @@ public class ShowOffPanel extends JPanel {
     }
 
     public ShowOffPanel(MainFrame mainFrame) {
-        setLayout(new GridBagLayout()); // 화면 중앙 배치 (GuardianManagePanel과 동일한 방식)
+        setLayout(new GridBagLayout()); // 화면 중앙 배치
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                 ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
         card.setLayout(new BorderLayout(50, 0));
-        card.setBorder(BorderFactory.createEmptyBorder(32, 60, 32, 60)); // 🌟 GuardianManagePanel과 동일한 여백
+        card.setBorder(BorderFactory.createEmptyBorder(32, 60, 32, 60));
 
-        // 🌟 카드 자체 고정 크기(820x560) 제거 - 내부 요소들이 커진 만큼 자연스럽게 카드도 커짐
+        // 🌟 카드/내부 요소에 픽셀 고정 크기 안 둠 - 폰트(Responsive)에 맞춰 자연스럽게 커짐
 
         card.add(createLeftPanel(), BorderLayout.WEST);
         card.add(createRightPanel(), BorderLayout.CENTER);
@@ -64,7 +66,7 @@ public class ShowOffPanel extends JPanel {
         outer.setOpaque(false);
 
         JLabel title = new JLabel("회원 목록", SwingConstants.CENTER);
-        title.setFont(ThemeManager.titleFont(22)); // 🌟 20 -> 22
+        title.setFont(ThemeManager.titleFont(22));
         title.setForeground(ThemeManager.MAIN_GREEN);
         title.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
         outer.add(title, BorderLayout.NORTH);
@@ -74,8 +76,9 @@ public class ShowOffPanel extends JPanel {
         listCard.setLayout(new BorderLayout());
         listCard.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        memberList.setFont(ThemeManager.bodyFont(22)); // 🌟 18 -> 22
+        memberList.setFont(ThemeManager.bodyFont(22));
         memberList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        memberList.setVisibleRowCount(10); // 🌟 픽셀 대신 '몇 줄 보일지'로 지정 - 폰트 커지면 자동으로 같이 커짐
         memberList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && memberList.getSelectedValue() != null) {
                 onMemberSelected(memberList.getSelectedValue());
@@ -86,7 +89,9 @@ public class ShowOffPanel extends JPanel {
         scrollPane.setBorder(null);
         scrollPane.setOpaque(false);
         scrollPane.getViewport().setOpaque(false);
-        scrollPane.setPreferredSize(new Dimension(380, 520)); // 🌟 260x420 -> 380x520 (Guardian과 동일)
+        // 🌟 고정 Dimension 대신 최소 폭만 지정 (가로로 너무 좁아지는 것만 방지, 세로/글자 폭은 자동)
+        scrollPane.setPreferredSize(null);
+        scrollPane.setMinimumSize(new Dimension(280, 300));
 
         listCard.add(scrollPane, BorderLayout.CENTER);
         outer.add(listCard, BorderLayout.CENTER);
@@ -100,21 +105,19 @@ public class ShowOffPanel extends JPanel {
         panel.setOpaque(false);
 
         JLabel titleLabel = new JLabel("자랑하기");
-        titleLabel.setFont(ThemeManager.titleFont(38)); // 🌟 30 -> 38
+        titleLabel.setFont(ThemeManager.titleFont(38));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         ThemeManager.RoundedButton createBtn = new ThemeManager.RoundedButton(
                 "상장 생성", ThemeManager.MAIN_GREEN, Color.WHITE);
-        createBtn.setFont(ThemeManager.titleFont(20)); // 🌟 17 -> 20
+        createBtn.setFont(ThemeManager.titleFont(20));
         createBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         createBtn.addActionListener(e -> onCreateCertificateClicked());
 
-        // 미리보기 카드
+        // 미리보기 카드 - 🌟 고정 크기 없이 내용물(폰트)에 맞춰 자동으로 커짐
         ThemeManager.RoundedPanel cardPanel = new ThemeManager.RoundedPanel(
                 Color.WHITE, ThemeManager.MAIN_GREEN, 4, ThemeManager.ARC_MID);
         cardPanel.setLayout(new BorderLayout());
-        cardPanel.setMaximumSize(new Dimension(400, 560)); // 🌟 340x440 -> 400x560
-        cardPanel.setPreferredSize(new Dimension(400, 560));
         cardPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JPanel innerBorderWrap = new JPanel(new BorderLayout());
@@ -123,7 +126,7 @@ public class ShowOffPanel extends JPanel {
                 BorderFactory.createEmptyBorder(14, 14, 14, 14),
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(ThemeManager.MAIN_GREEN, 1),
-                        BorderFactory.createEmptyBorder(24, 22, 24, 22)
+                        BorderFactory.createEmptyBorder(24, 30, 24, 30)
                 )
         ));
 
@@ -132,41 +135,41 @@ public class ShowOffPanel extends JPanel {
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 
         JLabel certTitle = new JLabel("상        장", SwingConstants.CENTER);
-        certTitle.setFont(ThemeManager.titleFont(32)); // 🌟 26 -> 32
+        certTitle.setFont(ThemeManager.titleFont(32));
         certTitle.setForeground(ThemeManager.MAIN_GREEN);
         certTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         previewNameLabel = new JLabel("", SwingConstants.CENTER);
-        previewNameLabel.setFont(ThemeManager.titleFont(22)); // 🌟 18 -> 22
+        previewNameLabel.setFont(ThemeManager.titleFont(22));
         previewNameLabel.setForeground(ThemeManager.TEXT_DARK);
         previewNameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         previewBodyLabel = new JLabel("", SwingConstants.CENTER);
-        previewBodyLabel.setFont(ThemeManager.bodyFont(14)); // 🌟 12 -> 14
+        previewBodyLabel.setFont(ThemeManager.bodyFont(14));
         previewBodyLabel.setForeground(ThemeManager.TEXT_DARK);
         previewBodyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         previewOverallLabel = new JLabel("", SwingConstants.CENTER);
-        previewOverallLabel.setFont(ThemeManager.titleFont(18)); // 🌟 16 -> 18
+        previewOverallLabel.setFont(ThemeManager.titleFont(18));
         previewOverallLabel.setForeground(ThemeManager.MAIN_GREEN);
         previewOverallLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         previewCategoryLabel = new JLabel("", SwingConstants.CENTER);
-        previewCategoryLabel.setFont(ThemeManager.bodyFont(13)); // 🌟 11 -> 13
+        previewCategoryLabel.setFont(ThemeManager.bodyFont(13));
         previewCategoryLabel.setForeground(ThemeManager.TEXT_DARK);
         previewCategoryLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel crownLabel = new JLabel("\uD83D\uDC51", SwingConstants.CENTER);
-        crownLabel.setFont(new Font("SansSerif", Font.PLAIN, 40)); // 🌟 32 -> 40
+        crownLabel.setFont(new Font("SansSerif", Font.PLAIN, 40));
         crownLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         previewDateLabel = new JLabel("", SwingConstants.CENTER);
-        previewDateLabel.setFont(ThemeManager.bodyFont(13)); // 🌟 11 -> 13
+        previewDateLabel.setFont(ThemeManager.bodyFont(13));
         previewDateLabel.setForeground(ThemeManager.TEXT_DARK);
         previewDateLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel orgLabel = new JLabel("인 지 마 루", SwingConstants.CENTER);
-        orgLabel.setFont(ThemeManager.titleFont(15)); // 🌟 13 -> 15
+        orgLabel.setFont(ThemeManager.titleFont(15));
         orgLabel.setForeground(ThemeManager.MAIN_GREEN);
         orgLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -181,7 +184,7 @@ public class ShowOffPanel extends JPanel {
         content.add(previewCategoryLabel);
         content.add(Box.createVerticalStrut(16));
         content.add(crownLabel);
-        content.add(Box.createVerticalGlue());
+        content.add(Box.createVerticalStrut(20));
         content.add(previewDateLabel);
         content.add(Box.createVerticalStrut(4));
         content.add(orgLabel);
@@ -215,12 +218,13 @@ public class ShowOffPanel extends JPanel {
         String categoryLine = statsService.buildCategoryGradeLine(latest);
         String dateText = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy년 MM월 dd일"));
 
+        // 🌟 HTML에 고정 width 안 줌 - 텍스트 길이/폰트 크기에 맞게 자동으로 넓어짐 (줄바꿈은 <br>로만 제어)
         previewNameLabel.setText(elder.getDisplayName() + " 님");
-        previewBodyLabel.setText("<html><div style='text-align:center; width:280px;'>"
+        previewBodyLabel.setText("<html><div style='text-align:center;'>"
                 + "인지마루 두뇌게임 프로그램에 성실히 참여하여<br>우수한 성과를 거두었기에 이 상장을 드립니다."
                 + "</div></html>");
         previewOverallLabel.setText("종합등급  " + overall);
-        previewCategoryLabel.setText("<html><div style='text-align:center; width:280px;'>"
+        previewCategoryLabel.setText("<html><div style='text-align:center;'>"
                 + categoryLine.replace("  |  ", " | ") + "</div></html>");
         previewDateLabel.setText(dateText);
     }

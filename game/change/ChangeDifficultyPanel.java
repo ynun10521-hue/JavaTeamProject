@@ -29,7 +29,8 @@ public class ChangeDifficultyPanel extends JPanel {
     private JLabel[] topTexts = new JLabel[3];
     private JLabel[] bottomTexts = new JLabel[3];
     private JLabel[] infoTexts = new JLabel[3];
-
+    private JLabel[] unitTexts = new JLabel[3];
+    
     private int cardIndex = 0;
 
     // 난이도별 정보를 한 곳에 묶어서 관리
@@ -37,6 +38,7 @@ public class ChangeDifficultyPanel extends JPanel {
             String label,
             String moneyInfo,
             String RangeInfo,
+            String unitInfo,
             Color color,
             String key) {
     }
@@ -70,20 +72,23 @@ public class ChangeDifficultyPanel extends JPanel {
         DifficultyOption[] options = {
                 new DifficultyOption(
                 		"쉬움",
-                		"사용 화폐: 4종류",
                 		"금액 범위: 1만원 내",
+                		"사용 화폐: 2종류",
+                		"계산 단위: 1,000원",
                 		ThemeManager.DF_GREEN, "EASY"),
                 
                 new DifficultyOption(
                 		"보통",
-                		"사용 화폐: 6종류",
                 		"금액 범위: 5만원 내",
+                		"사용 화폐: 5종류",
+                		"계산 단위: 100원",
                 		ThemeManager.DF_YELLOW, "NORMAL"),
                 
                 new DifficultyOption(
                 		"어려움",
-                		"사용 화폐: 8종류",
                 		"금액 범위: 10만원 내",
+                		"사용 화폐: 8종류",
+                		"계산 단위: 10원",
                 		ThemeManager.DF_RED, "HARD")
         };
 
@@ -129,6 +134,7 @@ public class ChangeDifficultyPanel extends JPanel {
             bottomTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
             infoTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
             topTexts[i].setPreferredSize(new Dimension((int)(100 * scale), (int)(90 * scale)));
+            unitTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
         }
 
         revalidate();
@@ -165,10 +171,17 @@ public class ChangeDifficultyPanel extends JPanel {
         infoText.setFont(ThemeManager.bodyFont(24));
         infoText.setForeground(ThemeManager.TEXT_DARK);
 
+        //계산 단위
+        JLabel unitText = new JLabel(option.unitInfo(), SwingConstants.CENTER);
+        unitText.setFont(ThemeManager.bodyFont(24));
+        unitText.setForeground(ThemeManager.TEXT_DARK);
+        unitText.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
         // 반응형 처리를 위해 저장
         topTexts[cardIndex] = topText;
         bottomTexts[cardIndex] = bottomText;
         infoTexts[cardIndex] = infoText;
+        unitTexts[cardIndex] = unitText;
         
         cardIndex++;
 
@@ -187,7 +200,8 @@ public class ChangeDifficultyPanel extends JPanel {
         textStack.add(bottomText);
         textStack.add(javax.swing.Box.createVerticalStrut(10));
         textStack.add(infoText);
-        textStack.add(javax.swing.Box.createVerticalGlue());
+        textStack.add(javax.swing.Box.createVerticalStrut(10));
+        textStack.add(unitText);
 
         JPanel centerWrap = new JPanel(new GridBagLayout());
         centerWrap.setOpaque(false);

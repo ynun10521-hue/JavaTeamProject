@@ -16,7 +16,9 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.SwingConstants;
+import javax.swing.Timer;
 
 import view.ThemeManager;
 
@@ -30,14 +32,59 @@ public class ChangeCashPanel extends JPanel {
 	private JLabel paymentLabel;
 	//물건 금액
 	private JLabel priceLabel;
+	//거스름돈 제목
+	private JLabel selectedMoneyTitleLabel;
 	//거스름돈
 	private JLabel selectedMoneyLabel;
+	// 물건 가격
+	private int price;
+	// 손님이 제출한 금액
+	private int payment;
+	//손님이 제출한 금액 - 물건 가격
+	private int correctChange;
+	// 문제 진행
+	private final int TOTAL_QUESTIONS = 5;
+	//점수
+	private int score = 0;
+	// 현재 문제가 재도전 상태인지
+	private boolean retry = false;
+	//남은 손님 수 표시
+	private JLabel remainingCustomerLabel;
+	//게임 시작하면 시간 측정 시작
+	private long gameStartTime;
+	//총 소요시간 측정
+	private int totalPlayTimeSec;
+	//맞힌 정답 개수
+	private int correctCount = 0;
+	
+	// 문제별 제한시간
+	private static final int QUESTION_TIME = 60;
+	private int remainingTime = QUESTION_TIME;
+	private Timer questionTimer;
+	private JProgressBar timeBar;
 	
 	private ChangeGamePanel game;
 
 	// 화폐 버튼
 	private JButton[] billBtns = new JButton[4];
 	private JButton[] coinBtns = new JButton[4];
+	
+	// 화폐 금액
+	private int[] billValues = {50000, 10000, 5000, 1000};
+	private int[] coinValues = {500, 100, 50, 10};
+	
+	// 각 화폐를 몇 개 선택했는지 기록
+	private int[] billCounts = new int[4];
+	private int[] coinCounts = new int[4];
+	
+	// 화폐별 선택 개수 표시
+	private JLabel[] billCountLabels = new JLabel[4];
+	private JLabel[] coinCountLabels = new JLabel[4];
+
+	// 화폐 이미지 + 개수 숫자를 묶는 패널
+	private JPanel[] billItemPanels = new JPanel[4];
+	private JPanel[] coinItemPanels = new JPanel[4];
+	
 	//원본 이미지 저장 배열
 	private Image[] billOriginalImages = new Image[4];
 	private Image[] coinOriginalImages = new Image[4];
@@ -80,6 +127,9 @@ public class ChangeCashPanel extends JPanel {
 	private JPanel billPanel;
 	private JPanel coinPanel;
 	
+	//화폐 클릭 시 거스름돈 수치 변화
+	private int selectedMoney = 0;
+	
 	public ChangeCashPanel(ChangeGamePanel game) {
 		
 		this.game = game;
@@ -109,8 +159,9 @@ public class ChangeCashPanel extends JPanel {
         bottomPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 10, 15));
 
         // 왼쪽 : 지폐 + 동전
-        JPanel moneyArea = new JPanel(new GridLayout(2, 1, 0, 15));
+        JPanel moneyArea = new JPanel(new GridLayout(2, 1, 0, 10));
         moneyArea.setOpaque(false);
+        moneyArea.setPreferredSize(new Dimension(700, 200));
         
         //지폐 영역
         billPanel = new JPanel();
@@ -142,6 +193,41 @@ public class ChangeCashPanel extends JPanel {
         gameInfoPanel.setOpaque(false);
         gameInfoPanel.setLayout(new BoxLayout(gameInfoPanel, BoxLayout.Y_AXIS));
         
+        // 우측 상단 타이머 영역
+        JPanel timerPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        timerPanel.setOpaque(false);
+        
+        //타이머바 생성
+        timeBar = new JProgressBar(0, QUESTION_TIME);
+        timeBar.setValue(QUESTION_TIME);
+        timeBar.setStringPainted(true);
+        timeBar.setString("60초");
+        timeBar.setPreferredSize(new Dimension(250, 30));
+        timeBar.setFont(ThemeManager.titleFont(16));
+        
+        //남은 손님 수 표시 영역
+        remainingCustomerLabel = new JLabel("남은 손님 수: 5",SwingConstants.CENTER);
+        remainingCustomerLabel.setFont(ThemeManager.titleFont(18));
+        remainingCustomerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        // 타이머 하단에 남은 손님 수 영역
+        ThemeManager.RoundedPanel timerInfoPanel =
+                new ThemeManager.RoundedPanel(
+                        Color.WHITE,
+                        ThemeManager.DARK_BG,
+                        2,
+                        ThemeManager.ARC_MID
+                );
+        timerInfoPanel.setLayout(new BoxLayout(timerInfoPanel, BoxLayout.Y_AXIS));
+        timerInfoPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+        timeBar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        remainingCustomerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        timerInfoPanel.add(timeBar);
+        timerInfoPanel.add(Box.createVerticalStrut(8));
+        timerInfoPanel.add(remainingCustomerLabel);
+        
+        timerPanel.add(timerInfoPanel);
+        
         //지폐 버튼
         for (int i = 0; i < billBtns.length; i++) {
             ImageIcon originIcon = new ImageIcon(getClass().getResource(billImages[i]));
@@ -156,6 +242,43 @@ public class ChangeCashPanel extends JPanel {
             billBtns[i].setPreferredSize(new Dimension(105, 45));
             billBtns[i].setMinimumSize(new Dimension(105, 45));
             billBtns[i].setMaximumSize(new Dimension(105, 45));
+            
+            //지폐 클릭 시 지폐 개수 증가/감소
+            final int index = i;
+            final int money = billValues[i];
+            billBtns[i].addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mousePressed(java.awt.event.MouseEvent e) {
+                    // 좌클릭 → 1개 추가
+                    if (javax.swing.SwingUtilities.isLeftMouseButton(e)) {
+                        billCounts[index]++;
+                        selectedMoney += money;
+                    }
+                    // 우클릭 → 선택했던 경우에만 1개 제거
+                    else if (javax.swing.SwingUtilities.isRightMouseButton(e)) {
+                        if (billCounts[index] > 0) {
+                            billCounts[index]--;
+                            selectedMoney -= money;
+                        }
+                    }
+                    billCountLabels[index].setText(String.valueOf(billCounts[index]));
+                    updateSelectedMoneyLabel();
+                }
+            });
+            //지폐별로 아래에 선택한 개수 표시
+            billCountLabels[i] = new JLabel("0", SwingConstants.CENTER);
+            billCountLabels[i].setFont(ThemeManager.titleFont(18));
+
+            billItemPanels[i] = new JPanel();
+            billItemPanels[i].setOpaque(false);
+            billItemPanels[i].setLayout(new BoxLayout(billItemPanels[i], BoxLayout.Y_AXIS));
+
+            billBtns[i].setAlignmentX(Component.CENTER_ALIGNMENT);
+            billCountLabels[i].setAlignmentX(Component.CENTER_ALIGNMENT);
+
+            billItemPanels[i].add(billBtns[i]);
+            billItemPanels[i].add(Box.createVerticalStrut(0));
+            billItemPanels[i].add(billCountLabels[i]);
         }
         
         //동전 버튼
@@ -172,6 +295,41 @@ public class ChangeCashPanel extends JPanel {
             coinBtns[i].setPreferredSize(new Dimension(50, 50));
             coinBtns[i].setMinimumSize(new Dimension(50, 50));
             coinBtns[i].setMaximumSize(new Dimension(50, 50));
+            //동전 클릭 시 동전 개수 증가/감소
+            final int index = i;
+            final int money = coinValues[i];
+            coinBtns[i].addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mousePressed(java.awt.event.MouseEvent e) {
+                    if (javax.swing.SwingUtilities.isLeftMouseButton(e)) {
+
+                        coinCounts[index]++;
+                        selectedMoney += money;
+                    }
+                    else if (javax.swing.SwingUtilities.isRightMouseButton(e)) {
+                        if (coinCounts[index] > 0) {
+                            coinCounts[index]--;
+                            selectedMoney -= money;
+                        }
+                    }
+                    coinCountLabels[index].setText(String.valueOf(coinCounts[index]));
+                    updateSelectedMoneyLabel();
+                }
+            });
+            //동전별로 아래에 선택한 개수 표시
+            coinCountLabels[i] = new JLabel("0", SwingConstants.CENTER);
+            coinCountLabels[i].setFont(ThemeManager.titleFont(18));
+
+            coinItemPanels[i] = new JPanel();
+            coinItemPanels[i].setOpaque(false);
+            coinItemPanels[i].setLayout(new BoxLayout(coinItemPanels[i], BoxLayout.Y_AXIS));
+
+            coinBtns[i].setAlignmentX(Component.CENTER_ALIGNMENT);
+            coinCountLabels[i].setAlignmentX(Component.CENTER_ALIGNMENT);
+
+            coinItemPanels[i].add(coinBtns[i]);
+            coinItemPanels[i].add(Box.createVerticalStrut(0));
+            coinItemPanels[i].add(coinCountLabels[i]);
         }
 
         // 초기화 / 제출
@@ -180,12 +338,16 @@ public class ChangeCashPanel extends JPanel {
         resetBtn.setPreferredSize(new Dimension(145, 55));
         resetBtn.setMaximumSize(new Dimension(145, 55));
         resetBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        //버튼 클릭 시 거스름돈 0원으로 변경
+        resetBtn.addActionListener(e -> resetSelectedMoney());
         
         submitBtn = new ThemeManager.RoundedButton("제출하기", ThemeManager.MAIN_GREEN, Color.WHITE);
         submitBtn.setFont(ThemeManager.titleFont(18));
         submitBtn.setPreferredSize(new Dimension(145, 55));
         submitBtn.setMaximumSize(new Dimension(145, 55));
         submitBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        //버튼 클릭 시 거스름돈 제출 기능이 포함된 메소드 실행
+        submitBtn.addActionListener(e -> submitAnswer());
         
         controlPanel.add(Box.createVerticalGlue());
         controlPanel.add(resetBtn);
@@ -202,24 +364,61 @@ public class ChangeCashPanel extends JPanel {
         //손님 이미지
         customerLabel = new JLabel();
         customerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
         //손님이 지불한 금액
-        paymentLabel = new JLabel(
-                "여기 20,000원이요.",
-                SwingConstants.CENTER
-        );
+        paymentLabel = new JLabel("", SwingConstants.CENTER);
+        paymentLabel.setFont(ThemeManager.titleFont(28));
         paymentLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
         //물건 가격
-        priceLabel = new JLabel(
-                "<html><center>물건 가격<br><b>15,350원</b></center></html>",
-                SwingConstants.CENTER
-        );
+        priceLabel = new JLabel("", SwingConstants.CENTER);
+        priceLabel.setFont(ThemeManager.titleFont(36));
         priceLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        //거스름돈
-        selectedMoneyLabel = new JLabel(
-                "<html><center>현재 거스름돈<br><b>0원</b></center></html>",
-                SwingConstants.CENTER
-        );
-        selectedMoneyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        // 거스름돈 제목
+        selectedMoneyTitleLabel = new JLabel("거스름돈", SwingConstants.CENTER);
+        selectedMoneyTitleLabel.setFont(ThemeManager.titleFont(40));
+        //제목과 금액 사이에 선 추가
+        selectedMoneyTitleLabel.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, ThemeManager.MAIN_GREEN));
+        // 현재 선택한 거스름돈 금액
+        selectedMoneyLabel = new JLabel("0원", SwingConstants.CENTER);
+        selectedMoneyLabel.setFont(ThemeManager.titleFont(50));
+        
+        // 손님이 내는 금액을 감싸는 박스
+        ThemeManager.RoundedPanel paymentBox = new ThemeManager.RoundedPanel(
+                        Color.WHITE,
+                        ThemeManager.DARK_BG,
+                        2,
+                        ThemeManager.ARC_MID
+                );
+        paymentBox.setLayout(new BorderLayout());
+        paymentBox.setBorder(BorderFactory.createEmptyBorder(10, 25, 10, 25));
+        paymentBox.add(paymentLabel, BorderLayout.CENTER);
+        paymentBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+        paymentBox.setMaximumSize(new Dimension(330, 100));
+        
+        // 현재 거스름돈을 감싸는 박스
+        ThemeManager.RoundedPanel selectedMoneyBox = new ThemeManager.RoundedPanel(
+                        Color.WHITE,
+                        ThemeManager.MAIN_GREEN,
+                        2,
+                        ThemeManager.ARC_MID
+                );
+        selectedMoneyBox.setLayout(new BorderLayout());
+        selectedMoneyBox.add(selectedMoneyTitleLabel, BorderLayout.NORTH);
+        selectedMoneyBox.add(selectedMoneyLabel, BorderLayout.CENTER);
+        selectedMoneyBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+        selectedMoneyBox.setMaximumSize(new Dimension(450, 250));
+       
+        //타이머 생성
+        questionTimer = new Timer(1000, e -> {
+            remainingTime--;
+            timeBar.setValue(remainingTime);
+            timeBar.setString(remainingTime + "초");
+            if (remainingTime <= 0) {
+                handleTimeOver();
+            }
+        });
         
         // 모든 버튼 배치
         moneyArea.add(billWrapper);
@@ -229,16 +428,30 @@ public class ChangeCashPanel extends JPanel {
         bottomPanel.add(controlPanel, BorderLayout.EAST);
         //모든 영역 거리 조절 및 배치
         gameInfoPanel.add(customerLabel);
-        gameInfoPanel.add(Box.createVerticalStrut(10));
-        gameInfoPanel.add(paymentLabel);
-        gameInfoPanel.add(Box.createVerticalStrut(25));
+        gameInfoPanel.add(Box.createVerticalStrut(0));
+        gameInfoPanel.add(paymentBox);
+        gameInfoPanel.add(Box.createVerticalStrut(20));
         gameInfoPanel.add(priceLabel);
-        gameInfoPanel.add(Box.createVerticalStrut(25));
-        gameInfoPanel.add(selectedMoneyLabel);
+        gameInfoPanel.add(Box.createVerticalStrut(40));
+        gameInfoPanel.add(selectedMoneyBox);
+        
+        // 중앙 게임 영역 + 오른쪽 타이머를 감싸는 패널
+        JPanel gameArea = new JPanel(new BorderLayout());
+        gameArea.setOpaque(false);
+        // 왼쪽 균형용 빈 공간
+        JPanel leftSpace = new JPanel();
+        leftSpace.setOpaque(false);
+        leftSpace.setPreferredSize(new Dimension(300, 0));
+        // 오른쪽 타이머 영역
+        timerPanel.setPreferredSize(new Dimension(300, 0));
+        // 중앙 정보
+        gameArea.add(leftSpace, BorderLayout.WEST);
+        gameArea.add(gameInfoPanel, BorderLayout.CENTER);
+        gameArea.add(timerPanel, BorderLayout.EAST);
         
         innerPanel.setLayout(new BorderLayout(0, 40));
         innerPanel.setBorder(BorderFactory.createEmptyBorder(40, 20, 20, 20));
-        innerPanel.add(gameInfoPanel, BorderLayout.CENTER);
+        innerPanel.add(gameArea, BorderLayout.CENTER);
         innerPanel.add(bottomPanel, BorderLayout.SOUTH);
         
         add(innerPanel, BorderLayout.CENTER);
@@ -299,8 +512,8 @@ public class ChangeCashPanel extends JPanel {
         //손님 이미지
         if (customerLabel.getIcon() != null) {
             int customerIndex = customerOrder[currentQuestion];
-            int width = (int)(120 * scale);
-            int height = (int)(140 * scale);
+            int width = (int)(150 * scale);
+            int height = (int)(150 * scale);
 
             Image resized = customerOriginalImages[customerIndex].getScaledInstance(width, height, Image.SCALE_SMOOTH);
             customerLabel.setIcon(new ImageIcon(resized));
@@ -320,42 +533,34 @@ public class ChangeCashPanel extends JPanel {
 
 	    if ("EASY".equals(difficulty)) {
 
-	        billPanel.add(billBtns[2]);
+	        billPanel.add(billItemPanels[2]);
 	        billPanel.add(Box.createHorizontalStrut(80));
-	        billPanel.add(billBtns[3]);
-
-	        coinPanel.add(coinBtns[0]);
-	        coinPanel.add(Box.createHorizontalStrut(135));
-	        coinPanel.add(coinBtns[1]);
+	        billPanel.add(billItemPanels[3]);
 	    }
 
 	    else if ("NORMAL".equals(difficulty)) {
 
-	        billPanel.add(billBtns[1]);
+	        billPanel.add(billItemPanels[1]);
 	        billPanel.add(Box.createHorizontalStrut(80));
-	        billPanel.add(billBtns[2]);
+	        billPanel.add(billItemPanels[2]);
 	        billPanel.add(Box.createHorizontalStrut(80));
-	        billPanel.add(billBtns[3]);
+	        billPanel.add(billItemPanels[3]);
 
-	        coinPanel.add(coinBtns[0]);
+	        coinPanel.add(coinItemPanels[0]);
 	        coinPanel.add(Box.createHorizontalStrut(135));
-	        coinPanel.add(coinBtns[1]);
-	        coinPanel.add(Box.createHorizontalStrut(135));
-	        coinPanel.add(coinBtns[2]);
+	        coinPanel.add(coinItemPanels[1]);
 	    }
 	    
 	    else if ("HARD".equals(difficulty)) {
 	        for (int i = 0; i < billBtns.length; i++) {
-	            billPanel.add(billBtns[i]);
-
+	            billPanel.add(billItemPanels[i]);
 	            if (i < billBtns.length - 1) {
 	                billPanel.add(Box.createHorizontalStrut(50));
 	            }
 	        }
 
 	        for (int i = 0; i < coinBtns.length; i++) {
-	            coinPanel.add(coinBtns[i]);
-
+	            coinPanel.add(coinItemPanels[i]);
 	            if (i < coinBtns.length - 1) {
 	                coinPanel.add(Box.createHorizontalStrut(100));
 	            }
@@ -394,18 +599,263 @@ public class ChangeCashPanel extends JPanel {
 
 	    if (scale < 0.7) scale = 0.7;
 
-	    int width = (int)(120 * scale);
-	    int height = (int)(140 * scale);
+	    int width = (int)(150 * scale);
+	    int height = (int)(150 * scale);
 
 	    Image resized = customerOriginalImages[customerIndex].getScaledInstance(width, height, Image.SCALE_SMOOTH);
 	    customerLabel.setIcon(new ImageIcon(resized));
 	}
 	
+	//거스름돈 실시간 변화
+	private void updateSelectedMoneyLabel() {
+		selectedMoneyLabel.setText(String.format("%,d원", selectedMoney));
+	}
+	
+	//난이도에 따라 손님이 제출한 금액과 물건 가격 변동
+	private void generateQuestion() {
+
+	    String difficulty = game.getDifficulty();
+
+	    if ("EASY".equals(difficulty)) {
+	        // 1,000원 ~ 9,000원 / 1000원 단위 /
+	        price = 1000 + (int)(Math.random() * 9) * 1000;
+	        // 물건값보다 큰 1,000원 단위 금액 선택
+	        int minPayment = price + 1000;
+	        // 최대 10,000원
+	        int count = ((10000 - minPayment) / 1000) + 1;
+	        payment = minPayment + (int)(Math.random() * count) * 1000;
+	    }
+
+	    else if ("NORMAL".equals(difficulty)) {
+	        // 10,000원 ~ 49,900원 / 100원 단위
+	        price = 10000 + (int)(Math.random() * 400) * 100;
+	        // 물건값보다 큰 1,000원 단위
+	        int minPayment = ((price / 10000) + 1) * 10000;
+	        // 최대 50,000원
+	        int count = ((50000 - minPayment) / 10000) + 1;
+	        payment = minPayment + (int)(Math.random() * count) * 10000;
+	    }
+
+	    else if ("HARD".equals(difficulty)) {
+	        // 50,000원 ~ 99,990원 / 10원 단위
+	        price = 50000 + (int)(Math.random() * 5000) * 10;
+	        // 물건값보다 큰 1,000원 단위
+	        int minPayment = ((price / 1000) + 1) * 1000;
+	        // 최대 100,000원
+	        int count = ((100000 - minPayment) / 1000) + 1;
+	        payment = minPayment + (int)(Math.random() * count) * 1000;
+	    }
+
+	    // 정답 거스름돈
+	    correctChange = payment - price;
+
+	    // 화면 표시
+	    paymentLabel.setText("여기 " + String.format("%,d", payment) + "원이요.");
+
+	    priceLabel.setText(
+	            "<html><center>"
+	            + "물건 가격<br>"
+	            + "<b>" + String.format("%,d", price) + "원</b>"
+	            + "</center></html>"
+	    );
+	}
+	
+	private void nextQuestion() {
+	    // 현재 문제 완료
+	    currentQuestion++;
+	    
+	    // 5문제를 모두 풀었으면 종료
+	    if (currentQuestion >= TOTAL_QUESTIONS) {
+	    	questionTimer.stop();
+	    	long gameEndTime = System.currentTimeMillis();
+	        totalPlayTimeSec = (int)((gameEndTime - gameStartTime) / 1000);
+	        
+	        saveScoreToDB();
+	        
+	        game.showResultScreen();
+	        
+	        return;
+	    }
+
+	    updateRemainingCustomers();
+	    
+	    // 다음 문제는 다시 첫 번째 시도부터
+	    retry = false;
+	    // 선택한 거스름돈 초기화
+	    resetSelectedMoney();
+	    // 다음 손님
+	    showCustomer();
+	    // 다음 문제 생성
+	    generateQuestion();
+	    // 제한시간 다시 60초
+	    startQuestionTimer();
+	}
+	
+	private void submitAnswer() {
+	    
+		questionTimer.stop();
+		
+		// 정답
+	    if (selectedMoney == correctChange) {
+	    	
+	    	correctCount++;
+	    	
+	        if (retry) {
+	            score += 10;
+	            showFeedback("○", "정답입니다!  +10점");
+	        } else {
+	            score += 20;
+	            showFeedback("○", "정답입니다!  +20점");
+	        }
+	        nextQuestion();
+	        return;
+	    }
+
+	    // 첫 번째 오답
+	    if (!retry) {
+	        retry = true;
+	        showFeedback("×", "다시 계산해보세요! 한 번 더 도전할 수 있습니다.");
+	        // 선택한 거스름돈 초기화
+	        resetSelectedMoney();
+	        questionTimer.start();
+	        return;
+	    }
+	    // 두 번째 오답
+	    showFeedback("×", "정답은 " + String.format("%,d", correctChange) + "원입니다.");
+	    nextQuestion();
+	}
+
+	//오답 시 출력되는 콘솔창
+	private void showFeedback(String symbol, String message) {
+	    javax.swing.JOptionPane.showMessageDialog(this, symbol + "\n" + message);
+	}
+	
+	//다음문제로 넘어갈 시 지폐 및 동전 개수 초기화
+	private void resetSelectedMoney() {
+	    selectedMoney = 0;
+	    for (int i = 0; i < billCounts.length; i++) {
+	        billCounts[i] = 0;
+	        billCountLabels[i].setText("0");
+	    }
+	    for (int i = 0; i < coinCounts.length; i++) {
+	        coinCounts[i] = 0;
+	        coinCountLabels[i].setText("0");
+	    }
+	    updateSelectedMoneyLabel();
+	}
+	
+	//문제가 넘어갈때마다 남은 손님 수 갱신
+	private void updateRemainingCustomers() {
+	    int remainingCustomers = TOTAL_QUESTIONS - currentQuestion;
+	    remainingCustomerLabel.setText("남은 손님 수: " + remainingCustomers);
+	}
+	
+	//다음 문제로 넘어갈 때 타이머 60초로 초기화
+	private void startQuestionTimer() {
+	    // 혹시 기존 타이머가 실행 중이라면 정지
+	    if (questionTimer.isRunning()) questionTimer.stop();
+	    remainingTime = QUESTION_TIME;
+	    timeBar.setMaximum(QUESTION_TIME);
+	    timeBar.setValue(QUESTION_TIME);
+	    timeBar.setString(QUESTION_TIME + "초");
+	    questionTimer.start();
+	}
+	
+	//시간초과 시 오답처리하고 다음 문제
+	private void handleTimeOver() {
+	    questionTimer.stop();
+	    showFeedback(
+	            "×",
+	            "시간이 다 되었습니다!\n"
+	            + "손님이 기다리다 떠났습니다.\n"
+	            + "정답은 "
+	            + String.format("%,d", correctChange)
+	            + "원입니다."
+	    );
+	    // 시간 초과 문제는 0점
+	    nextQuestion();
+	}
+	
+	//점수 getter
+	public int getScore() {
+	    return score;
+	}
+	//정답 개수 getter
+	public int getCorrectCount() {
+	    return correctCount;
+	}
+	//총 소요시간 getter
+	public int getTotalPlayTimeSec() {
+	    return totalPlayTimeSec;
+	}
+	
 	//게임이 시작되면 실행
 	public void startGame() {
+		correctCount = 0;
 		currentQuestion = 0;
+		score = 0;
+		retry = false;
 		shuffleCustomers();
 		updateMoneyButtons();
 		showCustomer();
+		generateQuestion();
+		resetSelectedMoney();
+		updateRemainingCustomers();
+		//게임 시작 시 측정 시작
+		gameStartTime = System.currentTimeMillis();
+		startQuestionTimer();
+	}
+	
+	private void saveScoreToDB() {
+
+	    // 현재 선택된 어르신
+	    model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
+
+	    if (currentElder == null) {
+	        System.out.println("게임 기록 저장 실패: 선택된 어르신이 없습니다.");
+	        return;
+	    }
+
+	    int seniorId = currentElder.getSeniorId();
+
+	    String sql =
+	            "INSERT INTO play_record "
+	            + "(senior_id, game_id, difficulty, play_time_sec, "
+	            + "correct_count, error_count, base_score, final_score, "
+	            + "converted_score, is_valid, played_at) "
+	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+
+	    try (java.sql.Connection conn = dao.DBUtil.getConnection();
+	        java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+	        int diffCode = 1;
+
+	        if ("NORMAL".equals(game.getDifficulty())) diffCode = 2;
+	        else if ("HARD".equals(game.getDifficulty())) diffCode = 3;
+
+	        int errorCount = TOTAL_QUESTIONS - correctCount;
+
+	        pstmt.setInt(1, seniorId);
+	        // ★ 반드시 DB에서 거스름돈 게임의 실제 game_id 확인
+	        pstmt.setInt(2, 6);
+	        pstmt.setInt(3, diffCode);
+	        // 전체 플레이 시간(초)
+	        pstmt.setInt(4, totalPlayTimeSec);
+	        // 최종적으로 맞힌 문제 수
+	        pstmt.setInt(5, correctCount);
+	        // 끝까지 못 맞힌 문제 수
+	        pstmt.setInt(6, errorCount);
+	        // 현재 점수 체계: 20 / 10 / 0 합산
+	        pstmt.setInt(7, score);
+	        pstmt.setInt(8, score);
+	        pstmt.setInt(9, score);
+	        pstmt.executeUpdate();
+	        
+	        System.out.println("거스름돈 게임 기록 저장 성공!");
+	    }
+	    catch (Exception e) {
+	        e.printStackTrace();
+	        System.out.println("거스름돈 게임 기록 저장 실패: " + e.getMessage());
+	    }
 	}
 }

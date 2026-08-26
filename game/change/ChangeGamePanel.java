@@ -2,16 +2,9 @@ package game.change;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 
-import javax.swing.JFrame;
 import javax.swing.JPanel;
 
-import game.memory.DifficultyPanel;
-import game.memory.IntroPanel;
-import game.memory.ListMemoryPanel;
-import game.memory.ResultPanel;
-import game.memory.ShoppingPanel;
 import view.MainFrame;
 
 public class ChangeGamePanel extends JPanel {
@@ -19,7 +12,8 @@ public class ChangeGamePanel extends JPanel {
 	private CardLayout cardLayout;
 	private JPanel container;
 	private String difficulty;
-	private ChangeCashPanel changeCashPanel;
+	private ChangeCashPanel cashPanel;
+	private ChangeResultPanel resultPanel;
 	private MainFrame mainFrame;
 	
 	public ChangeGamePanel(MainFrame mainFrame) {
@@ -35,14 +29,14 @@ public class ChangeGamePanel extends JPanel {
 		//각 화면 생성
         ChangeStartPanel startPanel = new ChangeStartPanel(this);
         ChangeDifficultyPanel difficultyPanel = new ChangeDifficultyPanel(this);
-        changeCashPanel = new ChangeCashPanel(this);
-        ChangeResultPanel resultPanel = new ChangeResultPanel(this);
+        cashPanel = new ChangeCashPanel(this);
+        resultPanel = new ChangeResultPanel(this);
 
         // 화면 등록
-        container.add(new ChangeStartPanel(this), "START");
-        container.add(new ChangeDifficultyPanel(this), "DIFFICULTY");
-        container.add(changeCashPanel, "CASH");
-        container.add(new ChangeResultPanel(this), "RESULT");
+        container.add(startPanel, "START");
+        container.add(difficultyPanel, "DIFFICULTY");
+        container.add(cashPanel, "CASH");
+        container.add(resultPanel, "RESULT");
         add(container, BorderLayout.CENTER);
         
         // 처음 들어왔을 때 인트로 화면
@@ -55,8 +49,13 @@ public class ChangeGamePanel extends JPanel {
     }
 	
     public void startCashScreen() {
-        changeCashPanel.startGame();
+        cashPanel.startGame();
         showScreen("CASH");
+    }
+    
+    public void showResultScreen() {
+        resultPanel.showResult();
+        showScreen("RESULT");
     }
     
     //초기화면값을 기준으로 크기에 따라 같이 조정
@@ -77,15 +76,23 @@ public class ChangeGamePanel extends JPanel {
         return difficulty;
     }
     
-	public static void main(String[] args) {
-		
-		JFrame frame = new JFrame("거스름돈 게임 테스트");
-	    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-	    frame.setSize(900, 600);
-	    frame.setLocationRelativeTo(null);
+    public int getScore() {
+        return cashPanel.getScore();
+    }
 
-	    // 임시 테스트 화면
-	    frame.add(new ChangeGamePanel(null));
-	    frame.setVisible(true);
-	}
+    public int getCorrectCount() {
+        return cashPanel.getCorrectCount();
+    }
+
+    public int getTotalPlayTimeSec() {
+        return cashPanel.getTotalPlayTimeSec();
+    }
+    
+    public void retryGame() {
+    	showScreen("DIFFICULTY");
+    }
+    
+    public void goToGameSelect() {
+    	mainFrame.showScreen("GAME_SELECT");
+    }
 }
