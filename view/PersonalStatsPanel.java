@@ -19,7 +19,7 @@ public class PersonalStatsPanel extends JPanel {
 
 	private List<Integer> recentScores = Arrays.asList(0, 0, 0, 0, 0, 0);
 	private List<Integer> pastScores = Arrays.asList(0, 0, 0, 0, 0, 0);
-	private String[] categories = { "기억력", "집중력", "시각능력", "언어능력", "집행기능", "계산능력" };
+	private String[] categories = {"기억력", "집중력", "시각능력", "언어능력", "집행기능", "계산능력"};
 
 	private int currentSeniorId = 1;
 	private JLabel[] scoreLabels = new JLabel[6];
@@ -33,9 +33,18 @@ public class PersonalStatsPanel extends JPanel {
 
 	public PersonalStatsPanel(MainFrame mainFrame) {
 		this.mainFrame = mainFrame;
-		setLayout(new BorderLayout(20, 20));
-		setBackground(ThemeManager.CREAM_BG);
-		setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+
+		// 🌟 바깥 배경 + 둥근 크림색 카드로 감싸기 (다른 화면들과 동일한 구조)
+		setLayout(new BorderLayout());
+		setBackground(ThemeManager.DARK_BG);
+		setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+		ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+				ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+		card.setLayout(new BorderLayout(20, 20));
+		card.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+
+		add(card, BorderLayout.CENTER);
 
 		// =========================================================
 		// 1. 상단 헤더: 이름 표시 및 기간 콤보박스
@@ -72,7 +81,7 @@ public class PersonalStatsPanel extends JPanel {
 			headerPanel.add(seniorComboBox);
 
 			// 🌟 기간 콤보박스
-			String[] periods = { "1주 전과 비교", "2주 전과 비교", "3주 전과 비교", "1달 전과 비교 (기본)" };
+			String[] periods = {"1주 전과 비교", "2주 전과 비교", "3주 전과 비교", "1달 전과 비교 (기본)"};
 			periodComboBox = new JComboBox<>(periods);
 			periodComboBox.setSelectedIndex(3);
 			periodComboBox.setFont(new Font("맑은 고딕", Font.BOLD, 18));
@@ -96,7 +105,7 @@ public class PersonalStatsPanel extends JPanel {
 			seniorNameLabel.setFont(new Font("맑은 고딕", Font.BOLD, 32));
 			headerPanel.add(seniorNameLabel);
 		}
-		add(headerPanel, BorderLayout.NORTH);
+		card.add(headerPanel, BorderLayout.NORTH);
 
 		// =========================================================
 		// 2. 메인 콘텐츠 (좌측: 꺾은선 그래프 / 우측: 레이더 차트 및 표)
@@ -111,7 +120,7 @@ public class PersonalStatsPanel extends JPanel {
 
 		JPanel tabPanel = new JPanel(new GridLayout(1, 6, 5, 0));
 		tabPanel.setOpaque(false);
-		String[] tabs = { "기억력", "언어능력", "집행기능", "시각능력", "계산능력", "집중력" };
+		String[] tabs = {"기억력", "언어능력", "집행기능", "시각능력", "계산능력", "집중력"};
 
 		lineChartPanel = new LineChartPanel();
 
@@ -170,7 +179,7 @@ public class PersonalStatsPanel extends JPanel {
 
 		contentPanel.add(leftPanel);
 		contentPanel.add(rightPanel);
-		add(contentPanel, BorderLayout.CENTER);
+		card.add(contentPanel, BorderLayout.CENTER);
 
 		// =========================================================
 		// 3. 하단 버튼
@@ -190,11 +199,11 @@ public class PersonalStatsPanel extends JPanel {
 			String fileName = desktopPath + cleanName + "_통계리포트.png";
 
 			try {
-				BufferedImage image = new BufferedImage(this.getWidth(), this.getHeight(), BufferedImage.TYPE_INT_RGB);
+				BufferedImage image = new BufferedImage(card.getWidth(), card.getHeight(), BufferedImage.TYPE_INT_RGB);
 				Graphics2D g2 = image.createGraphics();
 				g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 				g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-				this.paint(g2);
+				card.paint(g2);
 				g2.dispose();
 
 				File outputFile = new File(fileName);
@@ -214,7 +223,7 @@ public class PersonalStatsPanel extends JPanel {
 
 		bottomPanel.add(exportBtn);
 		bottomPanel.add(backBtn);
-		add(bottomPanel, BorderLayout.SOUTH);
+		card.add(bottomPanel, BorderLayout.SOUTH);
 
 		// 🌟 [추가] 처음 켰을 때 텅 비는 현상 방지!
 		if (isAdmin && seniorComboBox.getItemCount() > 0) {
@@ -238,7 +247,7 @@ public class PersonalStatsPanel extends JPanel {
 
 		List<Integer> displayScores = new ArrayList<>();
 		List<String> displayLabels = new ArrayList<>();
-		String[] allLabels = { "4주 전", "3주 전", "2주 전", "1주 전", "이번 주" };
+		String[] allLabels = {"4주 전", "3주 전", "2주 전", "1주 전", "이번 주"};
 
 		for (int i = startIndex; i < 5; i++) {
 			displayScores.add(weekly.get(i));
@@ -582,7 +591,7 @@ public class PersonalStatsPanel extends JPanel {
 					statusColor = new Color(255, 200, 100);
 				} else if (score >= 80) {
 					status = "좋음";
-					statusColor = new Color(50, 225,255);
+					statusColor = new Color(50, 225, 255);
 				} else if (score >= 70) {
 					status = "양호";
 					statusColor = new Color(46, 117, 89);
