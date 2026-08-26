@@ -79,6 +79,7 @@ public class ShoppingPanel extends JPanel {
                 timer.stop();
                 memoryPanel.setShoppingTime(elapsedSeconds);
                 calculateResult();
+                memoryPanel.finishGame();
                 memoryPanel.showResultScreen();
             }
         });
@@ -417,7 +418,7 @@ public class ShoppingPanel extends JPanel {
 
         int totalTime = memoryPanel.getMemoryTime() + elapsedSeconds;
 
-        saveScoreToDB(score, correctCount, errorCount, totalTime);
+        memoryPanel.saveScoreToDB(score, correctCount, errorCount, totalTime, 1);
     }
 
     // =========================
@@ -453,6 +454,16 @@ public class ShoppingPanel extends JPanel {
         timer.start();
     }
 
+    public void stopTimer() {
+        if (timer != null && timer.isRunning()) {
+            timer.stop();
+        }
+    }
+
+    public int getElapsedSeconds() {
+        return elapsedSeconds;
+    }
+    
     // =========================
     // 초기화
     // =========================
@@ -469,53 +480,5 @@ public class ShoppingPanel extends JPanel {
 
         basketPanel.revalidate();
         basketPanel.repaint();
-    }
-    
-    private void saveScoreToDB(int score, int correctCount, int errorCount, int totalTime) {
-
-        // 현재 로그인한 어르신 ID 가져오기
-        model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
-
-        Integer seniorId = (currentElder != null)? currentElder.getSeniorId() : 1;
-
-        String sql =
-                "INSERT INTO play_record "
-                + "(senior_id, game_id, difficulty, play_time_sec, "
-                + "correct_count, error_count, base_score, final_score, "
-                + "converted_score, is_valid, played_at) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
-
-        try (java.sql.Connection conn = dao.DBUtil.getConnection();
-            java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            int diffCode = 1;
-
-            if ("NORMAL".equals(memoryPanel.getDifficulty())) diffCode = 2;
-            else if ("HARD".equals(memoryPanel.getDifficulty())) diffCode = 3;
-
-            pstmt.setInt(1, seniorId);
-            // 마트에서 장보기 = game_id 3
-            pstmt.setInt(2, 3);
-            pstmt.setInt(3, diffCode);
-
-            // 암기 시간 + 장보기 시간
-            pstmt.setInt(4, totalTime);
-
-            pstmt.setInt(5, correctCount);
-            pstmt.setInt(6, errorCount);
-
-            pstmt.setInt(7, score);
-            pstmt.setInt(8, score);
-            pstmt.setInt(9, score);
-
-            pstmt.executeUpdate();
-            System.out.println("장보기 게임 점수 저장 성공!");
-
-        }
-        catch (Exception e) {
-
-            e.printStackTrace();
-            System.out.println("장보기 게임 점수 저장 실패: " + e.getMessage());
-        }
     }
 }

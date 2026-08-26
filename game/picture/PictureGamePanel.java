@@ -12,6 +12,7 @@ import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import game.SoundManager;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -116,6 +117,7 @@ public class PictureGamePanel extends JPanel {
 
 				if (timeLeft < 0) {
 					gameTimer.stop();
+					
 					handleTimeOver();
 					return;
 				}
@@ -283,6 +285,7 @@ public class PictureGamePanel extends JPanel {
 		card.setBg(originalBgColor);
 		int finalScore = calculateScore();
 		saveScoreToDB(finalScore, 120, 1); // 100초 다 씀
+		SoundManager.playSound("game_over.wav");
 		showResultScreen(finalScore, matchedPairs, 0, errorCount); // 결과창으로 이동
 	}
 
@@ -291,6 +294,7 @@ public class PictureGamePanel extends JPanel {
 		int finalScore = calculateScore();
 		int playedTime = 120 - timeLeft;
 		saveScoreToDB(finalScore, playedTime, 1);
+		SoundManager.playSound("game_clear.wav");
 		showResultScreen(finalScore, matchedPairs, timeLeft, errorCount); // 결과창으로 이동
 	}
 
