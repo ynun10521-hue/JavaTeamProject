@@ -670,6 +670,8 @@ public class ChangeCashPanel extends JPanel {
 	    	long gameEndTime = System.currentTimeMillis();
 	        totalPlayTimeSec = (int)((gameEndTime - gameStartTime) / 1000);
 	        
+	        saveScoreToDB();
+	        
 	        game.showResultScreen();
 	        
 	        return;
@@ -802,5 +804,58 @@ public class ChangeCashPanel extends JPanel {
 		//게임 시작 시 측정 시작
 		gameStartTime = System.currentTimeMillis();
 		startQuestionTimer();
+	}
+	
+	private void saveScoreToDB() {
+
+	    // 현재 선택된 어르신
+	    model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
+
+	    if (currentElder == null) {
+	        System.out.println("게임 기록 저장 실패: 선택된 어르신이 없습니다.");
+	        return;
+	    }
+
+	    int seniorId = currentElder.getSeniorId();
+
+	    String sql =
+	            "INSERT INTO play_record "
+	            + "(senior_id, game_id, difficulty, play_time_sec, "
+	            + "correct_count, error_count, base_score, final_score, "
+	            + "converted_score, is_valid, played_at) "
+	            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())";
+
+	    try (java.sql.Connection conn = dao.DBUtil.getConnection();
+	        java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+	        int diffCode = 1;
+
+	        if ("NORMAL".equals(game.getDifficulty())) diffCode = 2;
+	        else if ("HARD".equals(game.getDifficulty())) diffCode = 3;
+
+	        int errorCount = TOTAL_QUESTIONS - correctCount;
+
+	        pstmt.setInt(1, seniorId);
+	        // ★ 반드시 DB에서 거스름돈 게임의 실제 game_id 확인
+	        pstmt.setInt(2, 6);
+	        pstmt.setInt(3, diffCode);
+	        // 전체 플레이 시간(초)
+	        pstmt.setInt(4, totalPlayTimeSec);
+	        // 최종적으로 맞힌 문제 수
+	        pstmt.setInt(5, correctCount);
+	        // 끝까지 못 맞힌 문제 수
+	        pstmt.setInt(6, errorCount);
+	        // 현재 점수 체계: 20 / 10 / 0 합산
+	        pstmt.setInt(7, score);
+	        pstmt.setInt(8, score);
+	        pstmt.setInt(9, score);
+	        pstmt.executeUpdate();
+	        
+	        System.out.println("거스름돈 게임 기록 저장 성공!");
+	    }
+	    catch (Exception e) {
+	        e.printStackTrace();
+	        System.out.println("거스름돈 게임 기록 저장 실패: " + e.getMessage());
+	    }
 	}
 }
