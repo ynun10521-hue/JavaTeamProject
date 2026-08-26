@@ -1,12 +1,15 @@
 package view;
 
 import model.GameRecord;
+import model.GameType;
 import service.GameRecordService;
 
 import javax.swing.*;
 import java.awt.*;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+
+import static model.GameType.*;
 
 public class GameRecordDetailPanel extends JPanel {
 
@@ -168,7 +171,7 @@ public class GameRecordDetailPanel extends JPanel {
 
     private void updateDetailContent(GameRecordItem item) {
         GameRecord rec = item.getGameRecord();
-        headerTitleLabel.setText(String.valueOf(rec.getGameType()));
+        headerTitleLabel.setText(gameTypeToName(rec.getGameType()));
 
         String formattedDate = (rec.getPlayDateTime() != null)
                 ? rec.getPlayDateTime().format(DateTimeFormatter.ofPattern("yyyy년 M월 d일 a h시 m분"))
@@ -215,4 +218,17 @@ public class GameRecordDetailPanel extends JPanel {
             return displayString;
         }
     }
+
+    private String gameTypeToName(GameType gameType){
+        if (gameType == null) return "G0";
+        return switch (gameType) {
+            case FOCUS_TARGET -> "집중 타겟";
+            case MART_SHOPPING -> "마트에서 장보기";
+            case WORD_MATCH -> "낱말 초성카드 맞추기";
+            case CARD_MATCH -> "그림카드 짝맞추기";
+            case FLAG_GAME -> "청기 백기";
+            case CHANGE_GIVING -> "거스름돈 주기";
+        };
+    }
+
 }

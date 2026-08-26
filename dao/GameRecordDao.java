@@ -58,7 +58,7 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 					record.setGameType(parseGameType(gameId));
 
 					// 5. difficulty (숫자 -> Difficulty Enum 또는 정수형 변환)
-					int diffValue = rs.getInt("difficulty");
+					int diffValue = rs.getInt("difficulty")-1;
 					record.setDifficulty(parseDifficulty(diffValue));
 
 					records.add(record);

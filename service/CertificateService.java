@@ -23,7 +23,8 @@ public class CertificateService {
     private static final int WIDTH = 900;
     private static final int HEIGHT = 1200;
     private static final int SIDE_MARGIN = 80; // 좌우 여백
-    private static final String OUTPUT_DIR = "certificates";
+    // 사용자 바탕화면에 바로 저장되도록 변경
+    private static final String OUTPUT_DIR = System.getProperty("user.home") + File.separator + "Desktop";
     private static final Color MAIN_GREEN = new Color(46, 117, 89);
     private static final Color TEXT_DARK = new Color(50, 50, 50);
 
@@ -78,10 +79,12 @@ public class CertificateService {
         drawCentered(g2, new Font("맑은 고딕", Font.PLAIN, 26),
                 "아래와 같은 우수한 성과를 거두었기에 이 상장을 드립니다.", 545);
 
+        // 1) 종합등급 - 맨 위, 크게
         g2.setColor(MAIN_GREEN);
         int overallY = 630;
         drawCentered(g2, new Font("맑은 고딕", Font.BOLD, 36), "종합등급  " + overall, overallY);
 
+        // 2) 카테고리별 등급 - 그 아래, 필요하면 자동 줄바꿈 + 폰트 축소
         int maxTextWidth = WIDTH - SIDE_MARGIN * 2;
         int catFontSize = 24;
         Font catFont = new Font("맑은 고딕", Font.BOLD, catFontSize);
