@@ -26,6 +26,9 @@ public class MemoryPanel extends JPanel {
     private ArrayList<String> missingItems;
     private MainFrame mainFrame;
     
+    private boolean gameRunning = false;
+    private String currentPlayScreen = null;
+    
     private String[] allItems = {
     	"사과", "바나나", "우유", "계란", "빵", 
     	"두부", "당근", "생수", "휴지", "비누",
@@ -166,12 +169,19 @@ public class MemoryPanel extends JPanel {
     
     //랜덤 목록 생성 + 목록 화면 전환
     public void startListScreen() {
-        listMemoryPanel.startList();
+    	
+    	gameRunning = true;
+        currentPlayScreen = "LIST";
+    	
+    	listMemoryPanel.startList();
         showScreen("LIST");
     }
     
     //랜덤 진열대 생성 + 진열대 화면 전환
     public void startShoppingScreen() {
+    	
+    	currentPlayScreen = "SHOPPING";
+    	
         shoppingPanel.startShopping();
         showScreen("SHOPPING");
     }
@@ -195,6 +205,103 @@ public class MemoryPanel extends JPanel {
     public void goToGameSelect() {
     	resetGame();
     	mainFrame.showScreen("GAME_SELECT");
+    }
+    
+    public void abortGame() {
+
+        // 실제 플레이 중이 아니면 아무것도 저장하지 않음
+        if (!gameRunning) {
+            return;
+        }
+
+        gameRunning = false;
+
+        int totalTime = 0;
+
+        if ("LIST".equals(currentPlayScreen)) {
+            listMemoryPanel.stopTimer();
+            memoryTime = listMemoryPanel.getElapsedSeconds();
+            shoppingTime = 0;
+            totalTime = memoryTime;
+        }
+
+        else if ("SHOPPING".equals(currentPlayScreen)) {
+            shoppingPanel.stopTimer();
+            shoppingTime = shoppingPanel.getElapsedSeconds();
+            totalTime = memoryTime + shoppingTime;
+        }
+
+        currentPlayScreen = null;
+
+        // 중도 이탈 기록
+        saveScoreToDB(
+                0,          // score
+                0,          // correctCount
+                0,          // errorCount
+                totalTime,
+                0           // is_valid
+        );
+    }
+    
+    public void finishGame() {
+        gameRunning = false;
+        currentPlayScreen = null;
+    }
+    
+    public void saveScoreToDB(int score, int correctCount, int errorCount, int totalTime, int isValid) {
+
+        model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
+
+        if (currentElder == null) {
+            System.out.println("게임 기록 저장 실패: 선택된 어르신이 없습니다.");
+            return;
+        }
+
+        int seniorId = currentElder.getSeniorId();
+
+        String sql =
+                "INSERT INTO play_record "
+                + "(senior_id, game_id, difficulty, play_time_sec, "
+                + "correct_count, error_count, base_score, final_score, "
+                + "converted_score, is_valid, played_at) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
+
+        try (
+            java.sql.Connection conn = dao.DBUtil.getConnection();
+            java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)
+        ) {
+
+            int diffCode = 1;
+            if ("NORMAL".equals(difficulty)) diffCode = 2;
+            else if ("HARD".equals(difficulty)) diffCode = 3;
+
+            pstmt.setInt(1, seniorId);
+
+            // 마트에서 장보기 game_id
+            pstmt.setInt(2, 3);
+
+            pstmt.setInt(3, diffCode);
+
+            pstmt.setInt(4, totalTime);
+
+            pstmt.setInt(5, correctCount);
+            pstmt.setInt(6, errorCount);
+
+            pstmt.setInt(7, score);
+            pstmt.setInt(8, score);
+            pstmt.setInt(9, score);
+
+            // 정상 1 / 중도이탈 0
+            pstmt.setInt(10, isValid);
+
+            pstmt.executeUpdate();
+
+            System.out.println("장보기 게임 기록 저장 성공! is_valid = " + isValid);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("장보기 게임 기록 저장 실패: " + e.getMessage());
+        }
     }
     
     //이미지 소스 저장
