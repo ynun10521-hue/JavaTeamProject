@@ -87,12 +87,16 @@ public class ChangeGamePanel extends JPanel {
     public int getTotalPlayTimeSec() {
         return cashPanel.getTotalPlayTimeSec();
     }
-    
+    //난이도 선택 화면으로 이동
     public void retryGame() {
     	showScreen("DIFFICULTY");
     }
-    
+    //게임 선택 화면으로 이동
     public void goToGameSelect() {
     	mainFrame.showScreen("GAME_SELECT");
+    }
+    //게임 중도 이탈 시 cashPanel에 abortGame 메소드 실행
+    public void abortGame() {
+        cashPanel.abortGame();
     }
 }
