@@ -318,16 +318,12 @@ public class MainFrame extends JFrame {
                 showScreen("FOCUS_DIFFICULTY");
                 break;
             case "MEMORY":
-                MemoryPanel newMemoryPanel = new MemoryPanel(this);
-                DifficultyPanel newMemoryDifficulty = new DifficultyPanel(newMemoryPanel);
-                registerScreen(newMemoryDifficulty, "MEMORY_DIFFICULTY");
-                showScreen("MEMORY_DIFFICULTY");
+                memoryPanel.showScreen("DIFFICULTY");
+                showScreen("MEMORY_GAME");
                 break;
             case "CHANGE":
-                ChangeGamePanel newChangeGamePanel = new ChangeGamePanel(this);
-                ChangeDifficultyPanel newChangeDifficulty = new ChangeDifficultyPanel(newChangeGamePanel);
-                registerScreen(newChangeDifficulty, "CHANGE_DIFFICULTY");
-                showScreen("CHANGE_DIFFICULTY");
+                changeGamePanel.showScreen("DIFFICULTY");
+                showScreen("CHANGE_GAME");
                 break;
             case "WORD":
                 WordGameContainer newWordContainer = new WordGameContainer(this);
