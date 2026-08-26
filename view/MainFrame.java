@@ -25,6 +25,7 @@ import game.memory.DifficultyPanel;
 import game.memory.MemoryPanel;
 import game.word.WordGameContainer;
 import game.picture.PictureIntroPanel;
+import model.GameRecord;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
@@ -95,6 +96,7 @@ public class MainFrame extends JFrame {
         FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
         PersonalStatsPanel personalstats = new PersonalStatsPanel(this);
+        GameRecordListPanel gameRecordListPanel = new GameRecordListPanel(this);
         
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -105,6 +107,7 @@ public class MainFrame extends JFrame {
         registerScreen(wordGameContainer, "WORD_GAME");
         registerScreen(memberManagePanel, "MEMBER_MANAGE");
         registerScreen(guardianManagePanel, "GUARDIAN_MANAGE");
+        registerScreen(gameRecordListPanel, "GAME_RECORD");
         registerScreen(showOffPanel, "SHOW_OFF");
         registerScreen(memoryPanel, "MEMORY_GAME");
         registerScreen(changeGamePanel, "CHANGE_GAME");
@@ -203,7 +206,7 @@ public class MainFrame extends JFrame {
         sidebar.add(Box.createVerticalStrut(15));
 
         String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", null, "PERSONAL_STATS", "SHOW_OFF"};
+        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", "GAME_RECORD", "PERSONAL_STATS", "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
@@ -418,6 +421,14 @@ public class MainFrame extends JFrame {
         if (sidebarPanel != null || gameSidebarPanel != null) {
             closeSidebar();
         }
+    }
+
+    public void showGameRecordDetail(GameRecord record) {
+
+        GameRecordDetailPanel detailPanel = new GameRecordDetailPanel(this, record);
+
+        registerScreen(detailPanel, "GAME_RECORD_DETAIL");
+        showScreen("GAME_RECORD_DETAIL");
     }
 
     public void registerScreen(JPanel panel, String screenId) {
