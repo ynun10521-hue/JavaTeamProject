@@ -8,6 +8,7 @@ import model.GameResult;
 import model.GameType;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -17,6 +18,32 @@ import java.util.List;
 public class GameRecordService {
 
 	private final GameRecordDao gameRecordDao = new GameRecordDao();
+
+	// 1. 활성 기록 조회 (is_valid == true)
+	public List<GameRecord> getActiveRecords(int seniorId) {
+		List<GameRecord> allRecords = GameRecordDao.findByElder(seniorId);
+		if (allRecords == null) return new ArrayList<>();
+
+		return allRecords.stream()
+				.filter(GameRecord::isValid)
+				.toList();
+	}
+
+	// 2. 비활성 기록 조회 (is_valid == false)
+	public List<GameRecord> getInactiveRecords(int seniorId) {
+		List<GameRecord> allRecords = GameRecordDao.findByElder(seniorId);
+		if (allRecords == null) return new ArrayList<>();
+
+		return allRecords.stream()
+				.filter(r -> !r.isValid())
+				.toList();
+	}
+
+	// 3. 기록 상태 변경 (활성화/비활성화 토글)
+	public void updateRecordStatus(String recordId, boolean isValid) {
+		// DAO에 상태를 업데이트하는 쿼리 메서드가 필요합니다. (아래 DAO 예시 참고)
+		GameRecordDao.updateValidStatus(recordId, isValid ? 1 : 0);
+	}
 
 	// 게임 결과를 기록으로 저장
 	public void saveResult(Elder elder, GameType gameType, Difficulty difficulty, GameResult result) {

@@ -79,15 +79,19 @@ public class GameRecordDetailPanel extends JPanel {
     }
 
     private JPanel buildRightDetailCard() {
-        JPanel panel = new JPanel(new BorderLayout());
+        // 1. 전체를 감싸는 패널을 BoxLayout (세로 방향)으로 설정
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
 
+        // 2. 상세 카드 생성 (RoundedPanel)
         ThemeManager.RoundedPanel detailCard = new ThemeManager.RoundedPanel(
                 Color.WHITE, new Color(210, 205, 195), 2, 16);
         detailCard.setLayout(new BorderLayout());
-        detailCard.setPreferredSize(new Dimension(460, 360));
-        detailCard.setMaximumSize(new Dimension(460, 360));
+        detailCard.setPreferredSize(new Dimension(460, 310)); // 높이를 버튼 공간에 맞춰 살짝 조절
+        detailCard.setMaximumSize(new Dimension(460, 310));
+        detailCard.setAlignmentX(Component.CENTER_ALIGNMENT); // 가운데 정렬
 
         JPanel cardTop = new JPanel(new BorderLayout());
         cardTop.setOpaque(false);
@@ -103,7 +107,7 @@ public class GameRecordDetailPanel extends JPanel {
         JPanel cardBody = new JPanel();
         cardBody.setLayout(new BoxLayout(cardBody, BoxLayout.Y_AXIS));
         cardBody.setOpaque(false);
-        cardBody.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 20));
+        cardBody.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 20));
 
         Font contentFont = ThemeManager.bodyFont(18);
         dateLabel.setFont(contentFont);
@@ -111,32 +115,61 @@ public class GameRecordDetailPanel extends JPanel {
         scoreLabel.setFont(contentFont);
 
         cardBody.add(dateLabel);
-        cardBody.add(Box.createVerticalStrut(20));
+        cardBody.add(Box.createVerticalStrut(15));
         cardBody.add(difficultyLabel);
-        cardBody.add(Box.createVerticalStrut(20));
+        cardBody.add(Box.createVerticalStrut(15));
         cardBody.add(scoreLabel);
 
         detailCard.add(cardBody, BorderLayout.CENTER);
-        panel.add(detailCard, BorderLayout.CENTER);
 
-        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 15));
-        buttonRow.setOpaque(false);
+        // 3. 상세 카드를 메인 패널에 추가
+        panel.add(detailCard);
+        panel.add(Box.createVerticalStrut(15)); // 카드와 버튼 사이 간격
 
-        ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("돌아가기", ThemeManager.MAIN_GREEN, Color.WHITE);
-        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
-        backBtn.setFont(ThemeManager.titleFont(18));
-        deleteBtn.setFont(ThemeManager.titleFont(18));
+        // 4. 첫 번째 버튼 행 (돌아가기, 활성화)
+        JPanel buttonRow1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
+        buttonRow1.setOpaque(false);
+        buttonRow1.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        ThemeManager.RoundedButton backBtn = greenButton("돌아가기");
+        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
+        activateBtn.setFont(ThemeManager.titleFont(16));
 
         backBtn.addActionListener(e -> {
-            if (mainFrame != null) mainFrame.showScreen("GAME_RECORD");
+            mainFrame.showScreen("GAME_RECORD");
         });
+        activateBtn.addActionListener(e -> onActivateClicked());
+
+        buttonRow1.add(backBtn);
+        buttonRow1.add(activateBtn);
+        panel.add(buttonRow1);
+
+        panel.add(Box.createVerticalStrut(10)); // 버튼 행 사이 간격
+
+        // 5. 두 번째 버튼 행 (비활성화, 삭제)
+        JPanel buttonRow2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
+        buttonRow2.setOpaque(false);
+        buttonRow2.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        ThemeManager.RoundedButton inactivateBtn = new ThemeManager.RoundedButton("비활성화", new Color(180, 160, 140), Color.WHITE);
+        inactivateBtn.setFont(ThemeManager.titleFont(16));
+        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
+        deleteBtn.setFont(ThemeManager.titleFont(16));
+
+        inactivateBtn.addActionListener(e -> onInactivateClicked());
         deleteBtn.addActionListener(e -> onDeleteClicked());
 
-        buttonRow.add(backBtn);
-        buttonRow.add(deleteBtn);
-        panel.add(buttonRow, BorderLayout.SOUTH);
+        buttonRow2.add(inactivateBtn);
+        buttonRow2.add(deleteBtn);
+        panel.add(buttonRow2);
 
         return panel;
+    }
+
+    private ThemeManager.RoundedButton greenButton(String text) {
+        ThemeManager.RoundedButton btn = new ThemeManager.RoundedButton(text, ThemeManager.MAIN_GREEN, Color.WHITE);
+        btn.setFont(ThemeManager.titleFont(16));
+        return btn;
     }
 
     public void loadRecordsForSenior(int seniorId) {
@@ -158,11 +191,22 @@ public class GameRecordDetailPanel extends JPanel {
 
         GameRecordItem targetItem = null;
         for (GameRecord rec : records) {
-            GameRecordItem item = new GameRecordItem(rec, rec.getRecordCode());
+            String statusText = rec.isValid() ? "[활성] " : "[비활성] ";
+            GameRecordItem item = new GameRecordItem(rec, statusText + rec.getRecordCode());
             recordListModel.addElement(item);
 
             if (initialTargetRecord != null && rec.getRecordId().equals(initialTargetRecord.getRecordId())) {
                 targetItem = item;
+            }
+        }
+
+        if (selectedRecordItem != null) {
+            for (int i = 0; i < recordListModel.getSize(); i++) {
+                GameRecordItem item = recordListModel.getElementAt(i);
+                if (item.getGameRecord().getRecordId().equals(selectedRecordItem.getGameRecord().getRecordId())) {
+                    targetItem = item;
+                    break;
+                }
             }
         }
 
@@ -182,6 +226,51 @@ public class GameRecordDetailPanel extends JPanel {
         scoreLabel.setText("• 게임 점수 : " + rec.getScore() + "점");
     }
 
+    // 활성화 버튼 로직
+    private void onActivateClicked() {
+        if (selectedRecordItem == null) {
+            JOptionPane.showMessageDialog(this, "활성화할 게임 기록을 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        GameRecord record = selectedRecordItem.getGameRecord();
+        if (record.isValid()) {
+            JOptionPane.showMessageDialog(this, "이미 활성화된 기록입니다.", "알림", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        try {
+            recordService.updateRecordStatus(record.getRecordId(), true); // DB 업데이트
+            loadRecordsFromDB(); // 💡 내 화면 새로고침
+            GameRecordListPanel.refreshCurrentInstance(); // 💡 목록 화면 새로고침
+            JOptionPane.showMessageDialog(this, "기록이 활성화되었습니다.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "오류가 발생했습니다: " + e.getMessage(), "오류", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void onInactivateClicked() {
+        if (selectedRecordItem == null) {
+            JOptionPane.showMessageDialog(this, "비활성화할 게임 기록을 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        GameRecord record = selectedRecordItem.getGameRecord();
+        if (!record.isValid()) {
+            JOptionPane.showMessageDialog(this, "이미 비활성화된 기록입니다.", "알림", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        try {
+            recordService.updateRecordStatus(record.getRecordId(), false); // DB 업데이트
+            loadRecordsFromDB(); // 💡 내 화면 새로고침
+            GameRecordListPanel.refreshCurrentInstance(); // 💡 목록 화면 새로고침
+            JOptionPane.showMessageDialog(this, "기록이 비활성화되었습니다.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "오류가 발생했습니다: " + e.getMessage(), "오류", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void onDeleteClicked() {
         if (selectedRecordItem == null) {
             JOptionPane.showMessageDialog(this, "삭제할 게임 기록을 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
@@ -191,14 +280,16 @@ public class GameRecordDetailPanel extends JPanel {
         if (JOptionPane.showConfirmDialog(this, "선택한 게임 기록을 삭제하시겠습니까?", "기록 삭제", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
             try {
                 recordService.deleteRecord(selectedRecordItem.getGameRecord().getRecordId());
-                recordListModel.removeElement(selectedRecordItem);
                 selectedRecordItem = null;
+                loadRecordsFromDB();
+                GameRecordListPanel.refreshCurrentInstance();
                 JOptionPane.showMessageDialog(this, "기록이 삭제되었습니다.");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "오류가 발생했습니다: " + e.getMessage(), "오류", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
+
 
     private static class GameRecordItem {
         private final GameRecord gameRecord;

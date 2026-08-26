@@ -24,13 +24,13 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 		return findAll().stream().filter(r -> seniorId.equals(r.getSeniorId())).collect(Collectors.toList());
 	}*/
 
-	public List<GameRecord> findByElder(Integer seniorId) {
+	public static List<GameRecord> findByElder(Integer seniorId) {
 		List<GameRecord> records = new ArrayList<>();
-		// play_record 테이블에서 해당 어르신의 기록을 조회 (최신순)
+		// is_valid 조건 없이 전체 조회 (서비스에서 활성/비활성 필터링 하거나 여기서 다 가져옴)
 		String sql = "SELECT * FROM play_record WHERE senior_id = ? ORDER BY played_at DESC";
 
 		try (Connection conn = DBUtil.getConnection();
-		     PreparedStatement pstmt = conn.prepareStatement(sql)) {
+			 PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
 			pstmt.setInt(1, seniorId);
 
@@ -39,11 +39,11 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 					GameRecord record = new GameRecord();
 
 					// 1. 기본 필드 매핑
-					int recordDbId = rs.getInt("record_id"); // PK가 숫자라면
+					int recordDbId = rs.getInt("record_id");
 					record.setRecordId(String.valueOf(recordDbId));
 					record.setSeniorId(rs.getInt("senior_id"));
 
-					// 2. 점수 매핑 (final_score나 score 컬럼명에 맞게 조정)
+					// 2. 점수 매핑
 					int score = rs.getInt("final_score");
 					record.setScore(score);
 
@@ -53,13 +53,17 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 						record.setPlayDateTime(playedAt.toLocalDateTime());
 					}
 
-					// 4. game_id를 GameType으로 변환 (숫자 -> Enum 매핑)
+					// 4. game_id를 GameType으로 변환
 					int gameId = rs.getInt("game_id");
 					record.setGameType(parseGameType(gameId));
 
-					// 5. difficulty (숫자 -> Difficulty Enum 또는 정수형 변환)
-					int diffValue = rs.getInt("difficulty")-1;
+					// 5. difficulty
+					int diffValue = rs.getInt("difficulty") - 1;
 					record.setDifficulty(parseDifficulty(diffValue));
+
+					// 💡 6. is_valid 매핑 추가 (DB 컬럼 'is_valid'가 1이면 true, 0이면 false)
+					int isValidVal = rs.getInt("is_valid");
+					record.setValid(isValidVal == 1);
 
 					records.add(record);
 				}
@@ -71,8 +75,23 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 		return records;
 	}
 
+	public static void updateValidStatus(String recordId, int isValid) {
+		String sql = "UPDATE play_record SET is_valid = ? WHERE record_id = ?";
+
+		try (Connection conn = DBUtil.getConnection();
+			 PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+			pstmt.setInt(1, isValid);
+			pstmt.setInt(2, Integer.parseInt(recordId)); // recordId가 String 형태라면 변환
+			pstmt.executeUpdate();
+
+		} catch (SQLException e) {
+			System.err.println("[GameRecordDao] updateValidStatus DB 수정 실패: " + e.getMessage());
+		}
+	}
+
 	// game_id 숫자를 GameType Enum으로 변환해주는 헬퍼 메서드
-	private model.GameType parseGameType(int gameId) {
+	private static model.GameType parseGameType(int gameId) {
 		return switch (gameId) {
 			case 1 -> model.GameType.FOCUS_TARGET;
 			case 2 -> model.GameType.MART_SHOPPING;
@@ -85,7 +104,7 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 	}
 
 	// 난이도 숫자를 Difficulty Enum으로 변환해주는 헬퍼 메서드 (Difficulty 구조에 맞게 조절 가능)
-	private model.Difficulty parseDifficulty(int diffValue) {
+	private static model.Difficulty parseDifficulty(int diffValue) {
 		if (diffValue >= 0 && diffValue < model.Difficulty.values().length) {
 			return model.Difficulty.values()[diffValue];
 		}

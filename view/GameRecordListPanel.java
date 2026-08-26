@@ -23,11 +23,14 @@ public class GameRecordListPanel extends JPanel {
     private final JList<Elder> activeList = new JList<>(activeModel);
     private final JList<Elder> inactiveList = new JList<>(inactiveModel);
 
-    private final DefaultListModel<GameRecordItem> recordModel = new DefaultListModel<>();
-    private final JList<GameRecordItem> recordList = new JList<>(recordModel);
+    private final DefaultListModel<GameRecordItem> activeRecordModel = new DefaultListModel<>();
+    private final DefaultListModel<GameRecordItem> inactiveRecordModel = new DefaultListModel<>();
+    private final JList<GameRecordItem> activeRecordList = new JList<>(activeRecordModel);
+    private final JList<GameRecordItem> inactiveRecordList = new JList<>(inactiveRecordModel);
 
     private Elder selectedElder;
     private GameRecordItem selectedRecordItem;
+    private static GameRecordListPanel instance;
 
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
@@ -39,7 +42,9 @@ public class GameRecordListPanel extends JPanel {
     }
 
     public GameRecordListPanel(MainFrame mainFrame) {
+
         this.mainFrame = mainFrame;
+        instance = this;
 
         setLayout(new GridBagLayout());
         setBackground(ThemeManager.DARK_BG);
@@ -62,14 +67,14 @@ public class GameRecordListPanel extends JPanel {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
 
-        panel.add(sectionLabel("활성"));
+        panel.add(sectionLabel("활성회원"));
         panel.add(Box.createVerticalStrut(8));
         activeList.setVisibleRowCount(6);
         activeList.setFont(ThemeManager.bodyFont(20));
         activeList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && activeList.getSelectedValue() != null) {
                 inactiveList.clearSelection();
-                onMemberSelected(activeList.getSelectedValue());
+                onMemberSelected(activeList.getSelectedValue()); // 일반 메서드 호출
             }
         });
         JScrollPane activeScroll = new JScrollPane(activeList);
@@ -79,14 +84,14 @@ public class GameRecordListPanel extends JPanel {
 
         panel.add(Box.createVerticalStrut(15));
 
-        panel.add(sectionLabel("비활성"));
+        panel.add(sectionLabel("비활성회원"));
         panel.add(Box.createVerticalStrut(8));
         inactiveList.setVisibleRowCount(6);
         inactiveList.setFont(ThemeManager.bodyFont(20));
         inactiveList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && inactiveList.getSelectedValue() != null) {
                 activeList.clearSelection();
-                onMemberSelected(inactiveList.getSelectedValue());
+                onMemberSelected(inactiveList.getSelectedValue()); // 일반 메서드 호출
             }
         });
         JScrollPane inactiveScroll = new JScrollPane(inactiveList);
@@ -98,7 +103,7 @@ public class GameRecordListPanel extends JPanel {
     }
 
     private JLabel sectionLabel(String text) {
-        JLabel label = new JLabel("--------------------" + text + "--------------------", SwingConstants.CENTER);
+        JLabel label = new JLabel("---------------" + text + "---------------", SwingConstants.CENTER);
         label.setFont(ThemeManager.titleFont(16));
         label.setForeground(ThemeManager.TEXT_DARK);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -111,63 +116,121 @@ public class GameRecordListPanel extends JPanel {
         panel.setOpaque(false);
         panel.setBorder(BorderFactory.createEmptyBorder(10, 20, 0, 0));
 
-        JLabel title = new JLabel("게임 기록", SwingConstants.CENTER);
-        title.setFont(ThemeManager.titleFont(36));
+        JLabel title = new JLabel("게임 기록 관리", SwingConstants.CENTER);
+        title.setFont(ThemeManager.titleFont(32));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(title);
-        panel.add(Box.createVerticalStrut(20));
+        panel.add(Box.createVerticalStrut(15));
 
-        recordList.setFont(ThemeManager.bodyFont(18));
-        recordList.addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                selectedRecordItem = recordList.getSelectedValue();
+        JLabel activeRecordLabel = new JLabel("활성 게임 기록", SwingConstants.LEFT);
+        activeRecordLabel.setFont(ThemeManager.titleFont(14));
+        activeRecordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        panel.add(activeRecordLabel);
+        panel.add(Box.createVerticalStrut(4));
+
+        activeRecordList.setFont(ThemeManager.bodyFont(16));
+        activeRecordList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && activeRecordList.getSelectedValue() != null) {
+                inactiveRecordList.clearSelection();
+                selectedRecordItem = activeRecordList.getSelectedValue();
             }
         });
-        JScrollPane recordScroll = new JScrollPane(recordList);
-        recordScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        recordScroll.setPreferredSize(new Dimension(350, 260));
-        recordScroll.setMaximumSize(new Dimension(350, 260));
-        panel.add(recordScroll);
+        JScrollPane activeRecordScroll = new JScrollPane(activeRecordList);
+        activeRecordScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
+        activeRecordScroll.setPreferredSize(new Dimension(350, 140));
+        activeRecordScroll.setMaximumSize(new Dimension(350, 140));
+        panel.add(activeRecordScroll);
 
-        panel.add(Box.createVerticalStrut(30));
+        panel.add(Box.createVerticalStrut(10));
 
-        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
-        buttonRow.setOpaque(false);
-        buttonRow.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel inactiveRecordLabel = new JLabel("비활성 게임 기록", SwingConstants.LEFT);
+        inactiveRecordLabel.setFont(ThemeManager.titleFont(14));
+        inactiveRecordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        panel.add(inactiveRecordLabel);
+        panel.add(Box.createVerticalStrut(4));
+
+        inactiveRecordList.setFont(ThemeManager.bodyFont(16));
+        inactiveRecordList.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && inactiveRecordList.getSelectedValue() != null) {
+                activeRecordList.clearSelection();
+                selectedRecordItem = inactiveRecordList.getSelectedValue();
+            }
+        });
+        JScrollPane inactiveRecordScroll = new JScrollPane(inactiveRecordList);
+        inactiveRecordScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
+        inactiveRecordScroll.setPreferredSize(new Dimension(350, 140));
+        inactiveRecordScroll.setMaximumSize(new Dimension(350, 140));
+        panel.add(inactiveRecordScroll);
+
+        panel.add(Box.createVerticalStrut(20));
+
+        JPanel buttonRow1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
+        buttonRow1.setOpaque(false);
+        buttonRow1.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         ThemeManager.RoundedButton detailBtn = greenButton("자세히 보기");
-        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
-        deleteBtn.setFont(ThemeManager.titleFont(20));
+        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
+        activateBtn.setFont(ThemeManager.titleFont(16));
 
         detailBtn.addActionListener(e -> onDetailClicked());
+        activateBtn.addActionListener(e -> onActivateClicked());
+
+        buttonRow1.add(detailBtn);
+        buttonRow1.add(activateBtn);
+        panel.add(buttonRow1);
+
+        panel.add(Box.createVerticalStrut(10));
+
+        JPanel buttonRow2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
+        buttonRow2.setOpaque(false);
+        buttonRow2.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        ThemeManager.RoundedButton inactivateBtn = new ThemeManager.RoundedButton("비활성화", new Color(180, 160, 140), Color.WHITE);
+        inactivateBtn.setFont(ThemeManager.titleFont(16));
+        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
+        deleteBtn.setFont(ThemeManager.titleFont(16));
+
+        inactivateBtn.addActionListener(e -> onInactivateClicked());
         deleteBtn.addActionListener(e -> onDeleteClicked());
 
-        buttonRow.add(detailBtn);
-        buttonRow.add(deleteBtn);
-        panel.add(buttonRow);
+        buttonRow2.add(inactivateBtn);
+        buttonRow2.add(deleteBtn);
+        panel.add(buttonRow2);
 
         return panel;
     }
 
     private ThemeManager.RoundedButton greenButton(String text) {
         ThemeManager.RoundedButton btn = new ThemeManager.RoundedButton(text, ThemeManager.MAIN_GREEN, Color.WHITE);
-        btn.setFont(ThemeManager.titleFont(20));
+        btn.setFont(ThemeManager.titleFont(16));
         return btn;
     }
 
+    // 💡 static 제거 (인스턴스 메서드)
     private void onMemberSelected(Elder elder) {
         this.selectedElder = elder;
-        recordModel.clear();
+        activeRecordModel.clear();
+        inactiveRecordModel.clear();
         selectedRecordItem = null;
 
         if (elder == null) return;
 
-        List<GameRecord> records = recordService.getRecordsOf(elder.getSeniorId());
-        if (records != null && !records.isEmpty()) {
-            for (GameRecord rec : records) {
+        List<GameRecord> activeRecords = recordService.getActiveRecords(elder.getSeniorId());
+        if (activeRecords != null) {
+            for (GameRecord rec : activeRecords) {
                 String displayText = rec.getRecordCode();
                 if (displayText != null && !displayText.isEmpty()) {
-                    recordModel.addElement(new GameRecordItem(rec, displayText));
+                    activeRecordModel.addElement(new GameRecordItem(rec, displayText));
+                }
+            }
+        }
+
+        List<GameRecord> inactiveRecords = recordService.getInactiveRecords(elder.getSeniorId());
+        if (inactiveRecords != null) {
+            for (GameRecord rec : inactiveRecords) {
+                String displayText = rec.getRecordCode();
+                if (displayText != null && !displayText.isEmpty()) {
+                    inactiveRecordModel.addElement(new GameRecordItem(rec, displayText));
                 }
             }
         }
@@ -184,6 +247,48 @@ public class GameRecordListPanel extends JPanel {
         }
     }
 
+    private void onActivateClicked() {
+        if (selectedRecordItem == null) {
+            JOptionPane.showMessageDialog(this, "활성화할 게임 기록을 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        GameRecord record = selectedRecordItem.getGameRecord();
+        if (record.isValid()) {
+            JOptionPane.showMessageDialog(this, "이미 활성화된 기록입니다.", "알림", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        try {
+            recordService.updateRecordStatus(record.getRecordId(), true);
+            refreshRecordLists();
+            JOptionPane.showMessageDialog(this, "기록이 활성화되었습니다.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "오류가 발생했습니다: " + e.getMessage(), "오류", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void onInactivateClicked() {
+        if (selectedRecordItem == null) {
+            JOptionPane.showMessageDialog(this, "비활성화할 게임 기록을 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        GameRecord record = selectedRecordItem.getGameRecord();
+        if (!record.isValid()) {
+            JOptionPane.showMessageDialog(this, "이미 비활성화된 기록입니다.", "알림", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        try {
+            recordService.updateRecordStatus(record.getRecordId(), false);
+            refreshRecordLists();
+            JOptionPane.showMessageDialog(this, "기록이 비활성화되었습니다.");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "오류가 발생했습니다: " + e.getMessage(), "오류", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void onDeleteClicked() {
         if (selectedRecordItem == null) {
             JOptionPane.showMessageDialog(this, "삭제할 게임 기록을 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
@@ -193,12 +298,24 @@ public class GameRecordListPanel extends JPanel {
         if (JOptionPane.showConfirmDialog(this, "선택한 게임 기록을 삭제하시겠습니까?", "기록 삭제", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
             try {
                 recordService.deleteRecord(selectedRecordItem.getGameRecord().getRecordId());
-                recordModel.removeElement(selectedRecordItem);
+                refreshRecordLists();
                 selectedRecordItem = null;
                 JOptionPane.showMessageDialog(this, "기록이 삭제되었습니다.");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "기록 삭제 중 오류가 발생했습니다: " + e.getMessage(), "오류", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+
+    public static void refreshCurrentInstance() {
+        if (instance != null) {
+            instance.refreshRecordLists();
+        }
+    }
+
+    private void refreshRecordLists() {
+        if (selectedElder != null) {
+            onMemberSelected(selectedElder);
         }
     }
 

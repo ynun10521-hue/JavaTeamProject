@@ -22,6 +22,7 @@ public class GameRecord implements Serializable {
     private int score;
     private LocalDateTime playDateTime;
     private Map<String, Object> detailData = new HashMap<>();
+    private boolean isValid;
  
     public GameRecord() {
     }
@@ -90,6 +91,14 @@ public class GameRecord implements Serializable {
  
     public void setDetailData(Map<String, Object> detailData) {
         this.detailData = detailData;
+    }
+
+    public boolean isValid() {
+        return isValid;
+    }
+
+    public void setValid(boolean valid) {
+        isValid = valid;
     }
  
     // 예: 202608111624G1 -> "2026년 8월 11일 16시 24분" + 게임번호(G1 등)
