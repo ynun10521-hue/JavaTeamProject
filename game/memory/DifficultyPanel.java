@@ -3,6 +3,7 @@ package game.memory;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -76,7 +77,7 @@ public class DifficultyPanel extends JPanel {
         // 카드 3개
         cardRow = new JPanel(new GridLayout(1, 3, 24, 0));
         cardRow.setOpaque(false);
-        
+
         for (DifficultyOption option : options) {
             cardRow.add(buildCard(option));
         }
@@ -88,11 +89,11 @@ public class DifficultyPanel extends JPanel {
 
         // 창 크기가 바뀔 때 UI 크기 다시 계산
         addComponentListener(new java.awt.event.ComponentAdapter() {
-                @Override
-                public void componentResized(java.awt.event.ComponentEvent e) {
-                    resizeComponents();
-                }
-            }
+                                 @Override
+                                 public void componentResized(java.awt.event.ComponentEvent e) {
+                                     resizeComponents();
+                                 }
+                             }
         );
     }
 
@@ -119,15 +120,15 @@ public class DifficultyPanel extends JPanel {
         //목록 물품 텍스트
         JLabel bottomText = new JLabel("목록 물품 : " + option.listCount() + "개", SwingConstants.CENTER);
 
-    	bottomText.setFont(ThemeManager.bodyFont(24));
-    	bottomText.setForeground(ThemeManager.TEXT_DARK);
+        bottomText.setFont(ThemeManager.bodyFont(24));
+        bottomText.setForeground(ThemeManager.TEXT_DARK);
 
-    	//진열대 물품 텍스트
-    	JLabel infoText = new JLabel("진열대 물품 : " + option.shelfCount() + "개", SwingConstants.CENTER);
+        //진열대 물품 텍스트
+        JLabel infoText = new JLabel("진열대 물품 : " + option.shelfCount() + "개", SwingConstants.CENTER);
 
-    	infoText.setFont(ThemeManager.bodyFont(24));
-    	infoText.setForeground(ThemeManager.TEXT_DARK);
-        	
+        infoText.setFont(ThemeManager.bodyFont(24));
+        infoText.setForeground(ThemeManager.TEXT_DARK);
+
         // 반응형 처리를 위해 저장
         topTexts[cardIndex] = topText;
         bottomTexts[cardIndex] = bottomText;
@@ -169,6 +170,13 @@ public class DifficultyPanel extends JPanel {
         wrapperBtn.setContentAreaFilled(false);
         wrapperBtn.setFocusPainted(false);
         wrapperBtn.setOpaque(false);
+        wrapperBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // 마우스 올렸을 때 카드 배경색을 직접 어둡게 바꿔줌
+        wrapperBtn.getModel().addChangeListener(e -> {
+            boolean hover = wrapperBtn.getModel().isRollover();
+            card.setBg(hover ? option.color().darker() : option.color());
+        });
 
         wrapperBtn.addActionListener(e -> {
             memoryPanel.setDifficulty(option.key());
