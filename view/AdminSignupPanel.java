@@ -287,6 +287,17 @@ public class AdminSignupPanel extends JDialog {
 			return;
 		}
 
+		boolean isFacilityAvailable = authService.checkFacilityDuplicate(facility);
+
+		if (!isFacilityAvailable) {
+			// 중복된 기관명일 경우 가입을 멈추고 경고창 띄우기!
+			JOptionPane.showMessageDialog(this, "이미 등록된 기관(시설)명입니다.\n다른 이름을 입력해주세요.", "기관명 중복",
+					JOptionPane.WARNING_MESSAGE);
+			facilityField.setText(""); // 입력창 비워주기
+			facilityField.requestFocus(); // 다시 입력하라고 커서 깜빡임
+			return; // 여기서 멈춤 (아래 DB 저장으로 안 넘어감)
+		}
+
 		// 연결
 		try {
 			authService.signupAdmin(name, facility, id, pw); // AuthService 호출
