@@ -166,7 +166,7 @@ public class AdminSignupPanel extends JDialog {
         card.add(Box.createVerticalStrut(15));
 
         // 5. 시설번호
-        card.add(createLabel("근무 기관 코드"));
+        card.add(createLabel("근무 기관명"));
         card.add(Box.createVerticalStrut(8));
         card.add(facilityField);
         card.add(Box.createVerticalStrut(35));
