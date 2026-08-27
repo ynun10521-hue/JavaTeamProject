@@ -65,7 +65,6 @@ public class AdminSignupPanel extends JDialog {
 			if (id.isEmpty()) {
 				JOptionPane.showMessageDialog(this, "아이디를 입력해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
 			} else {
-				// DB 연동
 				boolean isAvailable = authService.checkIdDuplicate(id);
 
 				if (isAvailable) {
@@ -93,7 +92,7 @@ public class AdminSignupPanel extends JDialog {
 		card.add(Box.createVerticalStrut(15));
 
 		// =======================================================
-		// 2. 비밀번호 (실시간 보안 수준 표시 기능 추가)
+		// 🌟 2. 비밀번호 (실시간 보안 수준 표시 기능 추가)
 		JPanel pwHeaderPanel = new JPanel(new BorderLayout());
 		pwHeaderPanel.setOpaque(false);
 		pwHeaderPanel.setMaximumSize(new Dimension(400, 20));
@@ -112,13 +111,7 @@ public class AdminSignupPanel extends JDialog {
 		card.add(pwField);
 		card.add(Box.createVerticalStrut(15));
 
-        // 5. 시설번호
-        card.add(createLabel("근무 기관명"));
-        card.add(Box.createVerticalStrut(8));
-        card.add(facilityField);
-        card.add(Box.createVerticalStrut(35));
-
-		// 실시간 타이핑 감지 리스너
+		// 🌟 실시간 타이핑 감지 리스너
 		pwField.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent e) {
@@ -275,7 +268,7 @@ public class AdminSignupPanel extends JDialog {
 		}
 
 		// =======================================================
-		// 특수문자는 필수가 아님! (최소 8자 이상, 영문+숫자 포함)
+		// 🌟 [수정된 로직] 특수문자는 필수가 아님! (최소 8자 이상, 영문+숫자 포함)
 		String pwRegex = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$";
 
 		if (!pw.matches(pwRegex)) {
@@ -294,7 +287,7 @@ public class AdminSignupPanel extends JDialog {
 			return;
 		}
 
-		// 여기서 DB로
+		// 연결
 		try {
 			authService.signupAdmin(name, facility, id, pw); // AuthService 호출
 			JOptionPane.showMessageDialog(this, name + " 관리자님, 환영합니다!", "가입 완료", JOptionPane.INFORMATION_MESSAGE);

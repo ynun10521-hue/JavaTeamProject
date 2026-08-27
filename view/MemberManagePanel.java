@@ -15,9 +15,6 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * S-03 회원 관리 화면
- */
 public class MemberManagePanel extends JPanel {
 
     private final MainFrame mainFrame;
@@ -31,12 +28,10 @@ public class MemberManagePanel extends JPanel {
     private final JTextField nameField = new RoundedTextField(15);
     private final JTextField nicknameField = new RoundedTextField(15);
 
-    // 성별 라디오 버튼
     private JToggleButton maleRadio;
     private JToggleButton femaleRadio;
     private ButtonGroup genderGroup;
 
-    // 생년월일 콤보박스 (기본 JComboBox 그대로 사용)
     private JComboBox<Integer> yearBox;
     private JComboBox<Integer> monthBox;
     private JComboBox<Integer> dayBox;
@@ -59,7 +54,7 @@ public class MemberManagePanel extends JPanel {
     public MemberManagePanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
 
-        setLayout(new BorderLayout()); // 카드를 화면 중앙에 배치
+        setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
@@ -71,10 +66,11 @@ public class MemberManagePanel extends JPanel {
         card.add(buildListPanel(), BorderLayout.WEST);
         card.add(buildFormPanel(), BorderLayout.CENTER);
 
-        add(card, BorderLayout.CENTER); // 스크롤 없이, 화면 안에 딱 맞도록 사이즈 조정됨
+        add(card, BorderLayout.CENTER);
         reloadLists();
     }
 
+    // 왼쪽 리스트 패널
     private JPanel buildListPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
@@ -83,7 +79,8 @@ public class MemberManagePanel extends JPanel {
         JLabel activeTitle = sectionLabel("활성");
         activeTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(activeTitle);
-        panel.add(Box.createVerticalStrut(8));
+        panel.add(Box.createVerticalStrut(8)); // 간격 추가
+
         activeList.setVisibleRowCount(6);
         activeList.setFont(ThemeManager.bodyFont(20));
         activeList.addListSelectionListener(e -> {
@@ -103,7 +100,8 @@ public class MemberManagePanel extends JPanel {
         JLabel inactiveTitle = sectionLabel("비활성");
         inactiveTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(inactiveTitle);
-        panel.add(Box.createVerticalStrut(8));
+        panel.add(Box.createVerticalStrut(8)); // 간격 추가
+
         inactiveList.setVisibleRowCount(6);
         inactiveList.setFont(ThemeManager.bodyFont(20));
         inactiveList.addListSelectionListener(e -> {
@@ -112,7 +110,7 @@ public class MemberManagePanel extends JPanel {
                 onMemberSelected(inactiveList.getSelectedValue());
             }
         });
-        JScrollPane inactiveScroll = new JScrollPane(inactiveList);
+        JScrollPane inactiveScroll = new JScrollPane(inactiveList); // 스크롤 페인 적용
         inactiveScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
         inactiveScroll.setPreferredSize(new Dimension(400, 400));
         inactiveScroll.setMaximumSize(new Dimension(400, 400));
@@ -129,19 +127,25 @@ public class MemberManagePanel extends JPanel {
         return label;
     }
 
+    // 우측 회원 폼
     private JPanel buildFormPanel() {
+
+        JPanel outerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        outerPanel.setOpaque(false);
+
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(0, 40, 0, 0));
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel title = new JLabel("회원 관리", SwingConstants.LEFT);
+        JLabel title = new JLabel("회원 관리", SwingConstants.CENTER);
         title.setFont(ThemeManager.titleFont(36));
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(title);
         panel.add(Box.createVerticalStrut(20));
 
-        JPanel picRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        JPanel picRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         picRow.setOpaque(false);
         picRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -149,6 +153,7 @@ public class MemberManagePanel extends JPanel {
         picLabel.setFont(ThemeManager.titleFont(20));
         picLabel.setForeground(ThemeManager.TEXT_DARK);
         picLabel.setPreferredSize(new Dimension(100, 34));
+        picLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 
         profileImageLabel = new JLabel();
         profileImageLabel.setPreferredSize(new Dimension(110, 110));
@@ -165,18 +170,18 @@ public class MemberManagePanel extends JPanel {
         panel.add(picRow);
         panel.add(Box.createVerticalStrut(18));
 
-        // 입력 폼
         panel.add(formRow("이름", nameField));
         panel.add(Box.createVerticalStrut(14));
+
         panel.add(formRow("별명", nicknameField));
         panel.add(Box.createVerticalStrut(14));
 
-        // 🌟 성별 패널 (라디오 버튼) 생성
-        JPanel genderPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        JPanel genderPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         genderPanel.setOpaque(false);
         maleRadio = new RoundedToggleButton("남성 (M)");
         femaleRadio = new RoundedToggleButton("여성 (F)");
-        maleRadio.setOpaque(false); femaleRadio.setOpaque(false);
+        maleRadio.setOpaque(false);
+        femaleRadio.setOpaque(false);
         maleRadio.setFont(ThemeManager.bodyFont(18));
         femaleRadio.setFont(ThemeManager.bodyFont(18));
         genderGroup = new ButtonGroup();
@@ -184,11 +189,11 @@ public class MemberManagePanel extends JPanel {
         genderGroup.add(femaleRadio);
         genderPanel.add(maleRadio);
         genderPanel.add(femaleRadio);
+
         panel.add(formRow("성별", genderPanel));
         panel.add(Box.createVerticalStrut(14));
 
-        // 🌟 생년월일 패널 (콤보박스) 생성
-        JPanel birthPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
+        JPanel birthPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
         birthPanel.setOpaque(false);
 
         int currentYear = LocalDate.now().getYear();
@@ -201,7 +206,6 @@ public class MemberManagePanel extends JPanel {
         Integer[] days = new Integer[31];
         for (int i = 0; i < 31; i++) days[i] = i + 1;
 
-        // 🌟 콤보박스는 기본 JComboBox 그대로 생성 (둥근 디자인 사용 안 함)
         yearBox = new JComboBox<>(years);
         monthBox = new JComboBox<>(months);
         dayBox = new JComboBox<>(days);
@@ -252,12 +256,12 @@ public class MemberManagePanel extends JPanel {
         toggleActiveBtn.addActionListener(e -> onToggleActiveClicked());
         backBtn.addActionListener(e -> {
             clearForm();
-            mainFrame.showScreen("DASHBOARD");
+            mainFrame.showScreen("DASHBOARD"); // 대시보드 화면으로 이동
         });
 
         JPanel buttonRow = new JPanel(new GridLayout(2, 3, 16, 12));
         buttonRow.setOpaque(false);
-        buttonRow.setAlignmentX(Component.CENTER_ALIGNMENT);
+        buttonRow.setAlignmentX(Component.LEFT_ALIGNMENT); // 🌟 버튼 그룹도 왼쪽 정렬
         buttonRow.add(newBtn);
         buttonRow.add(editBtn);
         buttonRow.add(deleteBtn);
@@ -266,7 +270,10 @@ public class MemberManagePanel extends JPanel {
         buttonRow.add(backBtn);
 
         panel.add(buttonRow);
-        return panel;
+
+        outerPanel.add(panel);
+
+        return outerPanel;
     }
 
     private JLabel createDateLabel(String text) {
@@ -276,11 +283,11 @@ public class MemberManagePanel extends JPanel {
         return lbl;
     }
 
-    // 🌟 텍스트 필드나 패널을 유연하게 담을 수 있도록 JComponent로 변경
     private JPanel formRow(String labelText, JComponent comp) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         row.setOpaque(false);
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         JLabel label = new JLabel(labelText, SwingConstants.RIGHT);
         label.setFont(ThemeManager.titleFont(20));
         label.setForeground(ThemeManager.TEXT_DARK);
@@ -302,7 +309,6 @@ public class MemberManagePanel extends JPanel {
         return btn;
     }
 
-    // 🌟 입력 필드 활성/비활성 제어 (라디오 버튼과 콤보박스 포함)
     private void setFieldsEditable(boolean editable) {
         nameField.setEditable(editable);
         nicknameField.setEditable(editable);
@@ -328,6 +334,7 @@ public class MemberManagePanel extends JPanel {
                 String ext = "";
                 int i = selectedFile.getName().lastIndexOf('.');
                 if (i > 0) ext = selectedFile.getName().substring(i);
+
                 String newFileName = "avatar_" + System.currentTimeMillis() + ext;
 
                 File destFile = new File(dir, newFileName);
@@ -350,6 +357,7 @@ public class MemberManagePanel extends JPanel {
                 ImageIcon originalIcon = new ImageIcon(imgFile.getAbsolutePath());
                 Image scaledImg = originalIcon.getImage().getScaledInstance(110, 110, Image.SCALE_SMOOTH);
                 profileImageLabel.setIcon(new ImageIcon(scaledImg));
+                profileImageLabel.setText("");
                 return;
             }
         }
@@ -364,12 +372,10 @@ public class MemberManagePanel extends JPanel {
         nameField.setText(m.getName());
         nicknameField.setText(m.getNickname());
 
-        // 🌟 성별 세팅
         if ("M".equalsIgnoreCase(m.getGender())) maleRadio.setSelected(true);
         else if ("F".equalsIgnoreCase(m.getGender())) femaleRadio.setSelected(true);
         else genderGroup.clearSelection();
 
-        // 🌟 생년월일 세팅
         if (m.getBirthDate() != null) {
             yearBox.setSelectedItem(m.getBirthDate().getYear());
             monthBox.setSelectedItem(m.getBirthDate().getMonthValue());
@@ -402,14 +408,12 @@ public class MemberManagePanel extends JPanel {
             return;
         }
 
-        // 🌟 성별 추출
         String gender = maleRadio.isSelected() ? "M" : (femaleRadio.isSelected() ? "F" : "");
         if (gender.isEmpty()) {
             JOptionPane.showMessageDialog(this, "성별을 선택해주세요.", "입력 오류", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        // 🌟 생년월일 유효성 검사 (예: 2월 30일 차단)
         LocalDate birthDate = null;
         try {
             int y = (Integer) yearBox.getSelectedItem();
@@ -473,8 +477,8 @@ public class MemberManagePanel extends JPanel {
                     "알림", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        selectedElder.setActive(!selectedElder.isActive());
-        memberService.updateInfo(selectedElder);
+        selectedElder.setActive(!selectedElder.isActive()); // 활성 상태 반전
+        memberService.updateInfo(selectedElder); // 정보 업데이트
         clearForm();
         reloadLists();
     }
@@ -486,10 +490,10 @@ public class MemberManagePanel extends JPanel {
 
         nameField.setText("");
         nicknameField.setText("");
-        genderGroup.clearSelection(); // 🌟 성별 선택 초기화
-        yearBox.setSelectedIndex(0);  // 🌟 연도 초기화
-        monthBox.setSelectedIndex(0); // 🌟 월 초기화
-        dayBox.setSelectedIndex(0);   // 🌟 일 초기화
+        genderGroup.clearSelection(); // 성별 선택 초기화
+        yearBox.setSelectedIndex(0);  // 연도 초기화
+        monthBox.setSelectedIndex(0); // 월 초기화
+        dayBox.setSelectedIndex(0);   // 일 초기화
         toggleActiveBtn.setText("비활성화");
 
         profileImageLabel.setIcon(null);
@@ -509,7 +513,6 @@ public class MemberManagePanel extends JPanel {
         for (Elder e : inactive) inactiveModel.addElement(e);
     }
 
-    /** 남성/여성 선택용 알약(pill) 모양 토글 버튼 */
     private static class RoundedToggleButton extends JToggleButton {
         private static final int ARC = 999;
 
@@ -553,9 +556,8 @@ public class MemberManagePanel extends JPanel {
         }
     }
 
-    /** 모서리가 둥근 입력창 (이름/별명용, GuardianManagePanel과 동일한 스타일) */
     private static class RoundedTextField extends JTextField {
-        private static final int ARC = 16;
+        private static final int ARC = 16; // 테두리 둥글기 정도
 
         RoundedTextField(int columns) {
             super(columns);

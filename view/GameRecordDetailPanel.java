@@ -33,7 +33,7 @@ public class GameRecordDetailPanel extends JPanel {
         this.initialTargetRecord = record;
         this.currentSeniorId = (record != null) ? record.getSeniorId() : 1;
 
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -71,8 +71,8 @@ public class GameRecordDetailPanel extends JPanel {
 
         JScrollPane scrollPane = new JScrollPane(recordList);
         scrollPane.setAlignmentX(Component.CENTER_ALIGNMENT);
-        scrollPane.setPreferredSize(new Dimension(320, 360));
-        scrollPane.setMaximumSize(new Dimension(320, 360));
+        scrollPane.setPreferredSize(new Dimension(400, 400));
+        scrollPane.setMaximumSize(new Dimension(400, 400));
         panel.add(scrollPane);
 
         return panel;
@@ -89,8 +89,8 @@ public class GameRecordDetailPanel extends JPanel {
         ThemeManager.RoundedPanel detailCard = new ThemeManager.RoundedPanel(
                 Color.WHITE, new Color(210, 205, 195), 2, 16);
         detailCard.setLayout(new BorderLayout());
-        detailCard.setPreferredSize(new Dimension(460, 310)); // 높이를 버튼 공간에 맞춰 살짝 조절
-        detailCard.setMaximumSize(new Dimension(460, 310));
+        detailCard.setPreferredSize(new Dimension(700, 500)); // 높이를 버튼 공간에 맞춰 살짝 조절
+        detailCard.setMaximumSize(new Dimension(700, 500));
         detailCard.setAlignmentX(Component.CENTER_ALIGNMENT); // 가운데 정렬
 
         JPanel cardTop = new JPanel(new BorderLayout());
@@ -132,33 +132,32 @@ public class GameRecordDetailPanel extends JPanel {
         buttonRow1.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         ThemeManager.RoundedButton backBtn = greenButton("돌아가기");
-        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
-        activateBtn.setFont(ThemeManager.titleFont(16));
 
         backBtn.addActionListener(e -> {
             mainFrame.showScreen("GAME_RECORD");
         });
-        activateBtn.addActionListener(e -> onActivateClicked());
 
         buttonRow1.add(backBtn);
-        buttonRow1.add(activateBtn);
         panel.add(buttonRow1);
-
-        panel.add(Box.createVerticalStrut(10)); // 버튼 행 사이 간격
+        panel.add(Box.createVerticalStrut(10));
 
         // 5. 두 번째 버튼 행 (비활성화, 삭제)
         JPanel buttonRow2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
         buttonRow2.setOpaque(false);
         buttonRow2.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
+        activateBtn.setFont(ThemeManager.titleFont(16));
         ThemeManager.RoundedButton inactivateBtn = new ThemeManager.RoundedButton("비활성화", new Color(180, 160, 140), Color.WHITE);
         inactivateBtn.setFont(ThemeManager.titleFont(16));
         ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
         deleteBtn.setFont(ThemeManager.titleFont(16));
 
+        activateBtn.addActionListener(e -> onActivateClicked());
         inactivateBtn.addActionListener(e -> onInactivateClicked());
         deleteBtn.addActionListener(e -> onDeleteClicked());
 
+        buttonRow2.add(activateBtn);
         buttonRow2.add(inactivateBtn);
         buttonRow2.add(deleteBtn);
         panel.add(buttonRow2);
