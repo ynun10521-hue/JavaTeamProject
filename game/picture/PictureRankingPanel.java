@@ -27,7 +27,7 @@ public class PictureRankingPanel extends JPanel {
         // 1. 타이틀 영역 및 난이도 매핑
         String diffText = "쉬움";
         int diffValue = 1;
-        
+
         if ("NORMAL".equals(difficulty)) {
             diffText = "보통";
             diffValue = 2;
@@ -53,7 +53,7 @@ public class PictureRankingPanel extends JPanel {
 
         GameRecordService recordService = new GameRecordService();
 
-        // 🌟 그림 맞추기 게임의 ID 번호는 1번!
+        // 그림 맞추기 게임의 ID 번호는 1번
         int pictureGameId = 1;
 
         // DB에서 데이터 가져오기 (상위 10명)
@@ -106,10 +106,7 @@ public class PictureRankingPanel extends JPanel {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
-    // =========================================================================
-    // 🎨 UI 커스텀 컴포넌트 (WordRankingPanel과 동일)
-    // =========================================================================
-
+    // UI 커스텀 컴포넌트
     private class RankRowPanel extends JPanel {
         private String rank, name, score;
         private Color bgColor;
@@ -183,7 +180,8 @@ public class PictureRankingPanel extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(bgColor);
+            // 마우스 올리면 배경색이 어두워짐
+            g2.setColor(getModel().isRollover() ? bgColor.darker() : bgColor);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), 30, 30);
             g2.dispose();
             super.paintComponent(g);
