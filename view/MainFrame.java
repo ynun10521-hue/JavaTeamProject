@@ -105,7 +105,6 @@ public class MainFrame extends JFrame {
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
         PersonalStatsPanel personalstats = new PersonalStatsPanel(this);
         GameRecordListPanel gameRecordListPanel = new GameRecordListPanel(this);
-        AdminAuthPanel adminAuthPanel = new AdminAuthPanel(this);
 
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -124,7 +123,6 @@ public class MainFrame extends JFrame {
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
         registerScreen(pictureIntroPanel, "PICTURE_INTRO");
         registerScreen(personalstats, "PERSONAL_STATS");
-        registerScreen(adminAuthPanel, "ADMIN_AUTH");
 
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);
@@ -261,8 +259,8 @@ public class MainFrame extends JFrame {
         sidebar.add(profileBox);
         sidebar.add(Box.createVerticalStrut(15));
 
-        String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기", "임시"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", "GAME_RECORD", "PERSONAL_STATS", "SHOW_OFF", "ADMIN_AUTH"};
+        String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
+        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", "GAME_RECORD", "PERSONAL_STATS", "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
@@ -283,11 +281,22 @@ public class MainFrame extends JFrame {
             btn.add(btnLabel, BorderLayout.CENTER);
 
             btn.addActionListener(e -> {
-                if (screenId != null) {
+                if (screenId != null){
                     showScreen(screenId);
                 }
                 closeSidebar();
             });
+
+            /*
+            btn.addActionListener(e -> {
+                if (screenId != null && screenId != "PROFILE_SELECT") {
+                    showAdminAuthPanel(screenId);
+                } else if (screenId != null) {
+                    showScreen(screenId);
+                }
+                closeSidebar();
+            });
+             */
 
             sidebar.add(btn);
             sidebar.add(Box.createVerticalStrut(8));
@@ -503,6 +512,12 @@ public class MainFrame extends JFrame {
         GameRecordDetailPanel detailPanel = new GameRecordDetailPanel(this, record);
         registerScreen(detailPanel, "GAME_RECORD_DETAIL");
         showScreen("GAME_RECORD_DETAIL");
+    }
+
+    public void showAdminAuthPanel(String screenId){
+        AdminAuthPanel adminAuthPanel = new AdminAuthPanel(this, screenId);
+        registerScreen(adminAuthPanel, "ADMIN_AUTH");
+        showScreen("ADMIN_AUTH");
     }
 
     public void registerScreen(JPanel panel, String screenId) {
