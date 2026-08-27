@@ -63,39 +63,37 @@ public class AuthService {
         }
     }
     
+ // 1. 아이디 중복 확인
     public boolean checkIdDuplicate(String loginId) {
-        String sql = "SELECT COUNT(*) FROM user_admin WHERE login_id = ?";
+        String sql = "SELECT COUNT(*) FROM user_admin WHERE login_id = ?"; 
         try (java.sql.Connection conn = dao.DBUtil.getConnection();
              java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
             pstmt.setString(1, loginId);
             try (java.sql.ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    // 카운트가 0이면 중복 없음(true 반환), 1 이상이면 중복(false 반환)
                     return rs.getInt(1) == 0; 
                 }
             }
         } catch (Exception e) {
             System.err.println("아이디 중복확인 실패: " + e.getMessage());
         }
-        return false; // 에러가 나면 안전하게 가입을 막기 위해 false 반환
+        return false;
     }
 
-    // 2. 회원가입 (DB 컬럼 구조에 완벽하게 맞춰서 INSERT)
+    // 2. 회원가입
     public void signupAdmin(String adminName, String facilityName, String loginId, String loginPw) throws Exception {
-        // admin_id는 자동 증가(AUTO_INCREMENT), created_at은 현재 시간(NOW())
-        String sql = "INSERT INTO admin (admin_name, facility_name, login_id, login_pw, created_at) VALUES (?, ?, ?, ?, NOW())";
+        String sql = "INSERT INTO user_admin (admin_name, facility_name, login_id, login_pw, created_at) VALUES (?, ?, ?, ?, NOW())"; // 요기 수정!
         
         try (java.sql.Connection conn = dao.DBUtil.getConnection();
              java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            // 사진에 있는 컬럼 순서대로 데이터를 쏙쏙 넣어줍니다
             pstmt.setString(1, adminName);
             pstmt.setString(2, facilityName);
             pstmt.setString(3, loginId);
             pstmt.setString(4, loginPw);
             
-            pstmt.executeUpdate(); // DB에 쏘기!
+            pstmt.executeUpdate(); 
         }
     }
 }
