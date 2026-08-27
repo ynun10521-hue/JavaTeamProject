@@ -35,27 +35,34 @@ public class AuthService {
         if (facilityNoText == null || facilityNoText.isBlank()) {
             throw new LoginException("시설번호를 입력해주세요.");
         }
- 
-        int facilityNo;
+
+        int adminIdInput;
         try {
-            facilityNo = Integer.parseInt(facilityNoText.trim());
+            adminIdInput = Integer.parseInt(facilityNoText.trim());
         } catch (NumberFormatException ex) {
             throw new LoginException("시설번호는 숫자로 입력해주세요.");
         }
- 
+
+        // 데이터베이스의 admin_id와 login_id가 모두 일치하는 관리자를 정확히 조회
         String sql = "SELECT admin_id, login_pw FROM user_admin WHERE admin_id = ? AND login_id = ?";
+
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, facilityNo);
+
+            pstmt.setInt(1, adminIdInput);
             pstmt.setString(2, id);
+
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (!rs.next()) {
-                    throw new LoginException("존재하지 않는 ID이거나 시설번호가 일치하지 않습니다.");
+                    throw new LoginException("입력하신 관리자 번호 또는 ID가 일치하지 않습니다.");
                 }
+
                 String dbPw = rs.getString("login_pw");
                 if (!pw.equals(dbPw)) {
                     throw new LoginException("비밀번호가 일치하지 않습니다.");
                 }
+
+                // 정확한 DB상의 admin_id를 반환
                 return rs.getInt("admin_id");
             }
         } catch (SQLException e) {

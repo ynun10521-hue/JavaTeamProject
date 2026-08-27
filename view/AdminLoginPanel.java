@@ -80,11 +80,19 @@ public class AdminLoginPanel extends JPanel {
         Runnable performLogin = () -> {
             String id = idField.getText().trim();
             String pw = new String(pwField.getPassword()).trim();
-            String facilityNo = facilityField.getText().trim();
+            String facilityNoText = facilityField.getText().trim();
 
             try {
-                int adminId = authService.loginAdmin(id, pw, facilityNo);
+                int adminId = authService.loginAdmin(id, pw, facilityNoText);
+
+                // 🛠️ 여기에 로그 추가!
+                System.out.println("👉 [DEBUG] 로그인 성공! AuthService가 리턴한 adminId: " + adminId);
+
                 SessionContext.getInstance().setCurrentAdminId(adminId);
+
+                // 🛠️ 세션에 잘 들어갔는지 바로 확인!
+                System.out.println("👉 [DEBUG] 세션에 저장된 직후의 adminId: " + SessionContext.getInstance().getCurrentAdminId());
+
                 mainFrame.showScreen("DASHBOARD");
             } catch (AuthService.LoginException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "로그인 실패", JOptionPane.WARNING_MESSAGE);

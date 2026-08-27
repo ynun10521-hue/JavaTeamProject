@@ -35,8 +35,8 @@ public class GameRecordListPanel extends JPanel {
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
         if (id == null) {
-            id = 1;
-            SessionContext.getInstance().setCurrentAdminId(id);
+            System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+            return -1;
         }
         return id;
     }

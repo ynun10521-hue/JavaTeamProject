@@ -28,9 +28,15 @@ public class SessionContext {
     public Elder getCurrentMember() {
         return currentMember;
     }
- 
+
     public void setCurrentAdminId(Integer adminId) {
         this.currentAdminId = adminId;
+
+        // 🔴 이 코드를 꼭 추가하세요! 관리자 ID가 1로 바뀌는 순간 범인의 멱살을 잡습니다.
+        if (adminId != null && adminId == 1) {
+            System.out.println("🚨 [범인 검거] 누가 adminId를 1로 바꿨나?! 스택 트레이스 출력:");
+            new Throwable().printStackTrace();
+        }
     }
  
     public Integer getCurrentAdminId() {

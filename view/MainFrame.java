@@ -93,9 +93,7 @@ public class MainFrame extends JFrame {
         AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
-        ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
-        MemberManagePanel memberManagePanel = new MemberManagePanel(this);
         GuardianManagePanel guardianManagePanel = new GuardianManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
         memoryPanel = new MemoryPanel(this);
@@ -110,10 +108,8 @@ public class MainFrame extends JFrame {
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
         registerScreen(adminDashboardPanel, "DASHBOARD");
         registerScreen(gameSelectPanel, "GAME_SELECT");
-        registerScreen(profileSelectPanel, "PROFILE_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
-        registerScreen(memberManagePanel, "MEMBER_MANAGE");
         registerScreen(guardianManagePanel, "GUARDIAN_MANAGE");
         registerScreen(gameRecordListPanel, "GAME_RECORD");
         registerScreen(showOffPanel, "SHOW_OFF");
@@ -287,7 +283,6 @@ public class MainFrame extends JFrame {
                 closeSidebar();
             });
 
-            /*
             btn.addActionListener(e -> {
                 if (screenId != null && screenId != "PROFILE_SELECT") {
                     showAdminAuthPanel(screenId);
@@ -296,7 +291,7 @@ public class MainFrame extends JFrame {
                 }
                 closeSidebar();
             });
-             */
+
 
             sidebar.add(btn);
             sidebar.add(Box.createVerticalStrut(8));
@@ -483,6 +478,14 @@ public class MainFrame extends JFrame {
 
     public void showScreen(String screenId) {
         this.currentScreenId = screenId;
+
+        if ("PROFILE_SELECT".equals(screenId)) {
+            ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
+            registerScreen(profileSelectPanel, "PROFILE_SELECT");
+        } else if ("MEMBER_MANAGE".equals(screenId)) {
+            MemberManagePanel memberManagePanel = new MemberManagePanel(this);
+            registerScreen(memberManagePanel, "MEMBER_MANAGE");
+        }
 
         if ("FOCUS_GAME".equals(screenId) || "FOCUS_DIFFICULTY".equals(screenId)) {
             this.currentGameType = "FOCUS";

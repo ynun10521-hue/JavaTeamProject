@@ -1,6 +1,7 @@
 package view;
 
 import model.Elder;
+import service.AuthService;
 import service.MemberService;
 
 import javax.swing.*;
@@ -35,8 +36,9 @@ public class ProfileSelectPanel extends JPanel {
             "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
     };
 
-    private static final Integer TEMP_ADMIN_ID = 1;
+    private Integer adminId;
     private static final String PROFILE_DIR_PATH = "images/images.profiles";
+
 
     public ProfileSelectPanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
@@ -73,8 +75,6 @@ public class ProfileSelectPanel extends JPanel {
         innerPanel.add(scroll, BorderLayout.CENTER);
 
         add(innerPanel, BorderLayout.CENTER);
-
-        reloadCards(memberService.getActiveMembers(TEMP_ADMIN_ID));
     }
 
     private JPanel buildTopArea() {
@@ -186,7 +186,7 @@ public class ProfileSelectPanel extends JPanel {
 
     public void onSearchTextChanged() {
         String query = searchField.getText();
-        List<Elder> all = memberService.getActiveMembers(TEMP_ADMIN_ID);
+        List<Elder> all = memberService.getActiveMembers(adminId);
 
         List<Elder> filtered;
         if (query.isEmpty()) {
@@ -199,7 +199,7 @@ public class ProfileSelectPanel extends JPanel {
                 }
             }
         } else {
-            filtered = memberService.searchByKeyword(TEMP_ADMIN_ID, query);
+            filtered = memberService.searchByKeyword(adminId, query);
         }
         reloadCards(filtered);
     }
@@ -451,6 +451,34 @@ public class ProfileSelectPanel extends JPanel {
             g2.fillRoundRect(thumbBounds.x + 2, thumbBounds.y + 2,
                     thumbBounds.width - 4, thumbBounds.height - 4, 8, 8);
             g2.dispose();
+        }
+    }
+
+    private int currentAdminId() {
+        Integer id = SessionContext.getInstance().getCurrentAdminId();
+        if (id == null) {
+            System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+            return -1;
+        }
+        return id;
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+
+        // 1. 화면이 열릴 때(또는 다시 보일 때) 세션에서 최신 관리자 ID를 확실하게 다시 가져옴
+        this.adminId = currentAdminId();
+
+        System.out.println("👉 [DEBUG] ProfileSelectPanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
+
+        // 2. 만약 유효한 관리자 ID(3 등)가 들어있다면 무조건 카드를 새로고침!
+        if (this.adminId != -1) {
+            reloadCards(memberService.getActiveMembers(adminId));
+        } else {
+            // 로그인이 안 되어 있는 경우에만 경고 및 튕겨내기
+            JOptionPane.showMessageDialog(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
+            mainFrame.showScreen("ADMIN_LOGIN");
         }
     }
 }

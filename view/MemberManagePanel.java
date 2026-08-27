@@ -48,7 +48,11 @@ public class MemberManagePanel extends JPanel {
 
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
-        return id != null ? id : 1;
+        if (id == null) {
+            System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+            return -1;
+        }
+        return id;
     }
 
     public MemberManagePanel(MainFrame mainFrame) {
@@ -582,6 +586,24 @@ public class MemberManagePanel extends JPanel {
             g2.setColor(new Color(210, 205, 195));
             g2.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC));
             g2.dispose();
+        }
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+
+        // 1. 최신 관리자 ID를 지역 변수로 가져옴
+        int currentId = currentAdminId();
+
+        System.out.println("👉 [DEBUG] MemberManagePanel addNotify() 실행 - 현재 적용된 adminId: " + currentId);
+
+        // 2. 유효한 관리자 ID가 들어있다면 리스트 새로고침
+        if (currentId != -1) {
+            reloadLists();
+        } else {
+            JOptionPane.showMessageDialog(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
+            mainFrame.showScreen("ADMIN_LOGIN");
         }
     }
 }
