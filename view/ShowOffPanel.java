@@ -15,13 +15,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-/**
- * S-06 자랑하기 화면
- * - titleFont/bodyFont가 창 크기에 따라 자동으로 커지는(ThemeManager.Responsive) 구조라서,
- *   라벨/카드 쪽에 픽셀 고정 크기를 두지 않고 내용물(폰트)에 맞춰 자연스럽게 커지도록 구성함.
- */
+// S-06 자랑하기 화면
 public class ShowOffPanel extends JPanel {
 
+    private final MainFrame mainFrame;
     private final MemberService memberService = new MemberService();
     private final CertificateService certificateService = new CertificateService();
     private final StatsService statsService = new StatsService();
@@ -42,7 +39,9 @@ public class ShowOffPanel extends JPanel {
     }
 
     public ShowOffPanel(MainFrame mainFrame) {
-        setLayout(new BorderLayout()); // 화면 중앙 배치
+        this.mainFrame = mainFrame;
+
+        setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -51,8 +50,6 @@ public class ShowOffPanel extends JPanel {
         card.setLayout(new BorderLayout(50, 0));
         card.setBorder(BorderFactory.createEmptyBorder(32, 60, 32, 60));
 
-        // 🌟 카드/내부 요소에 픽셀 고정 크기 안 둠 - 폰트(Responsive)에 맞춰 자연스럽게 커짐
-
         card.add(createLeftPanel(), BorderLayout.WEST);
         card.add(createRightPanel(), BorderLayout.CENTER);
 
@@ -60,16 +57,38 @@ public class ShowOffPanel extends JPanel {
         reloadMemberList();
     }
 
-    // 좌측 회원 목록 패널
+    // 좌측 회원 목록 패널 (넓은 폭 + 상단 뒤로가기 버튼)
     private JPanel createLeftPanel() {
-        JPanel outer = new JPanel(new BorderLayout());
+        JPanel outer = new JPanel(new BorderLayout(0, 10));
         outer.setOpaque(false);
+
+        // 상단 뒤로가기 버튼 + 헤더 타이틀 패널
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setOpaque(false);
+
+        ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로가기", new Color(150, 150, 150), Color.WHITE);
+        backBtn.setFont(ThemeManager.titleFont(20));
+        backBtn.setPreferredSize(new Dimension(150, 36));
+        backBtn.addActionListener(e -> {
+            if (mainFrame != null) {
+                mainFrame.showScreen("DASHBOARD");
+            }
+        });
 
         JLabel title = new JLabel("회원 목록", SwingConstants.CENTER);
         title.setFont(ThemeManager.titleFont(22));
         title.setForeground(ThemeManager.MAIN_GREEN);
-        title.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
-        outer.add(title, BorderLayout.NORTH);
+
+        headerPanel.add(backBtn, BorderLayout.WEST);
+        headerPanel.add(title, BorderLayout.CENTER);
+
+        // 대칭 맞춤용 더미 공간
+        JPanel dummy = new JPanel();
+        dummy.setOpaque(false);
+        dummy.setPreferredSize(new Dimension(110, 36));
+        headerPanel.add(dummy, BorderLayout.EAST);
+
+        outer.add(headerPanel, BorderLayout.NORTH);
 
         ThemeManager.RoundedPanel listCard = new ThemeManager.RoundedPanel(
                 Color.WHITE, new Color(210, 210, 210), 1, ThemeManager.ARC_MID);
@@ -78,7 +97,7 @@ public class ShowOffPanel extends JPanel {
 
         memberList.setFont(ThemeManager.bodyFont(22));
         memberList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        memberList.setVisibleRowCount(10); // 🌟 픽셀 대신 '몇 줄 보일지'로 지정 - 폰트 커지면 자동으로 같이 커짐
+        memberList.setVisibleRowCount(10);
         memberList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && memberList.getSelectedValue() != null) {
                 onMemberSelected(memberList.getSelectedValue());
@@ -89,11 +108,12 @@ public class ShowOffPanel extends JPanel {
         scrollPane.setBorder(null);
         scrollPane.setOpaque(false);
         scrollPane.getViewport().setOpaque(false);
-        // 🌟 고정 Dimension 대신 최소 폭만 지정 (가로로 너무 좁아지는 것만 방지, 세로/글자 폭은 자동)
-        scrollPane.setPreferredSize(null);
-        scrollPane.setMinimumSize(new Dimension(280, 300));
 
         listCard.add(scrollPane, BorderLayout.CENTER);
+
+        // 회원 목록 가로 넓이 확장
+        listCard.setPreferredSize(new Dimension(360, 0));
+
         outer.add(listCard, BorderLayout.CENTER);
         return outer;
     }
@@ -114,7 +134,7 @@ public class ShowOffPanel extends JPanel {
         createBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         createBtn.addActionListener(e -> onCreateCertificateClicked());
 
-        // 미리보기 카드 - 🌟 고정 크기 없이 내용물(폰트)에 맞춰 자동으로 커짐
+        // 초기 원본 미리보기 카드 레이아웃
         ThemeManager.RoundedPanel cardPanel = new ThemeManager.RoundedPanel(
                 Color.WHITE, ThemeManager.MAIN_GREEN, 4, ThemeManager.ARC_MID);
         cardPanel.setLayout(new BorderLayout());
@@ -218,7 +238,6 @@ public class ShowOffPanel extends JPanel {
         String categoryLine = statsService.buildCategoryGradeLine(latest);
         String dateText = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy년 MM월 dd일"));
 
-        // 🌟 HTML에 고정 width 안 줌 - 텍스트 길이/폰트 크기에 맞게 자동으로 넓어짐 (줄바꿈은 <br>로만 제어)
         previewNameLabel.setText(elder.getDisplayName() + " 님");
         previewBodyLabel.setText("<html><div style='text-align:center;'>"
                 + "인지마루 두뇌게임 프로그램에 성실히 참여하여<br>우수한 성과를 거두었기에 이 상장을 드립니다."

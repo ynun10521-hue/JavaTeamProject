@@ -10,12 +10,11 @@ import java.awt.event.KeyEvent;
 public class AdminAuthPanel extends JPanel {
 
     private final AuthService authService = new AuthService();
-
-    private final JTextField idField = new JTextField(15);
     private final JPasswordField pwField = new JPasswordField(15);
-    private final JTextField facilityField = new JTextField(15);
+    private final String clickedScreen;
 
-    public AdminAuthPanel(MainFrame mainFrame) {
+    public AdminAuthPanel(MainFrame mainFrame, String clickedScreen) {
+        this.clickedScreen = clickedScreen;
         setLayout(new GridBagLayout());
         setBackground(ThemeManager.DARK_BG);
 
@@ -40,13 +39,8 @@ public class AdminAuthPanel extends JPanel {
 
         card.add(Box.createVerticalStrut(45));
 
-        card.add(createFormRow("ID", idField, 500));
-        card.add(Box.createVerticalStrut(20));
-
         card.add(createPasswordRow("PW", pwField));
         card.add(Box.createVerticalStrut(20));
-
-        card.add(createFormRow("시설번호", facilityField, 500));
 
         card.add(Box.createVerticalStrut(40));
 
@@ -54,11 +48,6 @@ public class AdminAuthPanel extends JPanel {
                 "확인", ThemeManager.MAIN_GREEN, Color.WHITE);
         okButton.setFont(ThemeManager.titleFont(26));
         ThemeManager.Responsive.registerFont(okButton);
-
-        ThemeManager.RoundedButton signupButton = new ThemeManager.RoundedButton(
-                "회원가입", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
-        signupButton.setFont(ThemeManager.titleFont(26));
-        ThemeManager.Responsive.registerFont(signupButton);
 
         JPanel buttonWrap = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonWrap.setOpaque(false);
@@ -69,25 +58,22 @@ public class AdminAuthPanel extends JPanel {
         buttonWrap.setPreferredSize(buttonWrapSize);
         ThemeManager.Responsive.registerSize(buttonWrap);
 
-        // 4. 하나의 패널에 두 버튼을 모두 추가
         buttonWrap.add(okButton);
-        buttonWrap.add(signupButton);
 
-        // 5. 최종적으로 card에 패널 추가
         card.add(buttonWrap);
 
         // 로그인 처리 동작 분리
-        Runnable performLogin = () -> {
-            String id = idField.getText().trim();
+        Runnable performAuth = () -> {
             String pw = new String(pwField.getPassword()).trim();
-            String facilityNo = facilityField.getText().trim();
 
             try {
-                int adminId = authService.loginAdmin(id, pw, facilityNo);
-                SessionContext.getInstance().setCurrentAdminId(adminId);
-                mainFrame.showScreen("DASHBOARD");
+                int adminId = currentAdminId();
+                boolean authSuccess = authService.authAdmin(adminId, pw);
+                if (authSuccess==true){
+                    mainFrame.showScreen(clickedScreen);
+                }
             } catch (AuthService.LoginException ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage(), "로그인 실패", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "관리자 인증 실패", JOptionPane.WARNING_MESSAGE);
             }
         };
 
@@ -97,8 +83,7 @@ public class AdminAuthPanel extends JPanel {
         };
 
 
-        okButton.addActionListener(e -> performLogin.run());
-        signupButton.addActionListener(e -> LoginSighup.run());
+        okButton.addActionListener(e -> performAuth.run());
 
 
         // 엔터키 키 리스너 등록
@@ -106,14 +91,12 @@ public class AdminAuthPanel extends JPanel {
             @Override
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    performLogin.run();
+                    performAuth.run();
                 }
             }
         };
 
-        idField.addKeyListener(enterKeyListener);
         pwField.addKeyListener(enterKeyListener);
-        facilityField.addKeyListener(enterKeyListener);
 
         add(card);
 
@@ -127,36 +110,16 @@ public class AdminAuthPanel extends JPanel {
         });
     }
 
-    /* 라벨 + 텍스트필드 메서드 */
-    private JPanel createFormRow(String labelText, JTextField textField, int rowWidth) {
-        JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
-        rowPanel.setOpaque(false);
-        rowPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel label = new JLabel(labelText);
-        label.setFont(ThemeManager.titleFont(24));
-        ThemeManager.Responsive.registerFont(label);
-        label.setForeground(ThemeManager.TEXT_DARK);
-        label.setPreferredSize(new Dimension(100, 44));
-        ThemeManager.Responsive.registerSize(label);
-
-        textField.setFont(ThemeManager.bodyFont(20));
-        ThemeManager.Responsive.registerFont(textField);
-
-        JLayeredPane fieldWrap = ThemeManager.wrapFieldRounded(textField, 260, 44, ThemeManager.ARC_MID);
-        ThemeManager.Responsive.registerSize(fieldWrap);
-
-        rowPanel.add(label);
-        rowPanel.add(fieldWrap);
-
-        Dimension rowSize = new Dimension(rowWidth, 44);
-        rowPanel.setPreferredSize(rowSize);
-        ThemeManager.Responsive.registerSize(rowPanel);
-
-        return rowPanel;
+    private int currentAdminId() {
+        Integer id = SessionContext.getInstance().getCurrentAdminId();
+        if (id == null) {
+            id = 1;
+            SessionContext.getInstance().setCurrentAdminId(id);
+        }
+        return id;
     }
 
-    /* 비밀번호 전용 줄: 라벨 + 입력창 + 보기/숨기기 버튼 */
+    // 비밀번호 입력창
     private JPanel createPasswordRow(String labelText, JPasswordField pwField) {
         JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
         rowPanel.setOpaque(false);
