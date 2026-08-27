@@ -164,40 +164,47 @@ public class GameRecordListPanel extends JPanel {
 
         panel.add(Box.createVerticalStrut(10));
 
+        // 1번째 버튼 행: 삭제, 자세히 보기
         JPanel buttonRow1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
         buttonRow1.setOpaque(false);
         buttonRow1.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        ThemeManager.RoundedButton backBtn = greenButton("돌아가기");
-        ThemeManager.RoundedButton detailBtn = greenButton("자세히 보기");
+        // 삭제 버튼 (상단 좌측)
+        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.DF_RED, Color.WHITE);
+        deleteBtn.setFont(ThemeManager.titleFont(16));
+        deleteBtn.addActionListener(e -> onDeleteClicked());
 
-        backBtn.addActionListener(e -> {mainFrame.showScreen("DASHBOARD");});
+        // 자세히 보기 버튼 (상단 우측)
+        ThemeManager.RoundedButton detailBtn = greenButton("자세히 보기");
         detailBtn.addActionListener(e -> onDetailClicked());
 
-        buttonRow1.add(backBtn);
+        buttonRow1.add(deleteBtn);
         buttonRow1.add(detailBtn);
         panel.add(buttonRow1);
 
         panel.add(Box.createVerticalStrut(10));
 
+        // 2번째 버튼 행: 활성화, 비활성화, 뒤로가기
         JPanel buttonRow2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
         buttonRow2.setOpaque(false);
         buttonRow2.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
         activateBtn.setFont(ThemeManager.titleFont(16));
+
         ThemeManager.RoundedButton inactivateBtn = new ThemeManager.RoundedButton("비활성화", new Color(180, 160, 140), Color.WHITE);
         inactivateBtn.setFont(ThemeManager.titleFont(16));
-        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
-        deleteBtn.setFont(ThemeManager.titleFont(16));
+
+        ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로가기", new Color(150, 150, 150), Color.WHITE);
+        backBtn.setFont(ThemeManager.titleFont(16));
+        backBtn.addActionListener(e -> {mainFrame.showScreen("DASHBOARD");});
 
         inactivateBtn.addActionListener(e -> onInactivateClicked());
         activateBtn.addActionListener(e -> onActivateClicked());
-        deleteBtn.addActionListener(e -> onDeleteClicked());
 
         buttonRow2.add(activateBtn);
         buttonRow2.add(inactivateBtn);
-        buttonRow2.add(deleteBtn);
+        buttonRow2.add(backBtn);
         panel.add(buttonRow2);
 
         return panel;
@@ -209,7 +216,6 @@ public class GameRecordListPanel extends JPanel {
         return btn;
     }
 
-    // 💡 static 제거 (인스턴스 메서드)
     private void onMemberSelected(Elder elder) {
         this.selectedElder = elder;
         activeRecordModel.clear();
