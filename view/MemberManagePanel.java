@@ -59,19 +59,19 @@ public class MemberManagePanel extends JPanel {
     public MemberManagePanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
 
-        setLayout(new GridBagLayout()); // 카드를 화면 중앙에 배치
+        setLayout(new BorderLayout()); // 카드를 화면 중앙에 배치
         setBackground(ThemeManager.DARK_BG);
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                 ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
-        card.setLayout(new BorderLayout(50, 0));
-        card.setBorder(BorderFactory.createEmptyBorder(32, 60, 32, 60));
+        card.setLayout(new BorderLayout(20, 20));
+        card.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
 
         card.add(buildListPanel(), BorderLayout.WEST);
         card.add(buildFormPanel(), BorderLayout.CENTER);
 
-        add(card); // 스크롤 없이, 화면 안에 딱 맞도록 사이즈 조정됨
+        add(card, BorderLayout.CENTER); // 스크롤 없이, 화면 안에 딱 맞도록 사이즈 조정됨
         reloadLists();
     }
 
@@ -94,8 +94,8 @@ public class MemberManagePanel extends JPanel {
         });
         JScrollPane activeScroll = new JScrollPane(activeList);
         activeScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        activeScroll.setPreferredSize(new Dimension(400, 260));
-        activeScroll.setMaximumSize(new Dimension(400, 260));
+        activeScroll.setPreferredSize(new Dimension(400, 400));
+        activeScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(activeScroll);
 
         panel.add(Box.createVerticalStrut(20));
@@ -114,8 +114,8 @@ public class MemberManagePanel extends JPanel {
         });
         JScrollPane inactiveScroll = new JScrollPane(inactiveList);
         inactiveScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        inactiveScroll.setPreferredSize(new Dimension(400, 260));
-        inactiveScroll.setMaximumSize(new Dimension(400, 260));
+        inactiveScroll.setPreferredSize(new Dimension(400, 400));
+        inactiveScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(inactiveScroll);
 
         return panel;
@@ -133,22 +133,22 @@ public class MemberManagePanel extends JPanel {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
+        panel.setBorder(BorderFactory.createEmptyBorder(0, 40, 0, 0));
 
-        JLabel title = new JLabel("회원 관리", SwingConstants.CENTER);
+        JLabel title = new JLabel("회원 관리", SwingConstants.LEFT);
         title.setFont(ThemeManager.titleFont(36));
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(title);
         panel.add(Box.createVerticalStrut(20));
 
-        JPanel picRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
+        JPanel picRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         picRow.setOpaque(false);
-        picRow.setAlignmentX(Component.CENTER_ALIGNMENT);
+        picRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel picLabel = new JLabel("사진");
         picLabel.setFont(ThemeManager.titleFont(20));
         picLabel.setForeground(ThemeManager.TEXT_DARK);
-        picLabel.setPreferredSize(new Dimension(100, 36));
+        picLabel.setPreferredSize(new Dimension(100, 34));
 
         profileImageLabel = new JLabel();
         profileImageLabel.setPreferredSize(new Dimension(110, 110));
@@ -278,9 +278,9 @@ public class MemberManagePanel extends JPanel {
 
     // 🌟 텍스트 필드나 패널을 유연하게 담을 수 있도록 JComponent로 변경
     private JPanel formRow(String labelText, JComponent comp) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         row.setOpaque(false);
-        row.setAlignmentX(Component.CENTER_ALIGNMENT);
+        row.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel label = new JLabel(labelText, SwingConstants.RIGHT);
         label.setFont(ThemeManager.titleFont(20));
         label.setForeground(ThemeManager.TEXT_DARK);

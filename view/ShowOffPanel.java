@@ -42,7 +42,7 @@ public class ShowOffPanel extends JPanel {
     }
 
     public ShowOffPanel(MainFrame mainFrame) {
-        setLayout(new GridBagLayout()); // 화면 중앙 배치
+        setLayout(new BorderLayout()); // 화면 중앙 배치
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -56,7 +56,7 @@ public class ShowOffPanel extends JPanel {
         card.add(createLeftPanel(), BorderLayout.WEST);
         card.add(createRightPanel(), BorderLayout.CENTER);
 
-        add(card);
+        add(card, BorderLayout.CENTER);
         reloadMemberList();
     }
 
