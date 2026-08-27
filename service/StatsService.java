@@ -129,4 +129,46 @@ public class StatsService {
     public String buildCategoryGradeLine(int seniorId) {
         return buildCategoryGradeLine(getLatestScores(seniorId));
     }
+    
+    /** 기관 전체 평균을 구하는 메서드*/
+    public List<Integer> getAdminWeeklyAverageByCategory(int adminId, String category) {
+        int gameId = getGameIdByCategory(category); // 카테고리 이름을 game_id(1~6)로 변환!
+        List<Integer> weeklyScores = new ArrayList<>(Arrays.asList(0, 0, 0, 0, 0));
+
+        // 기존에 사용하시던 난이도별 가중치 수식 그대로 적용 (pr. 별칭 추가)
+        String weightSql = "CASE pr.difficulty WHEN 1 THEN pr.converted_score * 0.6 WHEN 2 THEN pr.converted_score * 0.8 ELSE pr.converted_score END";
+        
+        // 완벽하게 연결된 진짜 SQL 쿼리
+        String sql = "SELECT DATEDIFF(NOW(), pr.played_at) DIV 7 AS weeks_ago, " 
+                   + "       AVG(" + weightSql + ") AS avg_val " 
+                   + "FROM play_record pr "
+                   + "JOIN user_senior us ON pr.senior_id = us.senior_id " // 테이블 연결
+                   + "WHERE us.admin_id = ? AND pr.game_id = ? AND pr.is_valid = 1 " // 내 기관 소속, 해당 게임, 무효데이터(0) 제외
+                   + "  AND pr.played_at >= DATE_SUB(NOW(), INTERVAL 35 DAY) " // 최근 35일 치만
+                   + "GROUP BY weeks_ago";
+
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, adminId);
+            pstmt.setInt(2, gameId);
+            
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    int weeksAgo = rs.getInt("weeks_ago");
+                    if (weeksAgo >= 0 && weeksAgo < 5) {
+                        double avg = rs.getDouble("avg_val");
+                        // 평균 점수를 반올림해서 해당 주차(4 - weeksAgo)에 쏙 넣습니다.
+                        weeklyScores.set(4 - weeksAgo, (int) Math.round(avg));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("기관 평균 점수 불러오기 실패: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
+        return weeklyScores;
+    }
+    
 }
