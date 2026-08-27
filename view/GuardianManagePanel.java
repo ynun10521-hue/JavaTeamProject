@@ -75,8 +75,8 @@ public class GuardianManagePanel extends JPanel {
         });
         JScrollPane memberScroll = new JScrollPane(memberList);
         memberScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        memberScroll.setPreferredSize(new Dimension(300, 240));
-        memberScroll.setMaximumSize(new Dimension(300, 240));
+        memberScroll.setPreferredSize(new Dimension(400, 400));
+        memberScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(memberScroll);
 
         panel.add(Box.createVerticalStrut(20));
@@ -93,8 +93,8 @@ public class GuardianManagePanel extends JPanel {
         });
         JScrollPane guardianScroll = new JScrollPane(guardianList);
         guardianScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        guardianScroll.setPreferredSize(new Dimension(300, 240));
-        guardianScroll.setMaximumSize(new Dimension(300, 240));
+        guardianScroll.setPreferredSize(new Dimension(400, 400));
+        guardianScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(guardianScroll);
 
         return panel;
