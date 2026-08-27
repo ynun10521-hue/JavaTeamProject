@@ -100,7 +100,6 @@ public class MainFrame extends JFrame {
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
         PersonalStatsPanel personalstats = new PersonalStatsPanel(this);
         GameRecordListPanel gameRecordListPanel = new GameRecordListPanel(this);
-        AdminAuthPanel adminAuthPanel = new AdminAuthPanel(this);
         
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -119,7 +118,6 @@ public class MainFrame extends JFrame {
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
         registerScreen(pictureIntroPanel, "PICTURE_INTRO");
         registerScreen(personalstats, "PERSONAL_STATS");
-        registerScreen(adminAuthPanel, "ADMIN_AUTH");
         
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);
@@ -441,6 +439,12 @@ public class MainFrame extends JFrame {
 
         registerScreen(detailPanel, "GAME_RECORD_DETAIL");
         showScreen("GAME_RECORD_DETAIL");
+    }
+
+    public void showAdminAuthPanel(String screenId){
+        AdminAuthPanel adminAuthPanel = new AdminAuthPanel(this, screenId);
+        registerScreen(adminAuthPanel, "ADMIN_AUTH");
+        showScreen("ADMIN_AUTH");
     }
 
     public void registerScreen(JPanel panel, String screenId) {

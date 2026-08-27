@@ -97,25 +97,33 @@ public class AuthService {
         }
     }
 
-    // 사이드바에서 관리자 메뉴 진입 시
-    public int authAdmin(String id, String pw) throws LoginException {
+    // 사이드바에서 관리자 메뉴 진입 시 (재인증)
+    public boolean authAdmin(int adminId, String pw) throws LoginException {
         if (pw == null || pw.isBlank()) {
             throw new LoginException("비밀번호를 입력해주세요.");
         }
 
-        String sql = "SELECT admin_id, login_pw FROM user_admin WHERE admin_id = ? AND login_id = ?";
+        String sql = "SELECT login_pw FROM user_admin WHERE admin_id = ?";
+
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(2, id);
+
+            pstmt.setInt(1, adminId);
+
             try (ResultSet rs = pstmt.executeQuery()) {
-                String dbPw = rs.getString("login_pw");
-                if (!pw.equals(dbPw)) {
-                    throw new LoginException("비밀번호가 일치하지 않습니다.");
+                if (rs.next()) {
+                    String dbPw = rs.getString("login_pw");
+
+                    if (!pw.equals(dbPw)) {
+                        throw new LoginException("비밀번호가 일치하지 않습니다.");
+                    }
+                    return true;
+                } else {
+                    throw new LoginException("존재하지 않는 관리자 정보입니다.");
                 }
-                return rs.getInt("admin_id");
             }
         } catch (SQLException e) {
-            throw new LoginException("DB 연결에 실패했습니다: " + e.getMessage());
+            throw new LoginException("DB 연결 및 조회에 실패했습니다: " + e.getMessage());
         }
     }
 }
