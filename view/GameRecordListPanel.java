@@ -78,8 +78,8 @@ public class GameRecordListPanel extends JPanel {
             }
         });
         JScrollPane activeScroll = new JScrollPane(activeList);
-        activeScroll.setPreferredSize(new Dimension(300, 220));
-        activeScroll.setMaximumSize(new Dimension(300, 220));
+        activeScroll.setPreferredSize(new Dimension(400, 400));
+        activeScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(activeScroll);
 
         panel.add(Box.createVerticalStrut(15));
@@ -95,8 +95,8 @@ public class GameRecordListPanel extends JPanel {
             }
         });
         JScrollPane inactiveScroll = new JScrollPane(inactiveList);
-        inactiveScroll.setPreferredSize(new Dimension(300, 220));
-        inactiveScroll.setMaximumSize(new Dimension(300, 220));
+        inactiveScroll.setPreferredSize(new Dimension(400, 400));
+        inactiveScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(inactiveScroll);
 
         return panel;
@@ -126,7 +126,7 @@ public class GameRecordListPanel extends JPanel {
         activeRecordLabel.setFont(ThemeManager.titleFont(14));
         activeRecordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(activeRecordLabel);
-        panel.add(Box.createVerticalStrut(4));
+        panel.add(Box.createVerticalStrut(10));
 
         activeRecordList.setFont(ThemeManager.bodyFont(16));
         activeRecordList.addListSelectionListener(e -> {
@@ -137,8 +137,8 @@ public class GameRecordListPanel extends JPanel {
         });
         JScrollPane activeRecordScroll = new JScrollPane(activeRecordList);
         activeRecordScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        activeRecordScroll.setPreferredSize(new Dimension(350, 140));
-        activeRecordScroll.setMaximumSize(new Dimension(350, 140));
+        activeRecordScroll.setPreferredSize(new Dimension(350, 300));
+        activeRecordScroll.setMaximumSize(new Dimension(350, 300));
         panel.add(activeRecordScroll);
 
         panel.add(Box.createVerticalStrut(10));
@@ -147,7 +147,7 @@ public class GameRecordListPanel extends JPanel {
         inactiveRecordLabel.setFont(ThemeManager.titleFont(14));
         inactiveRecordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(inactiveRecordLabel);
-        panel.add(Box.createVerticalStrut(4));
+        panel.add(Box.createVerticalStrut(10));
 
         inactiveRecordList.setFont(ThemeManager.bodyFont(16));
         inactiveRecordList.addListSelectionListener(e -> {
@@ -158,11 +158,11 @@ public class GameRecordListPanel extends JPanel {
         });
         JScrollPane inactiveRecordScroll = new JScrollPane(inactiveRecordList);
         inactiveRecordScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        inactiveRecordScroll.setPreferredSize(new Dimension(350, 140));
-        inactiveRecordScroll.setMaximumSize(new Dimension(350, 140));
+        inactiveRecordScroll.setPreferredSize(new Dimension(350, 300));
+        inactiveRecordScroll.setMaximumSize(new Dimension(350, 300));
         panel.add(inactiveRecordScroll);
 
-        panel.add(Box.createVerticalStrut(20));
+        panel.add(Box.createVerticalStrut(10));
 
         JPanel buttonRow1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
         buttonRow1.setOpaque(false);
