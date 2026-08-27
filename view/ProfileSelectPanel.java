@@ -216,6 +216,7 @@ public class ProfileSelectPanel extends JPanel {
 
     public void onProfileCardClicked(Elder m) {
         SessionContext.getInstance().setCurrentMember(m);
+        mainFrame.setSelectedElder(m);
         mainFrame.showScreen("GAME_SELECT");
     }
 
