@@ -46,7 +46,7 @@ public class GameRecordListPanel extends JPanel {
         this.mainFrame = mainFrame;
         instance = this;
 
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -58,7 +58,7 @@ public class GameRecordListPanel extends JPanel {
         card.add(buildMemberListPanel(), BorderLayout.WEST);
         card.add(buildRightPanel(), BorderLayout.CENTER);
 
-        add(card);
+        add(card, BorderLayout.CENTER);
         reloadMemberLists();
     }
 
@@ -168,15 +168,14 @@ public class GameRecordListPanel extends JPanel {
         buttonRow1.setOpaque(false);
         buttonRow1.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        ThemeManager.RoundedButton backBtn = greenButton("돌아가기");
         ThemeManager.RoundedButton detailBtn = greenButton("자세히 보기");
-        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
-        activateBtn.setFont(ThemeManager.titleFont(16));
 
+        backBtn.addActionListener(e -> {mainFrame.showScreen("DASHBOARD");});
         detailBtn.addActionListener(e -> onDetailClicked());
-        activateBtn.addActionListener(e -> onActivateClicked());
 
+        buttonRow1.add(backBtn);
         buttonRow1.add(detailBtn);
-        buttonRow1.add(activateBtn);
         panel.add(buttonRow1);
 
         panel.add(Box.createVerticalStrut(10));
@@ -185,14 +184,18 @@ public class GameRecordListPanel extends JPanel {
         buttonRow2.setOpaque(false);
         buttonRow2.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
+        activateBtn.setFont(ThemeManager.titleFont(16));
         ThemeManager.RoundedButton inactivateBtn = new ThemeManager.RoundedButton("비활성화", new Color(180, 160, 140), Color.WHITE);
         inactivateBtn.setFont(ThemeManager.titleFont(16));
         ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
         deleteBtn.setFont(ThemeManager.titleFont(16));
 
         inactivateBtn.addActionListener(e -> onInactivateClicked());
+        activateBtn.addActionListener(e -> onActivateClicked());
         deleteBtn.addActionListener(e -> onDeleteClicked());
 
+        buttonRow2.add(activateBtn);
         buttonRow2.add(inactivateBtn);
         buttonRow2.add(deleteBtn);
         panel.add(buttonRow2);

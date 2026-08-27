@@ -42,7 +42,7 @@ public class GuardianManagePanel extends JPanel {
     public GuardianManagePanel(MainFrame mainFrame) {
         this.mainFrame = mainFrame;
 
-        setLayout(new GridBagLayout()); // 카드를 화면 중앙에 배치하기 위해 GridBagLayout 사용
+        setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -54,7 +54,7 @@ public class GuardianManagePanel extends JPanel {
         card.add(buildListPanel(), BorderLayout.WEST);
         card.add(buildFormPanel(), BorderLayout.CENTER);
 
-        add(card); // GridBagLayout 기본 제약조건 = 중앙 정렬
+        add(card, BorderLayout.CENTER);
         reloadMemberList();
     }
 
