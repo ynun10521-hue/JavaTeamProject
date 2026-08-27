@@ -112,6 +112,12 @@ public class AdminSignupPanel extends JDialog {
 		card.add(pwField);
 		card.add(Box.createVerticalStrut(15));
 
+        // 5. 시설번호
+        card.add(createLabel("근무 기관명"));
+        card.add(Box.createVerticalStrut(8));
+        card.add(facilityField);
+        card.add(Box.createVerticalStrut(35));
+
 		// 실시간 타이핑 감지 리스너
 		pwField.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
