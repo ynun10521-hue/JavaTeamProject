@@ -13,9 +13,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * S-00 프로필 선택 화면 (반응형 무한 스크롤 적용)
- */
+//S-00 프로필 선택 화면 (반응형 무한 스크롤 적용)
 public class ProfileSelectPanel extends JPanel {
 
     private final MainFrame mainFrame;
@@ -55,7 +53,6 @@ public class ProfileSelectPanel extends JPanel {
 
         innerPanel.add(buildTopArea(), BorderLayout.NORTH);
 
-        // 반응형 마법 적용 (ScrollableWrapper 사용)
         ScrollableWrapper gridWrapper = new ScrollableWrapper();
 
         cardGrid.setOpaque(false);
@@ -86,7 +83,8 @@ public class ProfileSelectPanel extends JPanel {
         top.setOpaque(false);
 
         int searchW = 480, searchH = 46;
-        RoundedBackground searchBg = new RoundedBackground(Color.WHITE, BORDER_GRAY, 24);
+        // ThemeManager.RoundedPanel 재사용 (중복 클래스 제거)
+        ThemeManager.RoundedPanel searchBg = new ThemeManager.RoundedPanel(Color.WHITE, BORDER_GRAY, 2, 24);
         searchBg.setBounds(0, 0, searchW, searchH);
 
         searchField.setFont(new Font("맑은 고딕", Font.PLAIN, 18));
@@ -94,23 +92,19 @@ public class ProfileSelectPanel extends JPanel {
         searchField.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
         searchField.setBounds(0, 0, searchW, searchH);
 
-        searchField.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { onSearchTextChanged(); }
-            public void removeUpdate(DocumentEvent e) { onSearchTextChanged(); }
-            public void changedUpdate(DocumentEvent e) { onSearchTextChanged(); }
-        });
-
         JLabel placeholderHint = new JLabel("이름 또는 별명 검색");
         placeholderHint.setForeground(new Color(0x99, 0x99, 0x99));
         placeholderHint.setFont(new Font("맑은 고딕", Font.PLAIN, 18));
         placeholderHint.setBounds(20, 0, searchW - 40, searchH);
 
+        // 검색어 변경 시 할 일(재검색 + 힌트 표시/숨김)을 리스너 하나로 합침
         searchField.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { updateHint(); }
-            public void removeUpdate(DocumentEvent e) { updateHint(); }
-            public void changedUpdate(DocumentEvent e) { updateHint(); }
-            private void updateHint() {
+            public void insertUpdate(DocumentEvent e) { onChanged(); }
+            public void removeUpdate(DocumentEvent e) { onChanged(); }
+            public void changedUpdate(DocumentEvent e) { onChanged(); }
+            private void onChanged() {
                 placeholderHint.setVisible(searchField.getText().isEmpty());
+                onSearchTextChanged();
             }
         });
 
@@ -275,7 +269,7 @@ public class ProfileSelectPanel extends JPanel {
         return null;
     }
 
-    // 반응형 폭을 만들어주는 핵심 클래스 (JScrollPane 안에서 가로 길이를 창에 억지로 맞춤)
+    // 반응형 폭
     private static class ScrollableWrapper extends JPanel implements Scrollable {
         ScrollableWrapper() {
             setOpaque(false);
@@ -290,32 +284,7 @@ public class ProfileSelectPanel extends JPanel {
         @Override public boolean getScrollableTracksViewportHeight() { return false; }
     }
 
-    private static class RoundedBackground extends JPanel {
-        private final Color bg;
-        private final Color borderColor;
-        private final int arc;
-
-        RoundedBackground(Color bg, Color borderColor, int arc) {
-            this.bg = bg;
-            this.borderColor = borderColor;
-            this.arc = arc;
-            setOpaque(false);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth(), h = getHeight();
-            g2.setColor(bg);
-            g2.fillRoundRect(0, 0, w, h, arc, arc);
-            g2.setColor(borderColor);
-            g2.setStroke(new BasicStroke(1.5f));
-            g2.drawRoundRect(0, 0, w - 1, h - 1, arc, arc);
-            g2.dispose();
-        }
-    }
-
+    // 검색/초성 버튼용
     private static class RoundedButton extends JButton {
         private final Color bg;
         private final Color borderColor;
@@ -330,6 +299,7 @@ public class ProfileSelectPanel extends JPanel {
             setContentAreaFilled(false);
             setFocusPainted(false);
             setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
         }
 
         @Override
@@ -337,7 +307,7 @@ public class ProfileSelectPanel extends JPanel {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             int w = getWidth(), h = getHeight();
-            g2.setColor(bg);
+            g2.setColor((isEnabled() && getModel().isRollover()) ? bg.darker() : bg);
             g2.fillRoundRect(0, 0, w, h, arc, arc);
             g2.setColor(borderColor);
             g2.setStroke(new BasicStroke(1.5f));
@@ -358,6 +328,7 @@ public class ProfileSelectPanel extends JPanel {
             setFocusPainted(false);
             setBorder(BorderFactory.createEmptyBorder());
             setOpaque(false);
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
         }
 
         @Override
@@ -389,6 +360,11 @@ public class ProfileSelectPanel extends JPanel {
                 g2.drawImage(photo, 0, 0, w, h, this);
             } else {
                 g2.setColor(PLACEHOLDER_GRAY);
+                g2.fillRect(0, 0, w, h);
+            }
+
+            if (getModel().isRollover()) {
+                g2.setColor(new Color(0, 0, 0, 70));
                 g2.fillRect(0, 0, w, h);
             }
 

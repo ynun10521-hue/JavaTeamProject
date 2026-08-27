@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * S-04 보호자 등록 화면
  * - 왼쪽: 회원(어르신) 목록 + 선택한 회원의 보호자 목록
- * - 오른쪽: 보호자 등록/수정 폼 (이름, 전화번호=로그인아이디, 비밀번호 — 프로필 사진 없음)
+ * - 오른쪽: 보호자 등록/수정 폼
  */
 public class GuardianManagePanel extends JPanel {
 
@@ -194,7 +194,7 @@ public class GuardianManagePanel extends JPanel {
         pwField.setEditable(editable);
     }
 
-    /** 회원을 고르면 그 회원의 보호자 목록을 불러온다 */
+    // 회원을 고르면 그 회원의 보호자 목록을 불러온다
     private void onMemberSelected(Elder elder) {
         selectedElder = elder;
         selectedGuardian = null;
@@ -212,7 +212,7 @@ public class GuardianManagePanel extends JPanel {
         }
     }
 
-    /** 보호자 목록에서 하나를 고르면 폼에 채워준다 (읽기 전용, 비밀번호는 보안상 표시하지 않음) */
+    // 보호자 목록에서 하나를 고르면 폼에 채워준다 (읽기 전용, 비밀번호는 보안상 표시하지 않음)
     private void onGuardianSelected(Guardian guardian) {
         selectedGuardian = guardian;
         nameField.setText(guardian.getName());
@@ -252,7 +252,7 @@ public class GuardianManagePanel extends JPanel {
         } else {
             selectedGuardian.setName(name);
             selectedGuardian.setLoginId(phone);
-            // 비밀번호 칸을 비워두면 기존 비밀번호를 그대로 유지 (selectedGuardian.loginPw는 DB에서 불러온 값 그대로)
+            // 비밀번호 칸을 비워두면 기존 비밀번호를 그대로 유지
             if (!pw.isEmpty()) {
                 selectedGuardian.setLoginPw(pw);
             }
@@ -316,7 +316,7 @@ public class GuardianManagePanel extends JPanel {
         for (Guardian g : guardians) guardianModel.addElement(g);
     }
 
-    /** 모서리가 둥근 입력창 (이름/전화번호용) */
+    // 모서리가 둥근 입력창 (이름/전화번호용)
     private static class RoundedTextField extends JTextField {
         private static final int ARC = 18;
 
@@ -346,7 +346,7 @@ public class GuardianManagePanel extends JPanel {
         }
     }
 
-    /** 모서리가 둥근 비밀번호 입력창 */
+    // 모서리가 둥근 비밀번호 입력창
     private static class RoundedPasswordField extends JPasswordField {
         private static final int ARC = 18;
 

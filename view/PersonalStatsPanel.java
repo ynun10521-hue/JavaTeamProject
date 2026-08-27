@@ -25,7 +25,7 @@ public class PersonalStatsPanel extends JPanel {
 	private JLabel[] scoreLabels = new JLabel[6];
 	private JLabel[] statusLabels = new JLabel[6];
 
-	// 🌟 외부에서 조종할 컴포넌트들
+	// 외부에서 조종할 컴포넌트들
 	private RadarChartPanel radarChartPanel;
 	private LineChartPanel lineChartPanel;
 	private JComboBox<String> periodComboBox; // 기간 선택 콤보박스
@@ -34,7 +34,7 @@ public class PersonalStatsPanel extends JPanel {
 	public PersonalStatsPanel(MainFrame mainFrame) {
 		this.mainFrame = mainFrame;
 
-		// 🌟 바깥 배경 + 둥근 크림색 카드로 감싸기 (다른 화면들과 동일한 구조)
+		// 바깥 배경 + 둥근 크림색 카드로 감싸기 (다른 화면들과 동일한 구조)
 		setLayout(new BorderLayout());
 		setBackground(ThemeManager.DARK_BG);
 		setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -46,9 +46,7 @@ public class PersonalStatsPanel extends JPanel {
 
 		add(card, BorderLayout.CENTER);
 
-		// =========================================================
 		// 1. 상단 헤더: 이름 표시 및 기간 콤보박스
-		// =========================================================
 		JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 		headerPanel.setOpaque(false);
 
@@ -80,7 +78,7 @@ public class PersonalStatsPanel extends JPanel {
 			});
 			headerPanel.add(seniorComboBox);
 
-			// 🌟 기간 콤보박스
+			// 기간 콤보박스
 			String[] periods = {"1주 전과 비교", "2주 전과 비교", "3주 전과 비교", "1달 전과 비교 (기본)"};
 			periodComboBox = new JComboBox<>(periods);
 			periodComboBox.setSelectedIndex(3);
@@ -107,9 +105,7 @@ public class PersonalStatsPanel extends JPanel {
 		}
 		card.add(headerPanel, BorderLayout.NORTH);
 
-		// =========================================================
 		// 2. 메인 콘텐츠 (좌측: 꺾은선 그래프 / 우측: 레이더 차트 및 표)
-		// =========================================================
 		JPanel contentPanel = new JPanel(new GridLayout(1, 2, 30, 0));
 		contentPanel.setOpaque(false);
 
@@ -131,7 +127,7 @@ public class PersonalStatsPanel extends JPanel {
 
 			btn.addActionListener(e -> {
 				currentCategory = tab;
-				refreshLineChart(); // 🌟 탭을 누르면 현재 선택된 기간에 맞게 꺾은선 갱신!
+				refreshLineChart(); // 탭을 누르면 현재 선택된 기간에 맞게 꺾은선 갱신
 			});
 			tabPanel.add(btn);
 		}
@@ -181,15 +177,13 @@ public class PersonalStatsPanel extends JPanel {
 		contentPanel.add(rightPanel);
 		card.add(contentPanel, BorderLayout.CENTER);
 
-		// =========================================================
 		// 3. 하단 버튼
-		// =========================================================
 		JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
 		bottomPanel.setOpaque(false);
 		bottomPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
 		StyledButton exportBtn = new StyledButton("내보내기", new Color(46, 117, 89));
-		StyledButton backBtn = new StyledButton("돌아가기", new Color(100, 100, 100));
+		StyledButton backBtn = new StyledButton("뒤로가기", new Color(100, 100, 100));
 
 		exportBtn.addActionListener(e -> {
 			String targetName = isAdmin ? seniorComboBox.getSelectedItem().toString() : "박성연 님";
@@ -218,14 +212,14 @@ public class PersonalStatsPanel extends JPanel {
 		});
 
 		backBtn.addActionListener(e -> {
-			mainFrame.showScreen("DASHBOARD"); // 화면 이름 확인!
+			mainFrame.showScreen("DASHBOARD"); // 화면 이름 확인
 		});
 
 		bottomPanel.add(exportBtn);
 		bottomPanel.add(backBtn);
 		card.add(bottomPanel, BorderLayout.SOUTH);
 
-		// 🌟 [추가] 처음 켰을 때 텅 비는 현상 방지!
+		// 처음 켰을 때 텅 비는 현상 방지
 		if (isAdmin && seniorComboBox.getItemCount() > 0) {
 			SeniorComboItem firstItem = (SeniorComboItem) seniorComboBox.getItemAt(0);
 			currentSeniorId = firstItem.id;
@@ -237,9 +231,9 @@ public class PersonalStatsPanel extends JPanel {
 		return true;
 	}
 
-	// 🌟 꺾은선 그래프만 기간에 맞춰서 잘라주는 전용 메서드!
+	// 꺾은선 그래프만 기간에 맞춰서 잘라주는 전용 메서드
 	private void refreshLineChart() {
-		// 🌟 statsService의 검증된 매핑/쿼리 사용 (game_master 기준으로 정정된 매핑)
+		// statsService의 검증된 매핑/쿼리 사용 (game_master 기준으로 정정된 매핑)
 		List<Integer> weekly = statsService.getWeeklyScoresByCategory(currentSeniorId, currentCategory);
 
 		int periodIdx = (periodComboBox != null) ? periodComboBox.getSelectedIndex() : 3;
@@ -538,7 +532,7 @@ public class PersonalStatsPanel extends JPanel {
 		String cleanPastLabel = rawSelected.split("과")[0].trim();
 
 		for (String category : categories) {
-			// 🌟 statsService의 검증된 매핑/쿼리 사용
+			// statsService의 검증된 매핑/쿼리 사용
 			List<Integer> weekly = statsService.getWeeklyScoresByCategory(seniorId, category);
 
 			int past = weekly.get(targetPastIndex);

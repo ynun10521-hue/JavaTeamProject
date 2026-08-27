@@ -9,6 +9,7 @@ import static game.focus.FocusUiComponents.*;
 public class FocusDifficultyPanel extends JPanel {
 
     public FocusDifficultyPanel(FocusPanel controller) {
+        // 바깥 배경 + 크림색 카드
         setLayout(new BorderLayout());
         setBackground(COLOR_OUTER_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -83,6 +84,14 @@ public class FocusDifficultyPanel extends JPanel {
         wrapperBtn.setBorder(BorderFactory.createEmptyBorder());
         wrapperBtn.setContentAreaFilled(false);
         wrapperBtn.setOpaque(false);
+        wrapperBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // 마우스 올렸을 때 카드 배경색을 직접 어둡게 바꿔줌
+        wrapperBtn.getModel().addChangeListener(e -> {
+            boolean hover = wrapperBtn.getModel().isRollover();
+            card.setBg(hover ? d.color.darker() : d.color);
+        });
+
         wrapperBtn.addActionListener(e -> controller.initGame(d));
         return wrapperBtn;
     }
