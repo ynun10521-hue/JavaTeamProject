@@ -467,16 +467,13 @@ public class ProfileSelectPanel extends JPanel {
     public void addNotify() {
         super.addNotify();
 
-        // 1. 화면이 열릴 때(또는 다시 보일 때) 세션에서 최신 관리자 ID를 확실하게 다시 가져옴
         this.adminId = currentAdminId();
 
         System.out.println("👉 [DEBUG] ProfileSelectPanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
 
-        // 2. 만약 유효한 관리자 ID(3 등)가 들어있다면 무조건 카드를 새로고침!
         if (this.adminId != -1) {
             reloadCards(memberService.getActiveMembers(adminId));
         } else {
-            // 로그인이 안 되어 있는 경우에만 경고 및 튕겨내기
             JOptionPane.showMessageDialog(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
             mainFrame.showScreen("ADMIN_LOGIN");
         }

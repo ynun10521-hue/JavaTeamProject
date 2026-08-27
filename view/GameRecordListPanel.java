@@ -32,6 +32,7 @@ public class GameRecordListPanel extends JPanel {
     private GameRecordItem selectedRecordItem;
     private static GameRecordListPanel instance;
 
+    //커밋용 주석
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
         if (id == null) {

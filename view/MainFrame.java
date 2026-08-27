@@ -65,6 +65,8 @@ public class MainFrame extends JFrame {
     Color dfRed = new Color(234, 176, 176);
     Color lineGray = new Color(219, 219, 219);
 
+    //커밋용 주석
+
     public MainFrame() {
         setTitle("인지마루 v1.0");
 

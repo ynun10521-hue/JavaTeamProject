@@ -593,12 +593,10 @@ public class MemberManagePanel extends JPanel {
     public void addNotify() {
         super.addNotify();
 
-        // 1. 최신 관리자 ID를 지역 변수로 가져옴
         int currentId = currentAdminId();
 
         System.out.println("👉 [DEBUG] MemberManagePanel addNotify() 실행 - 현재 적용된 adminId: " + currentId);
 
-        // 2. 유효한 관리자 ID가 들어있다면 리스트 새로고침
         if (currentId != -1) {
             reloadLists();
         } else {
