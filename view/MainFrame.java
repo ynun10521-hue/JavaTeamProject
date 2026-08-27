@@ -48,7 +48,7 @@ public class MainFrame extends JFrame {
     private JLabel gameSidebarElderInfoLabel;
 
     private static final int SIDEBAR_WIDTH = 180;
-    private static final int SIDEBAR_HEIGHT = 480; // 프로필 영역 확보를 위해 높이 약간 조정
+    private static final int SIDEBAR_HEIGHT = 520; // 메인메뉴 버튼 추가로 높이 확장
     private static final int TOPBAR_Y = 5;
     private static final int BTN_RIGHT_MARGIN = 75;
     private static final java.util.Set<String> SCREENS_WITHOUT_SIDEBAR = java.util.Set.of("ADMIN_LOGIN");
@@ -184,7 +184,6 @@ public class MainFrame extends JFrame {
         if (selectedElder == null) {
             infoText = "<html><div style='text-align:center;'><span style='color:#888888;'>미선택 회원</span></div></html>";
         } else {
-            // Elder 객체의 대표 정보를 표시 (필드명은 실제 Elder 모델에 맞추어 조정 가능)
             String name = selectedElder.getName() != null ? selectedElder.getName() : "회원";
             infoText = "<html><div style='text-align:center;'>"
                     + "👤 <b>" + name + "</b> 님<br>"
@@ -255,8 +254,8 @@ public class MainFrame extends JFrame {
         sidebar.add(profileBox);
         sidebar.add(Box.createVerticalStrut(15));
 
-        String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", "GAME_RECORD", "PERSONAL_STATS", "SHOW_OFF"};
+        String[] titles = {"메인메뉴", "프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
+        String[] screenIds = {"DASHBOARD", "PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", "GAME_RECORD", "PERSONAL_STATS", "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
@@ -283,6 +282,7 @@ public class MainFrame extends JFrame {
                 closeSidebar();
             });
 
+            /*
             btn.addActionListener(e -> {
                 if (screenId != null && screenId != "PROFILE_SELECT") {
                     showAdminAuthPanel(screenId);
@@ -291,7 +291,7 @@ public class MainFrame extends JFrame {
                 }
                 closeSidebar();
             });
-
+             */
 
             sidebar.add(btn);
             sidebar.add(Box.createVerticalStrut(8));
@@ -327,6 +327,10 @@ public class MainFrame extends JFrame {
 
         sidebar.add(profileBox);
         sidebar.add(Box.createVerticalStrut(15));
+
+        // 메인메뉴 버튼
+        sidebar.add(createSidebarButton("메인메뉴", "DASHBOARD"));
+        sidebar.add(Box.createVerticalStrut(10));
 
         sidebar.add(createSidebarButton("프로필 선택", "PROFILE_SELECT"));
         sidebar.add(Box.createVerticalStrut(10));

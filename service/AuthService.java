@@ -103,6 +103,23 @@ public class AuthService {
             pstmt.executeUpdate(); 
         }
     }
+    
+    public boolean checkFacilityDuplicate(String facilityName) {
+        String sql = "SELECT COUNT(*) FROM user_admin WHERE facility_name = ?"; 
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, facilityName);
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) == 0; // 0이면 중복 없음(true), 1 이상이면 이미 존재함(false)
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("기관명 중복확인 실패: " + e.getMessage());
+        }
+        return false;
+    }
 
     // 사이드바에서 관리자 메뉴 진입 시 (재인증)
     public boolean authAdmin(int adminId, String pw) throws LoginException {
