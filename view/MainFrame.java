@@ -117,7 +117,7 @@ public class MainFrame extends JFrame {
         registerScreen(focusPanel.getPanel(), "FOCUS_GAME");
         registerScreen(pictureIntroPanel, "PICTURE_INTRO");
         registerScreen(personalstats, "PERSONAL_STATS");
-
+        
         rootLayers = new JLayeredPane();
         rootLayers.setLayout(null);
 
