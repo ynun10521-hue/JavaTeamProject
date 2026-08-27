@@ -49,7 +49,7 @@ public class ProfileSelectPanel extends JPanel {
         ThemeManager.RoundedPanel innerPanel =
                 new ThemeManager.RoundedPanel(mainFrame.creamBg, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
         innerPanel.setLayout(new BorderLayout(0, 24));
-        innerPanel.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(20, 30, 30, 30));
 
         innerPanel.add(buildTopArea(), BorderLayout.NORTH);
 
@@ -82,8 +82,21 @@ public class ProfileSelectPanel extends JPanel {
         top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
         top.setOpaque(false);
 
-        int searchW = 480, searchH = 46;
-        // ThemeManager.RoundedPanel 재사용 (중복 클래스 제거)
+        JPanel topBar = new JPanel(new BorderLayout());
+        topBar.setOpaque(false);
+
+        // 뒤로가기 버튼 (왼쪽 상단 배치)
+        ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로가기", new Color(150, 150, 150), Color.WHITE);
+        backBtn.setFont(new Font("맑은 고딕", Font.BOLD, 15));
+        backBtn.setPreferredSize(new Dimension(150, 42));
+        backBtn.addActionListener(e -> mainFrame.showScreen("DASHBOARD")); // 뒤로 갈 화면 ID 지정
+
+        JPanel leftWrap = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        leftWrap.setOpaque(false);
+        leftWrap.add(backBtn);
+
+        // 검색창 구성
+        int searchW = 440, searchH = 46;
         ThemeManager.RoundedPanel searchBg = new ThemeManager.RoundedPanel(Color.WHITE, BORDER_GRAY, 2, 24);
         searchBg.setBounds(0, 0, searchW, searchH);
 
@@ -97,7 +110,6 @@ public class ProfileSelectPanel extends JPanel {
         placeholderHint.setFont(new Font("맑은 고딕", Font.PLAIN, 18));
         placeholderHint.setBounds(20, 0, searchW - 40, searchH);
 
-        // 검색어 변경 시 할 일(재검색 + 힌트 표시/숨김)을 리스너 하나로 합침
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { onChanged(); }
             public void removeUpdate(DocumentEvent e) { onChanged(); }
@@ -130,23 +142,31 @@ public class ProfileSelectPanel extends JPanel {
         searchWrap.setOpaque(false);
         searchWrap.add(searchLayered);
         searchWrap.add(backspaceBtn);
-        searchWrap.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JPanel chosungRow1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
+        // 대칭 조절용 우측 더미 패널 (검색창이 가운데 오도록 정렬)
+        JPanel rightDummy = new JPanel();
+        rightDummy.setOpaque(false);
+        rightDummy.setPreferredSize(new Dimension(150, 42));
+
+        topBar.add(leftWrap, BorderLayout.WEST);
+        topBar.add(searchWrap, BorderLayout.CENTER);
+        topBar.add(rightDummy, BorderLayout.EAST);
+
+        // 2. 초성 자음 버튼 패널들
+        JPanel chosungRow1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
         chosungRow1.setOpaque(false);
         for (String c : CHOSUNG_ROW1) {
             chosungRow1.add(chosungButton(c));
         }
 
-        JPanel chosungRow2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 8));
+        JPanel chosungRow2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
         chosungRow2.setOpaque(false);
         for (String c : CHOSUNG_ROW2) {
             chosungRow2.add(chosungButton(c));
         }
 
-        top.add(Box.createVerticalStrut(10));
-        top.add(searchWrap);
-        top.add(Box.createVerticalStrut(20));
+        top.add(topBar);
+        top.add(Box.createVerticalStrut(15));
         top.add(chosungRow1);
         top.add(chosungRow2);
         return top;
@@ -155,7 +175,7 @@ public class ProfileSelectPanel extends JPanel {
     private RoundedButton chosungButton(String label) {
         RoundedButton btn = new RoundedButton(label, Color.WHITE, new Color(0x2b, 0x2b, 0x28), BORDER_GRAY, 14);
         btn.setFont(new Font("맑은 고딕", Font.BOLD, 18));
-        btn.setPreferredSize(new Dimension(64, 56));
+        btn.setPreferredSize(new Dimension(64, 52));
         if (label.equals("전체")) {
             btn.addActionListener(e -> searchField.setText(""));
         } else {
@@ -216,6 +236,7 @@ public class ProfileSelectPanel extends JPanel {
 
     public void onProfileCardClicked(Elder m) {
         SessionContext.getInstance().setCurrentMember(m);
+        mainFrame.setSelectedElder(m);
         mainFrame.showScreen("GAME_SELECT");
     }
 
@@ -279,7 +300,6 @@ public class ProfileSelectPanel extends JPanel {
         @Override public int getScrollableUnitIncrement(Rectangle r, int o, int d) { return 20; }
         @Override public int getScrollableBlockIncrement(Rectangle r, int o, int d) { return 100; }
 
-        // 가로 폭은 항상 부모 창을 따라가게 만듦
         @Override public boolean getScrollableTracksViewportWidth() { return true; }
         @Override public boolean getScrollableTracksViewportHeight() { return false; }
     }
@@ -333,16 +353,14 @@ public class ProfileSelectPanel extends JPanel {
 
         @Override
         public Dimension getPreferredSize() {
-            // 카드의 가로 폭에 맞춰 세로 높이가 실시간(4:3 비율)으로 변하는 마법의 반응형 코드!
             Container parent = getParent();
             if (parent != null && parent.getWidth() > 0) {
-                // 부모 창의 가로 폭에서 카드 사이 여백(20px * 3개)을 빼고 4칸으로 나눈 실제 카드 폭
                 int cardWidth = (parent.getWidth() - (20 * 3)) / 4;
-                int cardHeight = (int) (cardWidth * 0.75); // 세로 높이를 가로 폭의 75%로 자동 조절
+                int cardHeight = (int) (cardWidth * 0.75);
 
                 return new Dimension(cardWidth, cardHeight);
             }
-            return new Dimension(210, 150); // 창이 완전히 뜨기 전 최초 기본값
+            return new Dimension(210, 150);
         }
 
         @Override
