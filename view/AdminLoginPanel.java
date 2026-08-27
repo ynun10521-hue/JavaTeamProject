@@ -55,10 +55,10 @@ public class AdminLoginPanel extends JPanel {
         okButton.setFont(ThemeManager.titleFont(26));
         ThemeManager.Responsive.registerFont(okButton);
         
-        ThemeManager.RoundedButton sighupButton = new ThemeManager.RoundedButton(
+        ThemeManager.RoundedButton signupButton = new ThemeManager.RoundedButton(
                 "회원가입", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
-        sighupButton.setFont(ThemeManager.titleFont(26));
-        ThemeManager.Responsive.registerFont(sighupButton);
+        signupButton.setFont(ThemeManager.titleFont(26));
+        ThemeManager.Responsive.registerFont(signupButton);
         
         JPanel buttonWrap = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonWrap.setOpaque(false);
@@ -71,12 +71,12 @@ public class AdminLoginPanel extends JPanel {
 
         // 4. 하나의 패널에 두 버튼을 모두 추가
         buttonWrap.add(okButton);
-        buttonWrap.add(sighupButton);
+        buttonWrap.add(signupButton);
 
         // 5. 최종적으로 card에 패널 추가
         card.add(buttonWrap);
         
-        // 🌟 로그인 처리 동작 분리
+        // 로그인 처리 동작 분리
         Runnable performLogin = () -> {
             String id = idField.getText().trim();
             String pw = new String(pwField.getPassword()).trim();
@@ -98,7 +98,7 @@ public class AdminLoginPanel extends JPanel {
         
         
         okButton.addActionListener(e -> performLogin.run());
-        sighupButton.addActionListener(e -> LoginSighup.run());
+        signupButton.addActionListener(e -> LoginSighup.run());
         
         
         // 엔터키 키 리스너 등록
