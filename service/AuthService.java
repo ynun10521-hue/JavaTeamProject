@@ -96,4 +96,26 @@ public class AuthService {
             pstmt.executeUpdate(); 
         }
     }
+
+    // 사이드바에서 관리자 메뉴 진입 시
+    public int authAdmin(String id, String pw) throws LoginException {
+        if (pw == null || pw.isBlank()) {
+            throw new LoginException("비밀번호를 입력해주세요.");
+        }
+
+        String sql = "SELECT admin_id, login_pw FROM user_admin WHERE admin_id = ? AND login_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(2, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                String dbPw = rs.getString("login_pw");
+                if (!pw.equals(dbPw)) {
+                    throw new LoginException("비밀번호가 일치하지 않습니다.");
+                }
+                return rs.getInt("admin_id");
+            }
+        } catch (SQLException e) {
+            throw new LoginException("DB 연결에 실패했습니다: " + e.getMessage());
+        }
+    }
 }
