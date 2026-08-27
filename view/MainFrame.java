@@ -259,8 +259,8 @@ public class MainFrame extends JFrame {
         sidebar.add(profileBox);
         sidebar.add(Box.createVerticalStrut(15));
 
-        String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기", "임시"};
-        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", "GAME_RECORD", "PERSONAL_STATS", "SHOW_OFF", "ADMIN_AUTH"};
+        String[] titles = {"프로필 선택", "회원등록", "보호자 등록", "기록관리", "통계관리", "자랑하기"};
+        String[] screenIds = {"PROFILE_SELECT", "MEMBER_MANAGE", "GUARDIAN_MANAGE", "GAME_RECORD", "PERSONAL_STATS", "SHOW_OFF"};
 
         for (int i = 0; i < titles.length; i++) {
             String label = titles[i];
@@ -281,11 +281,22 @@ public class MainFrame extends JFrame {
             btn.add(btnLabel, BorderLayout.CENTER);
 
             btn.addActionListener(e -> {
-                if (screenId != null) {
+                if (screenId != null){
                     showScreen(screenId);
                 }
                 closeSidebar();
             });
+
+            /*
+            btn.addActionListener(e -> {
+                if (screenId != null && screenId != "PROFILE_SELECT") {
+                    showAdminAuthPanel(screenId);
+                } else if (screenId != null) {
+                    showScreen(screenId);
+                }
+                closeSidebar();
+            });
+             */
 
             sidebar.add(btn);
             sidebar.add(Box.createVerticalStrut(8));
