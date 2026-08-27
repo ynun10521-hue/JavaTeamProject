@@ -12,6 +12,7 @@ public class SessionContext {
  
     private Elder currentMember;
     private Integer currentAdminId;
+    private String currentFacilityName;
  
     private SessionContext() {
     }
@@ -35,5 +36,6 @@ public class SessionContext {
     public Integer getCurrentAdminId() {
         return currentAdminId;
     }
+
 }
  

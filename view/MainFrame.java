@@ -25,6 +25,7 @@ import game.memory.DifficultyPanel;
 import game.memory.MemoryPanel;
 import game.word.WordGameContainer;
 import game.picture.PictureIntroPanel;
+import model.Elder;
 import model.GameRecord;
 
 public class MainFrame extends JFrame {
@@ -200,6 +201,7 @@ public class MainFrame extends JFrame {
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setBorder(BorderFactory.createEmptyBorder(25, 15, 20, 15));
 
+        JLabel currentFacility = new JLabel();
         JLabel title = new JLabel("메뉴", SwingConstants.CENTER);
         title.setFont(new Font("맑은 고딕", Font.BOLD, 17));
         title.setForeground(ThemeManager.TEXT_DARK);
