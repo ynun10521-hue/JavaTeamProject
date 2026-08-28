@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
@@ -17,6 +18,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.OverlayLayout;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
@@ -25,7 +27,7 @@ import view.ThemeManager;
 public class ChangeCashPanel extends JPanel {
 
 	private ThemeManager.RoundedPanel innerPanel;
-	private JPanel controlPanel;
+	
 	//손님 이미지
 	private JLabel customerLabel;
 	//손님이 제출한 금액
@@ -36,28 +38,51 @@ public class ChangeCashPanel extends JPanel {
 	private JLabel selectedMoneyTitleLabel;
 	//거스름돈
 	private JLabel selectedMoneyLabel;
+	// 정오답 시 정답입니다 / 오답입니다 텍스트를 화면에 출력
+	private JLabel feedbackTitleLabel;
+	// O X 출력 이후 추가 설명
+	private JLabel feedbackMessageLabel; 
+	//남은 손님 수 표시
+	private JLabel remainingCustomerLabel;
+	//정오답 시 O X 화면에 출력
+	private JLabel feedbackLabel;
+	
+	private JPanel controlPanel;
+	//다른 라벨들보다 위에 표시
+	private JPanel feedbackOverlay;
+	//정답입니다/오답입니다 를 담을 텍스트 박스
+	private ThemeManager.RoundedPanel feedbackTitleBox;
+	//추가 설명을 담을 텍스트 박스
+	private ThemeManager.RoundedPanel feedbackMessageBox;
+	
 	// 물건 가격
 	private int price;
 	// 손님이 제출한 금액
 	private int payment;
 	//손님이 제출한 금액 - 물건 가격
 	private int correctChange;
-	// 문제 진행
-	private final int TOTAL_QUESTIONS = 5;
 	//점수
 	private int score = 0;
-	// 현재 문제가 재도전 상태인지
-	private boolean retry = false;
-	//현재 게임이 진행중인 상태인지
-	private boolean gameRunning = false;
-	//남은 손님 수 표시
-	private JLabel remainingCustomerLabel;
-	//게임 시작하면 시간 측정 시작
-	private long gameStartTime;
 	//총 소요시간 측정
 	private int totalPlayTimeSec;
 	//맞힌 정답 개수
 	private int correctCount = 0;
+	// 문제 진행
+	private final int TOTAL_QUESTIONS = 5;
+	//게임 시작하면 시간 측정 시작
+	private long gameStartTime;
+	
+	// 현재 문제가 재도전 상태인지
+	private boolean retry = false;
+	//현재 게임이 진행중인 상태인지
+	private boolean gameRunning = false;
+	
+	//O X 이미지
+	private Image correctImage;
+	private Image errorImage;
+	
+	//O X 이미지, 텍스트, 피드백 메세지가 출력되는 시간
+	private Timer feedbackTimer;
 	
 	// 문제별 제한시간
 	private static final int QUESTION_TIME = 60;
@@ -160,6 +185,10 @@ public class ChangeCashPanel extends JPanel {
         bottomPanel.setLayout(new BorderLayout(20, 0));
         bottomPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 10, 15));
 
+        //O X 이미지
+        correctImage = new ImageIcon(getClass().getResource("/images/images.changegame/correct.png")).getImage();
+        errorImage = new ImageIcon(getClass().getResource("/images/images.changegame/error.png")).getImage();
+        
         // 왼쪽 : 지폐 + 동전
         JPanel moneyArea = new JPanel(new GridLayout(2, 1, 0, 10));
         moneyArea.setOpaque(false);
@@ -412,6 +441,72 @@ public class ChangeCashPanel extends JPanel {
         selectedMoneyBox.setAlignmentX(Component.CENTER_ALIGNMENT);
         selectedMoneyBox.setMaximumSize(new Dimension(450, 250));
        
+        // O X 이미지가 다른 라벨들보다 위에 표시 + 나머지 라벨을 어둡게 표시
+        feedbackOverlay = new JPanel() {
+            @Override
+            protected void paintComponent(java.awt.Graphics g) {
+            	super.paintComponent(g);
+                java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+                g2.setColor(new Color(0, 0, 0, 85));
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                g2.dispose();
+            }
+        };
+        feedbackOverlay.setOpaque(false);
+        feedbackOverlay.setLayout(new BoxLayout(feedbackOverlay, BoxLayout.Y_AXIS));
+        
+        // O X 이미지 영역
+        feedbackLabel = new JLabel();
+        feedbackLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
+        // O X 이미지 아래에 정답입니다/오답입니다 텍스트
+        feedbackTitleLabel = new JLabel("", SwingConstants.CENTER);
+        feedbackTitleLabel.setFont(ThemeManager.titleFont(40));
+        feedbackTitleLabel.setForeground(ThemeManager.TEXT_DARK);
+        // 정답입니다/오답입니다 텍스트를 담을 박스
+        feedbackTitleBox = new ThemeManager.RoundedPanel(
+                Color.WHITE,
+                ThemeManager.MAIN_GREEN,
+                4,
+                ThemeManager.ARC_MID
+        );
+        feedbackTitleBox.setLayout(new BorderLayout());
+        feedbackTitleBox.setBorder(BorderFactory.createEmptyBorder(12, 35, 12, 35));
+        feedbackTitleBox.add(feedbackTitleLabel, BorderLayout.CENTER);
+        feedbackTitleBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+        feedbackTitleBox.setMaximumSize(new Dimension(400, 80));
+        
+        // O X 이미지 출력 이후 피드백 메세지
+        feedbackMessageLabel = new JLabel("", SwingConstants.CENTER);
+        feedbackMessageLabel.setFont(ThemeManager.bodyFont(28));
+        feedbackMessageLabel.setForeground(ThemeManager.TEXT_DARK);
+        //피드백 메세지를 담을 박스
+        feedbackMessageBox = new ThemeManager.RoundedPanel(
+                Color.WHITE,
+                ThemeManager.MAIN_GREEN,
+                4,
+                ThemeManager.ARC_MID
+        );
+        feedbackMessageBox.setLayout(new BorderLayout());
+        feedbackMessageBox.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
+        feedbackMessageBox.add(feedbackMessageLabel, BorderLayout.CENTER);
+        feedbackMessageBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+        feedbackMessageBox.setMaximumSize(new Dimension(550, 110));
+        
+        // O X 이미지, 텍스트, 피드백 메세지 간격
+        feedbackOverlay.add(Box.createVerticalGlue());
+        feedbackOverlay.add(feedbackLabel);
+        feedbackOverlay.add(Box.createVerticalStrut(15));
+        feedbackOverlay.add(feedbackTitleBox);
+        feedbackOverlay.add(Box.createVerticalStrut(15));
+        feedbackOverlay.add(feedbackMessageBox);
+        feedbackOverlay.add(Box.createVerticalGlue());
+        
+        // 평소에는 안 보이게
+        feedbackOverlay.setVisible(false);
+        feedbackTitleBox.setVisible(false);
+        feedbackMessageBox.setVisible(false);
+        
         //타이머 생성
         questionTimer = new Timer(1000, e -> {
             remainingTime--;
@@ -456,7 +551,20 @@ public class ChangeCashPanel extends JPanel {
         innerPanel.add(gameArea, BorderLayout.CENTER);
         innerPanel.add(bottomPanel, BorderLayout.SOUTH);
         
-        add(innerPanel, BorderLayout.CENTER);
+        JPanel overlayContainer = new JPanel();
+        overlayContainer.setLayout(new OverlayLayout(overlayContainer));
+
+        innerPanel.setAlignmentX(0.5f);
+        innerPanel.setAlignmentY(0.5f);
+
+        feedbackOverlay.setAlignmentX(0.5f);
+        feedbackOverlay.setAlignmentY(0.5f);
+
+        // feedbackOverlay가 게임 화면 위에 겹쳐짐
+        overlayContainer.add(feedbackOverlay);
+        overlayContainer.add(innerPanel);
+
+        add(overlayContainer, BorderLayout.CENTER);
         
         // 화면 크기 변경 감지
         addComponentListener(new java.awt.event.ComponentAdapter() {
@@ -468,6 +576,7 @@ public class ChangeCashPanel extends JPanel {
         );
 	}
 	
+	//화면 비율에 따라 자동으로 크기 조절
 	private void resizeComponents() {
 		
 		double scale = game.getScale(getWidth(), getHeight());
@@ -492,7 +601,6 @@ public class ChangeCashPanel extends JPanel {
         for (int i = 0; i < billBtns.length; i++) {
             Image resized = billOriginalImages[i].getScaledInstance(billWidth, billHeight, Image.SCALE_SMOOTH);
             billBtns[i].setIcon(new ImageIcon(resized));
-            
             Dimension billSize = new Dimension(billWidth, billHeight);
             billBtns[i].setPreferredSize(billSize);
             billBtns[i].setMinimumSize(billSize);
@@ -504,7 +612,6 @@ public class ChangeCashPanel extends JPanel {
         for (int i = 0; i < coinBtns.length; i++) {
             Image resized = coinOriginalImages[i].getScaledInstance(coinSize, coinSize, Image.SCALE_SMOOTH);
             coinBtns[i].setIcon(new ImageIcon(resized));
-            
             Dimension size = new Dimension(coinSize, coinSize);
             coinBtns[i].setPreferredSize(size);
             coinBtns[i].setMinimumSize(size);
@@ -516,11 +623,9 @@ public class ChangeCashPanel extends JPanel {
             int customerIndex = customerOrder[currentQuestion];
             int width = (int)(150 * scale);
             int height = (int)(150 * scale);
-
             Image resized = customerOriginalImages[customerIndex].getScaledInstance(width, height, Image.SCALE_SMOOTH);
             customerLabel.setIcon(new ImageIcon(resized));
         }
-        
 		revalidate();
 		repaint();
 	}
@@ -534,14 +639,12 @@ public class ChangeCashPanel extends JPanel {
 	    String difficulty = game.getDifficulty();
 
 	    if ("EASY".equals(difficulty)) {
-
 	        billPanel.add(billItemPanels[2]);
 	        billPanel.add(Box.createHorizontalStrut(80));
 	        billPanel.add(billItemPanels[3]);
 	    }
 
 	    else if ("NORMAL".equals(difficulty)) {
-
 	        billPanel.add(billItemPanels[1]);
 	        billPanel.add(Box.createHorizontalStrut(80));
 	        billPanel.add(billItemPanels[2]);
@@ -560,7 +663,6 @@ public class ChangeCashPanel extends JPanel {
 	                billPanel.add(Box.createHorizontalStrut(50));
 	            }
 	        }
-
 	        for (int i = 0; i < coinBtns.length; i++) {
 	            coinPanel.add(coinItemPanels[i]);
 	            if (i < coinBtns.length - 1) {
@@ -568,7 +670,6 @@ public class ChangeCashPanel extends JPanel {
 	            }
 	        }
 	    }
-
 	    billPanel.revalidate();
 	    billPanel.repaint();
 
@@ -697,42 +798,114 @@ public class ChangeCashPanel extends JPanel {
 	}
 	
 	private void submitAnswer() {
-	    
-		questionTimer.stop();
-		
+	    //제출한 순간 제한시간 정지
+		if (questionTimer != null) {
+			questionTimer.stop();	
+		}
 		// 정답
 	    if (selectedMoney == correctChange) {
-	    	
 	    	correctCount++;
-	    	
 	        if (retry) {
 	            score += 10;
-	            showFeedback("○", "정답입니다!  +10점");
 	        } else {
 	            score += 20;
-	            showFeedback("○", "정답입니다!  +20점");
 	        }
-	        nextQuestion();
+	        showMainFeedback(true, "정답입니다!", () -> {
+	        	nextQuestion();
+	        });
 	        return;
 	    }
-
 	    // 첫 번째 오답
 	    if (!retry) {
 	        retry = true;
-	        showFeedback("×", "다시 계산해보세요! 한 번 더 도전할 수 있습니다.");
 	        // 선택한 거스름돈 초기화
 	        resetSelectedMoney();
-	        questionTimer.start();
+	        showMainFeedback(false, "오답입니다!", () -> {
+	        	showMessageFeedback("한 번 더 도전할 수 있습니다!", () -> {
+                        if (gameRunning) {
+                            questionTimer.start();
+                        }
+                    }
+	            );
+	        });
 	        return;
 	    }
-	    // 두 번째 오답
-	    showFeedback("×", "정답은 " + String.format("%,d", correctChange) + "원입니다.");
-	    nextQuestion();
+	    //두 번째 오답
+	    showMainFeedback(false, "오답입니다!", () -> {
+	        showMessageFeedback(
+                "정답은 "
+                + String.format("%,d", correctChange)
+                + "원입니다.",
+                () -> {
+                    nextQuestion();
+                }
+	        );
+	    });
 	}
+	
+	// O X 이미지, 텍스트
+	private void showMainFeedback(boolean correct, String title, Runnable afterFeedback) {
+	    if (questionTimer != null) {
+	        questionTimer.stop();
+	    }
+	    Image originalImage = correct ? correctImage : errorImage;
+	    Image scaledImage = originalImage.getScaledInstance(400, 400, Image.SCALE_SMOOTH);
+	    feedbackLabel.setIcon(new ImageIcon(scaledImage));
+	    feedbackTitleLabel.setText(title);
+	    
+	    // 첫 단계에서는 설명 없음
+	    feedbackTitleBox.setVisible(true);
+	    feedbackMessageBox.setVisible(false);
+	    feedbackOverlay.setVisible(true);
 
-	//오답 시 출력되는 콘솔창
-	private void showFeedback(String symbol, String message) {
-	    javax.swing.JOptionPane.showMessageDialog(this, symbol + "\n" + message);
+	    //만약 이미지, 피드백 메세지가 출력되고 있다면 멈추기
+	    if (feedbackTimer != null && feedbackTimer.isRunning()) {
+	        feedbackTimer.stop();
+	    }
+
+	    feedbackTimer = new Timer(1500, e -> {
+	    	feedbackTimer.stop();
+	        feedbackOverlay.setVisible(false);
+	        feedbackLabel.setIcon(null);
+	        feedbackTitleLabel.setText("");
+	        feedbackTitleBox.setVisible(false);
+	        if (gameRunning && afterFeedback != null) {
+	            afterFeedback.run();
+	        }
+	    });
+	    feedbackTimer.setRepeats(false);
+	    feedbackTimer.start();
+	}
+	
+	private void showMessageFeedback(String message, Runnable afterFeedback) {
+
+	    feedbackLabel.setIcon(null);
+	    feedbackTitleBox.setVisible(false);
+	    feedbackMessageLabel.setText(
+	            "<html><div style='text-align:center;'>"
+	            + message
+	            + "</div></html>"
+	    );
+	    
+	    feedbackMessageBox.setVisible(true);
+	    // O X 이미지가 뜬 후 출력될 메세지
+	    feedbackOverlay.setVisible(true);
+	    
+	    if (feedbackTimer != null && feedbackTimer.isRunning()) {
+	        feedbackTimer.stop();
+	    }
+
+	    feedbackTimer = new Timer(2000, e -> {
+	        feedbackTimer.stop();
+	        feedbackOverlay.setVisible(false);
+	        feedbackMessageBox.setVisible(false);
+	        feedbackMessageLabel.setText("");
+	        if (gameRunning && afterFeedback != null) {
+	            afterFeedback.run();
+	        }
+	    });
+	    feedbackTimer.setRepeats(false);
+	    feedbackTimer.start();
 	}
 	
 	//다음문제로 넘어갈 시 지폐 및 동전 개수 초기화
@@ -769,16 +942,17 @@ public class ChangeCashPanel extends JPanel {
 	//시간초과 시 오답처리하고 다음 문제
 	private void handleTimeOver() {
 	    questionTimer.stop();
-	    showFeedback(
-	            "×",
-	            "시간이 다 되었습니다!\n"
-	            + "손님이 기다리다 떠났습니다.\n"
-	            + "정답은 "
-	            + String.format("%,d", correctChange)
-	            + "원입니다."
-	    );
-	    // 시간 초과 문제는 0점
-	    nextQuestion();
+	    showMainFeedback(false, "시간 초과!", () -> {
+	        showMessageFeedback(
+                "시간이 다 되었습니다.<br>"
+                + "정답은 "
+                + String.format("%,d", correctChange)
+                + "원입니다.",
+                () -> {
+                    nextQuestion();
+                }
+	        );
+	    });
 	}
 	
 	//점수 getter
@@ -796,9 +970,7 @@ public class ChangeCashPanel extends JPanel {
 	
 	//게임이 시작되면 실행
 	public void startGame() {
-		
 		gameRunning = true;
-		
 		correctCount = 0;
 		currentQuestion = 0;
 		score = 0;
@@ -814,6 +986,7 @@ public class ChangeCashPanel extends JPanel {
 		startQuestionTimer();
 	}
 	
+	//DB에 데이터 저장
 	private void saveScoreToDB(int isValid) {
 
 	    // 현재 선택된 어르신
@@ -879,6 +1052,16 @@ public class ChangeCashPanel extends JPanel {
 	        questionTimer.stop();
 	    }
 
+	    // O X 이미지 + 피드백 메세지 시간 종료
+	    if (feedbackTimer != null && feedbackTimer.isRunning()) {
+	        feedbackTimer.stop();
+	    }
+
+	    feedbackOverlay.setVisible(false);
+	    feedbackLabel.setIcon(null);
+	    feedbackTitleBox.setVisible(false);
+	    feedbackMessageBox.setVisible(false);
+	    
 	    // 지금까지의 전체 플레이 시간 계산
 	    long gameEndTime = System.currentTimeMillis();
 
