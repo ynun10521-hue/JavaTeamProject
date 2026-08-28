@@ -518,7 +518,7 @@ public class MemberManagePanel extends JPanel {
     }
 
     private static class RoundedToggleButton extends JToggleButton {
-        private static final int ARC = 999;
+        private static final int ARC = 12; // 캡슐형(999) 대신 모서리가 부드러운 12px 라운드로 변경
 
         RoundedToggleButton(String text) {
             super(text);
@@ -526,8 +526,8 @@ public class MemberManagePanel extends JPanel {
             setContentAreaFilled(false);
             setFocusPainted(false);
             setBorderPainted(false);
-            setFont(ThemeManager.bodyFont(18));
-            setBorder(new EmptyBorder(8, 24, 8, 24));
+            setFont(ThemeManager.bodyFont(16)); // 폰트 크기 정돈
+            setBorder(new EmptyBorder(8, 20, 8, 20)); // 여백 조절
         }
 
         @Override
@@ -536,17 +536,23 @@ public class MemberManagePanel extends JPanel {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
             if (!isEnabled()) {
-                g2.setColor(new Color(240, 240, 235));
-                setForeground(new Color(180, 180, 175));
+                // 비활성 상태: 연한 회색 배경
+                g2.setColor(new Color(242, 242, 238));
+                setForeground(new Color(170, 170, 165));
             } else if (isSelected()) {
+                // 선택된 상태: 메인 그린 + 텍스트 화이트
                 g2.setColor(ThemeManager.MAIN_GREEN);
                 setForeground(Color.WHITE);
             } else {
+                // 기본 상태: 크림톤/화이트 카드 느낌의 배경
                 g2.setColor(Color.WHITE);
                 setForeground(ThemeManager.TEXT_DARK);
             }
+
+            // 배경 채우기 (Arc를 12로 주어 세련된 카드 모서리 구현)
             g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), ARC, ARC));
             g2.dispose();
+
             super.paintComponent(g);
         }
 
@@ -554,8 +560,11 @@ public class MemberManagePanel extends JPanel {
         protected void paintBorder(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(isSelected() ? ThemeManager.MAIN_GREEN : new Color(210, 205, 195));
+
+            // 테두리 색상: 선택됐을 때는 메인 그린, 평소에는 은은한 고급 테두리 톤 (#E3E0D7)
+            g2.setColor(isSelected() ? ThemeManager.MAIN_GREEN : new Color(227, 224, 215));
             g2.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC));
+
             g2.dispose();
         }
     }
