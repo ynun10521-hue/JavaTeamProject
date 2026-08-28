@@ -32,10 +32,15 @@ public class ShowOffPanel extends JPanel {
     private JLabel previewCategoryLabel;
     private JLabel previewDateLabel;
     private Elder selectedElder;
+    private int adminId;
 
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
-        return id != null ? id : 1;
+        if (id == null) {
+            System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+            return -1;
+        }
+        return id;
     }
 
     public ShowOffPanel(MainFrame mainFrame) {
@@ -54,7 +59,6 @@ public class ShowOffPanel extends JPanel {
         card.add(createRightPanel(), BorderLayout.CENTER);
 
         add(card, BorderLayout.CENTER);
-        reloadMemberList();
     }
 
     // 좌측 회원 목록 패널 (넓은 폭 + 상단 뒤로가기 버튼)
@@ -278,13 +282,28 @@ public class ShowOffPanel extends JPanel {
 
     private void reloadMemberList() {
         memberModel.clear();
-        List<Elder> active = memberService.getActiveMembers(currentAdminId());
-        List<Elder> inactive = memberService.getInactiveMembers(currentAdminId());
+        List<Elder> active = memberService.getActiveMembers(adminId);
+        List<Elder> inactive = memberService.getInactiveMembers(adminId);
         for (Elder e : active) memberModel.addElement(e);
         for (Elder e : inactive) memberModel.addElement(e);
 
         if (!memberModel.isEmpty()) {
             memberList.setSelectedIndex(0);
+        }
+    }
+    @Override
+    public void addNotify() {
+        super.addNotify();
+
+        this.adminId = currentAdminId();
+
+        System.out.println("👉 [DEBUG] ShowOffPanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
+
+        if (this.adminId != -1) {
+            reloadMemberList();
+        } else {
+            JOptionPane.showMessageDialog(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
+            mainFrame.showScreen("ADMIN_LOGIN");
         }
     }
 }

@@ -22,6 +22,7 @@ public class PersonalStatsPanel extends JPanel {
 	private List<Integer> avgScoresRadar = Arrays.asList(0, 0, 0, 0, 0, 0); 
 	private String[] categories = {"기억력", "집중력", "시각능력", "언어능력", "집행기능", "계산능력"};
 
+	private int adminId;
 	private int currentSeniorId = 1;
 	private JLabel[] scoreLabels = new JLabel[6];
 	private JLabel[] statusLabels = new JLabel[6];
@@ -34,7 +35,16 @@ public class PersonalStatsPanel extends JPanel {
 	// 통일된 테마 색상 정의
 	private final Color COLOR_USER = new Color(0, 168, 252); 
 	private final Color COLOR_AVG = new Color(46, 117, 89);  
-	private final Color COLOR_PAST = Color.RED;              
+	private final Color COLOR_PAST = Color.RED;
+
+	private int currentAdminId() {
+		Integer id = SessionContext.getInstance().getCurrentAdminId();
+		if (id == null) {
+			System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+			return -1;
+		}
+		return id;
+	}
 
 	public PersonalStatsPanel(MainFrame mainFrame) {
 		this.mainFrame = mainFrame;
@@ -71,10 +81,6 @@ public class PersonalStatsPanel extends JPanel {
 			seniorComboBox.setBackground(Color.WHITE);
 			seniorComboBox.setFocusable(false);
 			seniorComboBox.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 2)); // 깔끔한 테두리
-
-			for (model.Elder elder : activeElders) {
-				seniorComboBox.addItem(new SeniorComboItem(elder.getSeniorId(), elder.getName()));
-			}
 
 			seniorComboBox.addActionListener(e -> {
 				SeniorComboItem selected = (SeniorComboItem) seniorComboBox.getSelectedItem();
@@ -260,8 +266,7 @@ public class PersonalStatsPanel extends JPanel {
 
 	private void refreshLineChart() {
 		List<Integer> weekly = statsService.getWeeklyScoresByCategory(currentSeniorId, currentCategory);
-		int currentAdminId = 1; 
-		List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(currentAdminId, currentCategory);
+		List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(adminId, currentCategory);
 
 		int periodIdx = (periodComboBox != null) ? periodComboBox.getSelectedIndex() : 3;
 		int startIndex = 3 - periodIdx;
@@ -685,14 +690,13 @@ public class PersonalStatsPanel extends JPanel {
 
 		int periodIdx = (periodComboBox != null) ? periodComboBox.getSelectedIndex() : 3;
 		int targetPastIndex = 3 - periodIdx;
-		int currentAdminId = 1; 
 
 		String rawSelected = (periodComboBox != null) ? (String) periodComboBox.getSelectedItem() : "1달 전과 비교";
 		String cleanPastLabel = rawSelected.split("과")[0].trim();
 
 		for (String category : categories) {
 			List<Integer> weekly = statsService.getWeeklyScoresByCategory(seniorId, category);
-			List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(currentAdminId, category);
+			List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(adminId, category);
 
 			int past = weekly.get(targetPastIndex);
 
@@ -778,5 +782,35 @@ public class PersonalStatsPanel extends JPanel {
 		refreshLineChart(); 
 		revalidate();
 		repaint();
+	}
+
+	@Override
+	public void addNotify() {
+		super.addNotify();
+
+		this.adminId = currentAdminId();
+
+		System.out.println("👉 [DEBUG] GuardianManagePanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
+
+		if (this.adminId != -1) {
+			service.MemberService memberService = new service.MemberService();
+			List<model.Elder> activeElders = memberService.getActiveMembers(this.adminId);
+
+			if (seniorComboBox != null) {
+				seniorComboBox.removeAllItems();
+				for (model.Elder elder : activeElders) {
+					seniorComboBox.addItem(new SeniorComboItem(elder.getSeniorId(), elder.getName()));
+				}
+
+				if (seniorComboBox.getItemCount() > 0) {
+					SeniorComboItem firstItem = (SeniorComboItem) seniorComboBox.getItemAt(0);
+					currentSeniorId = firstItem.id;
+					loadStatsData(currentSeniorId, firstItem.name);
+				}
+			}
+		} else {
+			JOptionPane.showMessageDialog(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
+			mainFrame.showScreen("ADMIN_LOGIN");
+		}
 	}
 }
