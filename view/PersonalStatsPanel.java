@@ -217,8 +217,13 @@ public class PersonalStatsPanel extends JPanel {
 		bottomPanel.setOpaque(false);
 		bottomPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
+		StyledButton nextBtn = new StyledButton("다음", new Color(46, 117, 89));
 		StyledButton exportBtn = new StyledButton("내보내기", new Color(46, 117, 89));
 		StyledButton backBtn = new StyledButton("뒤로가기", new Color(100, 100, 100));
+
+		nextBtn.addActionListener(e -> {
+			mainFrame.showScreen("FACILITY_STATS");
+		});
 
 		exportBtn.addActionListener(e -> {
 			String targetName = isAdmin ? seniorComboBox.getSelectedItem().toString() : "박성연 님";
@@ -249,6 +254,7 @@ public class PersonalStatsPanel extends JPanel {
 			mainFrame.showScreen("DASHBOARD"); 
 		});
 
+		bottomPanel.add(nextBtn);
 		bottomPanel.add(exportBtn);
 		bottomPanel.add(backBtn);
 		card.add(bottomPanel, BorderLayout.SOUTH);

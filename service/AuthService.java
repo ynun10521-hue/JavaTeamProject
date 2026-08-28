@@ -1,19 +1,24 @@
 package service;
- 
+
+import dao.AdminDao;
+import model.Admin;
 import dao.DBUtil;
- 
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
- 
+import java.util.Optional;
+
 /**
  * 관리자 로그인 검증 서비스. DB의 user_admin 테이블(admin_id, facility_name, login_id, login_pw)로 검증함.
  * 화면에서 입력받는 "시설번호"는 실제로는 user_admin의 PK인 admin_id 값임
  * (예: 동의대 = admin_id 1, login_id "admin1").
  */
 public class AuthService {
- 
+
+    private final AdminDao adminDao = new AdminDao();
+
     // 로그인 실패 사유를 구분해서 알려주기 위한 전용 예외
     public static class LoginException extends Exception {
         public LoginException(String message) {
@@ -149,5 +154,18 @@ public class AuthService {
         } catch (SQLException e) {
             throw new LoginException("DB 연결 및 조회에 실패했습니다: " + e.getMessage());
         }
+    }
+
+    public String getFacilityName(int adminId) {
+        Optional<Admin> adminOpt = adminDao.findById(adminId);
+        if (adminOpt.isPresent()) {
+            String name = adminOpt.get().getFacilityName();
+            return (name != null && !name.trim().isEmpty()) ? name : "관리자";
+        }
+        return "관리자";
+    }
+
+    public String getAdminName(int adminId) {
+        return getAdminName(adminId);
     }
 }

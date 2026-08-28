@@ -92,7 +92,6 @@ public class MainFrame extends JFrame {
 
         // 1. 패널 객체 생성
         AdminLoginPanel adminLoginPanel = new AdminLoginPanel(this);
-        AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
@@ -104,7 +103,6 @@ public class MainFrame extends JFrame {
 
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
-        registerScreen(adminDashboardPanel, "DASHBOARD");
         registerScreen(gameSelectPanel, "GAME_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
@@ -478,6 +476,10 @@ public class MainFrame extends JFrame {
     public void showScreen(String screenId) {
         this.currentScreenId = screenId;
 
+        if ("DASHBOARD".equals(screenId)){
+            AdminDashboardPanel adminDashboardPanel = new AdminDashboardPanel(this);
+            registerScreen(adminDashboardPanel, "DASHBOARD");
+        }
         if ("PROFILE_SELECT".equals(screenId)) {
             ProfileSelectPanel profileSelectPanel = new ProfileSelectPanel(this);
             registerScreen(profileSelectPanel, "PROFILE_SELECT");
@@ -491,11 +493,16 @@ public class MainFrame extends JFrame {
             GameRecordListPanel gameRecordListPanel = new GameRecordListPanel(this);
             registerScreen(gameRecordListPanel, "GAME_RECORD");
         } else if ("PERSONAL_STATS".equals(screenId)) {
-            PersonalStatsPanel personalstats = new PersonalStatsPanel(this);
-            registerScreen(personalstats, "PERSONAL_STATS");
+            PersonalStatsPanel personalStats = new PersonalStatsPanel(this);
+            registerScreen(personalStats, "PERSONAL_STATS");
         } else if ("SHOW_OFF".equals(screenId)){
             ShowOffPanel showOffPanel = new ShowOffPanel(this);
             registerScreen(showOffPanel, "SHOW_OFF");
+        }
+
+        if ("FACILITY_STATS".equals(screenId)){
+            FacilityStatsPanel facilityStats = new FacilityStatsPanel(this);
+            registerScreen(facilityStats, "FACILITY_STATS");
         }
 
         if ("FOCUS_GAME".equals(screenId) || "FOCUS_DIFFICULTY".equals(screenId)) {
