@@ -131,154 +131,882 @@ public class MemberManagePanel extends JPanel {
         return label;
     }
 
-    // 우측 회원 폼
+    // =========================================================
+// 우측 회원 폼
+// GridBagLayout 기반 UI
+// ※ 회원 관리 로직은 기존 코드 그대로 유지
+// =========================================================
     private JPanel buildFormPanel() {
 
-        JPanel outerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        // -----------------------------------------------------
+        // 전체 Wrapper
+        // -----------------------------------------------------
+        JPanel outerPanel = new JPanel(new GridBagLayout());
         outerPanel.setOpaque(false);
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        // -----------------------------------------------------
+        // 실제 폼 카드
+        // -----------------------------------------------------
+        JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
-        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(
+                        10, 20, 10, 20
+                )
+        );
 
-        JLabel title = new JLabel("회원 관리", SwingConstants.CENTER);
-        title.setFont(ThemeManager.titleFont(36));
-        title.setAlignmentX(Component.LEFT_ALIGNMENT);
-        panel.add(title);
-        panel.add(Box.createVerticalStrut(20));
+        GridBagConstraints gbc = new GridBagConstraints();
 
-        JPanel picRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        picRow.setOpaque(false);
-        picRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        gbc.insets = new Insets(0, 0, 0, 0);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.WEST;
 
-        JLabel picLabel = new JLabel("사진");
-        picLabel.setFont(ThemeManager.titleFont(20));
-        picLabel.setForeground(ThemeManager.TEXT_DARK);
-        picLabel.setPreferredSize(new Dimension(100, 34));
-        picLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 
-        profileImageLabel = new JLabel();
-        profileImageLabel.setPreferredSize(new Dimension(110, 110));
-        profileImageLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY, 2));
-        profileImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        // =====================================================
+        // 1. TITLE
+        // =====================================================
 
-        selectImageBtn = new ThemeManager.RoundedButton("내 컴퓨터에서 찾기", Color.WHITE, ThemeManager.MAIN_GREEN);
-        selectImageBtn.setFont(ThemeManager.titleFont(14));
-        selectImageBtn.addActionListener(e -> chooseProfileImage());
+        JLabel title =
+                new JLabel("회원 관리");
 
-        picRow.add(picLabel);
-        picRow.add(profileImageLabel);
-        picRow.add(selectImageBtn);
-        panel.add(picRow);
-        panel.add(Box.createVerticalStrut(18));
+        title.setFont(
+                ThemeManager.titleFont(34)
+        );
 
-        panel.add(formRow("이름", nameField));
-        panel.add(Box.createVerticalStrut(14));
+        title.setForeground(
+                ThemeManager.TEXT_DARK
+        );
 
-        panel.add(formRow("별명", nicknameField));
-        panel.add(Box.createVerticalStrut(14));
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
 
-        JPanel genderPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        gbc.weightx = 1.0;
+        gbc.weighty = 0;
+
+        gbc.insets =
+                new Insets(0, 0, 4, 0);
+
+        panel.add(title, gbc);
+
+
+        // -----------------------------------------------------
+        // Subtitle
+        // -----------------------------------------------------
+
+        JLabel subtitle =
+                new JLabel(
+                        "회원의 기본 정보와 상태를 관리합니다."
+                );
+
+        subtitle.setFont(
+                ThemeManager.bodyFont(14)
+        );
+
+        subtitle.setForeground(
+                new Color(125, 125, 120)
+        );
+
+        gbc.gridy = 1;
+
+        gbc.insets =
+                new Insets(0, 0, 22, 0);
+
+        panel.add(subtitle, gbc);
+
+
+        // =====================================================
+        // 2. 구분선
+        // =====================================================
+
+        JSeparator separator =
+                new JSeparator();
+
+        separator.setForeground(
+                new Color(225, 223, 215)
+        );
+
+        gbc.gridy = 2;
+
+        gbc.insets =
+                new Insets(0, 0, 22, 0);
+
+        panel.add(separator, gbc);
+
+
+        // =====================================================
+        // 3. 사진 영역
+        // =====================================================
+
+        JLabel picLabel =
+                createGridFormLabel("사진");
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 1;
+
+        gbc.weightx = 0;
+
+        gbc.fill =
+                GridBagConstraints.NONE;
+
+        gbc.anchor =
+                GridBagConstraints.NORTHWEST;
+
+        gbc.insets =
+                new Insets(0, 0, 22, 18);
+
+        panel.add(picLabel, gbc);
+
+
+        // -----------------------------------------------------
+        // 사진 오른쪽 영역
+        // -----------------------------------------------------
+
+        JPanel photoContent =
+                new JPanel(
+                        new GridBagLayout()
+                );
+
+        photoContent.setOpaque(false);
+
+        GridBagConstraints photoGbc =
+                new GridBagConstraints();
+
+        photoGbc.anchor =
+                GridBagConstraints.WEST;
+
+        photoGbc.fill =
+                GridBagConstraints.NONE;
+
+        photoGbc.insets =
+                new Insets(0, 0, 0, 0);
+
+
+        // -----------------------------------------------------
+        // Profile Image
+        // -----------------------------------------------------
+
+        profileImageLabel =
+                new JLabel("No Image");
+
+        profileImageLabel.setPreferredSize(
+                new Dimension(112, 112)
+        );
+
+        profileImageLabel.setHorizontalAlignment(
+                SwingConstants.CENTER
+        );
+
+        profileImageLabel.setVerticalAlignment(
+                SwingConstants.CENTER
+        );
+
+        profileImageLabel.setFont(
+                ThemeManager.bodyFont(12)
+        );
+
+        profileImageLabel.setForeground(
+                new Color(145, 145, 140)
+        );
+
+        profileImageLabel.setOpaque(true);
+
+        profileImageLabel.setBackground(
+                new Color(248, 247, 242)
+        );
+
+        profileImageLabel.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(220, 218, 210),
+                        1
+                )
+        );
+
+
+        photoGbc.gridx = 0;
+        photoGbc.gridy = 0;
+
+        photoContent.add(
+                profileImageLabel,
+                photoGbc
+        );
+
+
+        // -----------------------------------------------------
+        // 사진 설명 + 버튼
+        // -----------------------------------------------------
+
+        JPanel photoInfo =
+                new JPanel();
+
+        photoInfo.setLayout(
+                new BoxLayout(
+                        photoInfo,
+                        BoxLayout.Y_AXIS
+                )
+        );
+
+        photoInfo.setOpaque(false);
+
+        photoInfo.setBorder(
+                BorderFactory.createEmptyBorder(
+                        4, 18, 0, 0
+                )
+        );
+
+
+        JLabel photoTitle =
+                new JLabel("프로필 사진");
+
+        photoTitle.setFont(
+                ThemeManager.titleFont(15)
+        );
+
+        photoTitle.setForeground(
+                ThemeManager.TEXT_DARK
+        );
+
+        photoTitle.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        photoInfo.add(photoTitle);
+
+
+        JLabel photoDesc =
+                new JLabel(
+                        "회원의 프로필 사진을 등록할 수 있습니다."
+                );
+
+        photoDesc.setFont(
+                ThemeManager.bodyFont(12)
+        );
+
+        photoDesc.setForeground(
+                new Color(140, 140, 135)
+        );
+
+        photoDesc.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        photoInfo.add(
+                Box.createVerticalStrut(6)
+        );
+
+        photoInfo.add(photoDesc);
+
+
+        selectImageBtn =
+                new ThemeManager.RoundedButton(
+                        "내 컴퓨터에서 찾기",
+                        Color.WHITE,
+                        ThemeManager.MAIN_GREEN
+                );
+
+        selectImageBtn.setFont(
+                ThemeManager.titleFont(14)
+        );
+
+        selectImageBtn.setPreferredSize(
+                new Dimension(200, 45)
+        );
+
+        selectImageBtn.setMaximumSize(
+                new Dimension(200, 45)
+        );
+
+        selectImageBtn.setAlignmentX(
+                Component.LEFT_ALIGNMENT
+        );
+
+        selectImageBtn.addActionListener(
+                e -> chooseProfileImage()
+        );
+
+        photoInfo.add(
+                Box.createVerticalStrut(14)
+        );
+
+        photoInfo.add(selectImageBtn);
+
+
+        photoGbc.gridx = 1;
+        photoGbc.gridy = 0;
+
+        photoGbc.insets =
+                new Insets(0, 0, 0, 0);
+
+        photoContent.add(
+                photoInfo,
+                photoGbc
+        );
+
+
+        gbc.gridx = 1;
+        gbc.gridy = 3;
+
+        gbc.weightx = 1.0;
+
+        gbc.fill =
+                GridBagConstraints.HORIZONTAL;
+
+        gbc.anchor =
+                GridBagConstraints.NORTHWEST;
+
+        gbc.insets =
+                new Insets(0, 0, 22, 0);
+
+        panel.add(photoContent, gbc);
+
+
+        // =====================================================
+        // 4. 이름
+        // =====================================================
+
+        gbc.gridy = 4;
+
+        panel.add(
+                createGridFormLabel("이름"),
+                createLabelGbc(gbc)
+        );
+
+        nameField.setPreferredSize(
+                new Dimension(0, 46)
+        );
+
+        gbc.gridx = 1;
+
+        gbc.fill =
+                GridBagConstraints.HORIZONTAL;
+
+        gbc.weightx = 1.0;
+
+        gbc.insets =
+                new Insets(0, 0, 14, 0);
+
+        panel.add(
+                nameField,
+                gbc
+        );
+
+
+        // =====================================================
+        // 5. 별명
+        // =====================================================
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+
+        panel.add(
+                createGridFormLabel("별명"),
+                createLabelGbc(gbc)
+        );
+
+
+        nicknameField.setPreferredSize(
+                new Dimension(0, 46)
+        );
+
+        gbc.gridx = 1;
+
+        gbc.insets =
+                new Insets(0, 0, 14, 0);
+
+        panel.add(
+                nicknameField,
+                gbc
+        );
+
+
+        // =====================================================
+        // 6. 성별
+        // =====================================================
+
+        JPanel genderPanel =
+                new JPanel(
+                        new FlowLayout(
+                                FlowLayout.LEFT,
+                                8,
+                                0
+                        )
+                );
+
         genderPanel.setOpaque(false);
-        maleRadio = new RoundedToggleButton("남성 (M)");
-        femaleRadio = new RoundedToggleButton("여성 (F)");
+
+
+        maleRadio =
+                new RoundedToggleButton(
+                        "남성 (M)"
+                );
+
+        femaleRadio =
+                new RoundedToggleButton(
+                        "여성 (F)"
+                );
+
+
         maleRadio.setOpaque(false);
         femaleRadio.setOpaque(false);
-        maleRadio.setFont(ThemeManager.bodyFont(18));
-        femaleRadio.setFont(ThemeManager.bodyFont(18));
-        genderGroup = new ButtonGroup();
+
+        maleRadio.setFont(
+                ThemeManager.bodyFont(16)
+        );
+
+        femaleRadio.setFont(
+                ThemeManager.bodyFont(16)
+        );
+
+
+        maleRadio.setPreferredSize(
+                new Dimension(120, 44)
+        );
+
+        femaleRadio.setPreferredSize(
+                new Dimension(120, 44)
+        );
+
+
+        genderGroup =
+                new ButtonGroup();
+
         genderGroup.add(maleRadio);
         genderGroup.add(femaleRadio);
+
         genderPanel.add(maleRadio);
         genderPanel.add(femaleRadio);
 
-        panel.add(formRow("성별", genderPanel));
-        panel.add(Box.createVerticalStrut(14));
 
-        JPanel birthPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+
+        panel.add(
+                createGridFormLabel("성별"),
+                createLabelGbc(gbc)
+        );
+
+
+        gbc.gridx = 1;
+
+        gbc.insets =
+                new Insets(0, 0, 14, 0);
+
+        panel.add(
+                genderPanel,
+                gbc
+        );
+
+
+        // =====================================================
+        // 7. 생년월일
+        // =====================================================
+
+        JPanel birthPanel =
+                new JPanel(
+                        new FlowLayout(
+                                FlowLayout.LEFT,
+                                5,
+                                0
+                        )
+                );
+
         birthPanel.setOpaque(false);
 
-        int currentYear = LocalDate.now().getYear();
-        Integer[] years = new Integer[100];
-        for (int i = 0; i < 100; i++) years[i] = currentYear - i;
 
-        Integer[] months = new Integer[12];
-        for (int i = 0; i < 12; i++) months[i] = i + 1;
+        int currentYear =
+                LocalDate.now().getYear();
 
-        Integer[] days = new Integer[31];
-        for (int i = 0; i < 31; i++) days[i] = i + 1;
 
-        yearBox = new JComboBox<>(years);
-        monthBox = new JComboBox<>(months);
-        dayBox = new JComboBox<>(days);
+        Integer[] years =
+                new Integer[100];
 
-        yearBox.setFont(ThemeManager.bodyFont(17));
-        monthBox.setFont(ThemeManager.bodyFont(17));
-        dayBox.setFont(ThemeManager.bodyFont(17));
+        for (int i = 0; i < 100; i++) {
+            years[i] =
+                    currentYear - i;
+        }
+
+
+        Integer[] months =
+                new Integer[12];
+
+        for (int i = 0; i < 12; i++) {
+            months[i] = i + 1;
+        }
+
+
+        Integer[] days =
+                new Integer[31];
+
+        for (int i = 0; i < 31; i++) {
+            days[i] = i + 1;
+        }
+
+
+        yearBox =
+                createStyledComboBox(years);
+
+        monthBox =
+                createStyledComboBox(months);
+
+        dayBox =
+                createStyledComboBox(days);
+
 
         birthPanel.add(yearBox);
-        birthPanel.add(createDateLabel("년 "));
+        birthPanel.add(
+                createDateLabel("년")
+        );
+
         birthPanel.add(monthBox);
-        birthPanel.add(createDateLabel("월 "));
+        birthPanel.add(
+                createDateLabel("월")
+        );
+
         birthPanel.add(dayBox);
-        birthPanel.add(createDateLabel("일"));
+        birthPanel.add(
+                createDateLabel("일")
+        );
 
-        panel.add(formRow("생년월일", birthPanel));
-        panel.add(Box.createVerticalStrut(26));
 
-        ThemeManager.RoundedButton newBtn = greenButton("신규 추가");
-        ThemeManager.RoundedButton editBtn = greenButton("수정");
-        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.DF_RED, Color.WHITE);
-        deleteBtn.setFont(ThemeManager.titleFont(20));
-        ThemeManager.RoundedButton confirmBtn = greenButton("확인");
-        toggleActiveBtn = greenButton("비활성화");
-        ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로 가기", new Color(150, 150, 150), Color.WHITE);
-        backBtn.setFont(ThemeManager.titleFont(20));
+        gbc.gridx = 0;
+        gbc.gridy = 7;
+
+        panel.add(
+                createGridFormLabel("생년월일"),
+                createLabelGbc(gbc)
+        );
+
+
+        gbc.gridx = 1;
+
+        gbc.insets =
+                new Insets(0, 0, 24, 0);
+
+        panel.add(
+                birthPanel,
+                gbc
+        );
+
+
+        // =====================================================
+        // 8. 구분선
+        // =====================================================
+
+        JSeparator formSeparator =
+                new JSeparator();
+
+        formSeparator.setForeground(
+                new Color(225, 223, 215)
+        );
+
+
+        gbc.gridx = 0;
+        gbc.gridy = 8;
+        gbc.gridwidth = 2;
+
+        gbc.weightx = 1.0;
+
+        gbc.fill =
+                GridBagConstraints.HORIZONTAL;
+
+        gbc.insets =
+                new Insets(0, 0, 18, 0);
+
+        panel.add(
+                formSeparator,
+                gbc
+        );
+
+
+        // =====================================================
+        // 9. 버튼
+        // =====================================================
+
+        ThemeManager.RoundedButton newBtn =
+                greenButton("신규 추가");
+
+        ThemeManager.RoundedButton editBtn =
+                greenButton("수정");
+
+        ThemeManager.RoundedButton deleteBtn =
+                new ThemeManager.RoundedButton(
+                        "삭제",
+                        ThemeManager.DF_RED,
+                        Color.WHITE
+                );
+
+        deleteBtn.setFont(
+                ThemeManager.titleFont(17)
+        );
+
+
+        ThemeManager.RoundedButton confirmBtn =
+                greenButton("확인");
+
+        toggleActiveBtn =
+                new ThemeManager.RoundedButton("비활성화", new Color(180, 160, 140), Color.WHITE);
+
+
+        ThemeManager.RoundedButton backBtn =
+                new ThemeManager.RoundedButton(
+                        "뒤로 가기",
+                        new Color(150, 150, 150),
+                        Color.WHITE
+                );
+
+        backBtn.setFont(
+                ThemeManager.titleFont(17)
+        );
+
+
+        // -----------------------------------------------------
+        // 버튼 크기 통일
+        // -----------------------------------------------------
+
+        Dimension buttonSize =
+                new Dimension(0, 48);
+
+        newBtn.setPreferredSize(buttonSize);
+        editBtn.setPreferredSize(buttonSize);
+        deleteBtn.setPreferredSize(buttonSize);
+        confirmBtn.setPreferredSize(buttonSize);
+        toggleActiveBtn.setPreferredSize(buttonSize);
+        backBtn.setPreferredSize(buttonSize);
+
+
+        // =====================================================
+        // 기존 로직 그대로
+        // =====================================================
 
         setFieldsEditable(false);
+
 
         newBtn.addActionListener(e -> {
             clearForm();
             isCreatingNew = true;
             setFieldsEditable(true);
-            JOptionPane.showMessageDialog(this, "새로운 회원 정보를 입력한 뒤 '확인'을 눌러주세요.", "신규 추가", JOptionPane.INFORMATION_MESSAGE);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "새로운 회원 정보를 입력한 뒤 '확인'을 눌러주세요.",
+                    "신규 추가",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
         });
 
+
         editBtn.addActionListener(e -> {
+
             if (selectedElder == null) {
-                JOptionPane.showMessageDialog(this, "수정할 회원을 목록에서 먼저 선택해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "수정할 회원을 목록에서 먼저 선택해주세요.",
+                        "알림",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
                 return;
             }
+
             isCreatingNew = false;
+
             setFieldsEditable(true);
         });
 
-        deleteBtn.addActionListener(e -> onDeleteClicked());
-        confirmBtn.addActionListener(e -> onSaveClicked());
-        toggleActiveBtn.addActionListener(e -> onToggleActiveClicked());
+
+        deleteBtn.addActionListener(
+                e -> onDeleteClicked()
+        );
+
+        confirmBtn.addActionListener(
+                e -> onSaveClicked()
+        );
+
+        toggleActiveBtn.addActionListener(
+                e -> onToggleActiveClicked()
+        );
+
+
         backBtn.addActionListener(e -> {
+
             clearForm();
-            mainFrame.showScreen("DASHBOARD"); // 대시보드 화면으로 이동
+
+            mainFrame.showScreen(
+                    "DASHBOARD"
+            );
         });
 
-        JPanel buttonRow = new JPanel(new GridLayout(2, 3, 16, 12));
-        buttonRow.setOpaque(false);
-        buttonRow.setAlignmentX(Component.LEFT_ALIGNMENT); // 🌟 버튼 그룹도 왼쪽 정렬
-        buttonRow.add(newBtn);
-        buttonRow.add(editBtn);
-        buttonRow.add(deleteBtn);
-        buttonRow.add(confirmBtn);
-        buttonRow.add(toggleActiveBtn);
-        buttonRow.add(backBtn);
 
-        panel.add(buttonRow);
+        // =====================================================
+        // 버튼 Grid
+        // =====================================================
 
-        outerPanel.add(panel);
+        JPanel buttonPanel =
+                new JPanel(
+                        new GridLayout(
+                                2,
+                                3,
+                                10,
+                                10
+                        )
+                );
+
+        buttonPanel.setOpaque(false);
+
+
+        buttonPanel.add(newBtn);
+        buttonPanel.add(editBtn);
+        buttonPanel.add(deleteBtn);
+
+        buttonPanel.add(confirmBtn);
+        buttonPanel.add(toggleActiveBtn);
+        buttonPanel.add(backBtn);
+
+
+        gbc.gridx = 0;
+        gbc.gridy = 9;
+        gbc.gridwidth = 2;
+
+        gbc.weightx = 1.0;
+
+        gbc.fill =
+                GridBagConstraints.HORIZONTAL;
+
+        gbc.insets =
+                new Insets(0, 0, 0, 0);
+
+        panel.add(
+                buttonPanel,
+                gbc
+        );
+
+
+        // =====================================================
+        // 최종
+        // =====================================================
+
+        GridBagConstraints outerGbc =
+                new GridBagConstraints();
+
+        outerGbc.gridx = 0;
+        outerGbc.gridy = 0;
+
+        outerGbc.weightx = 1.0;
+        outerGbc.weighty = 1.0;
+
+        outerGbc.fill =
+                GridBagConstraints.BOTH;
+
+        outerGbc.anchor =
+                GridBagConstraints.CENTER;
+
+        outerPanel.add(
+                panel,
+                outerGbc
+        );
+
 
         return outerPanel;
     }
+
+
+// =========================================================
+// GridBag용 라벨
+// =========================================================
+
+    private JLabel createGridFormLabel(
+            String text
+    ) {
+
+        JLabel label =
+                new JLabel(text);
+
+        label.setFont(
+                ThemeManager.titleFont(17)
+        );
+
+        label.setForeground(
+                ThemeManager.TEXT_DARK
+        );
+
+        label.setHorizontalAlignment(
+                SwingConstants.LEFT
+        );
+
+        label.setPreferredSize(
+                new Dimension(95, 46)
+        );
+
+        return label;
+    }
+
+
+// =========================================================
+// 라벨용 GridBagConstraints
+// =========================================================
+
+    private GridBagConstraints createLabelGbc(
+            GridBagConstraints original
+    ) {
+
+        GridBagConstraints gbc =
+                (GridBagConstraints)
+                        original.clone();
+
+        gbc.gridx = 0;
+
+        gbc.gridwidth = 1;
+
+        gbc.weightx = 0;
+
+        gbc.fill =
+                GridBagConstraints.NONE;
+
+        gbc.anchor =
+                GridBagConstraints.WEST;
+
+        gbc.insets =
+                new Insets(
+                        0,
+                        0,
+                        14,
+                        18
+                );
+
+        return gbc;
+    }
+
+
+// =========================================================
+// ComboBox 스타일
+// =========================================================
+
+    private JComboBox<Integer> createStyledComboBox(
+            Integer[] values
+    ) {
+
+        JComboBox<Integer> box =
+                new JComboBox<>(values);
+
+        box.setFont(
+                ThemeManager.bodyFont(16)
+        );
+
+        box.setPreferredSize(
+                new Dimension(82, 44)
+        );
+
+        box.setBackground(Color.WHITE);
+
+        box.setForeground(
+                ThemeManager.TEXT_DARK
+        );
+
+        return box;
+    }
+
 
     private JLabel createDateLabel(String text) {
         JLabel lbl = new JLabel(text);
