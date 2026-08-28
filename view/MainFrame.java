@@ -276,6 +276,7 @@ public class MainFrame extends JFrame {
                 closeSidebar();
             });
 
+            // 관리자 재인증 주석입니다: 지우지 말 것!
             /*
             btn.addActionListener(e -> {
                 if (screenId != null && screenId != "PROFILE_SELECT") {
