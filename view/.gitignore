@@ -49,3 +49,16 @@
 /GameRecordDetailPanel$GameRecordItem.class
 /GameRecordListPanel$GameRecordItem.class
 /ThemeManager$ScoreRecordChart.class
+/AdminSignupPanel.class
+/AdminSignupPanel$1.class
+/AdminSignupPanel$2.class
+/AdminSignupPanel$BlurpleButton.class
+/AdminSignupPanel$DarkPasswordField.class
+/AdminSignupPanel$DarkTextField.class
+/AdminSignupPanel$CustomPasswordField.class
+/AdminSignupPanel$CustomTextField.class
+/CustomPasswordField.class
+/CustomTextField.class
+/AdminAuthPanel$1.class
+/AdminAuthPanel.class
+/PersonalStatsPanel$LineChartPanel$ChartData.class

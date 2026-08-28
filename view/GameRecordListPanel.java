@@ -32,11 +32,12 @@ public class GameRecordListPanel extends JPanel {
     private GameRecordItem selectedRecordItem;
     private static GameRecordListPanel instance;
 
+    //커밋용 주석
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
         if (id == null) {
-            id = 1;
-            SessionContext.getInstance().setCurrentAdminId(id);
+            System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+            return -1;
         }
         return id;
     }
@@ -46,7 +47,7 @@ public class GameRecordListPanel extends JPanel {
         this.mainFrame = mainFrame;
         instance = this;
 
-        setLayout(new GridBagLayout());
+        setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -58,7 +59,7 @@ public class GameRecordListPanel extends JPanel {
         card.add(buildMemberListPanel(), BorderLayout.WEST);
         card.add(buildRightPanel(), BorderLayout.CENTER);
 
-        add(card);
+        add(card, BorderLayout.CENTER);
         reloadMemberLists();
     }
 
@@ -78,8 +79,8 @@ public class GameRecordListPanel extends JPanel {
             }
         });
         JScrollPane activeScroll = new JScrollPane(activeList);
-        activeScroll.setPreferredSize(new Dimension(300, 220));
-        activeScroll.setMaximumSize(new Dimension(300, 220));
+        activeScroll.setPreferredSize(new Dimension(400, 400));
+        activeScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(activeScroll);
 
         panel.add(Box.createVerticalStrut(15));
@@ -95,8 +96,8 @@ public class GameRecordListPanel extends JPanel {
             }
         });
         JScrollPane inactiveScroll = new JScrollPane(inactiveList);
-        inactiveScroll.setPreferredSize(new Dimension(300, 220));
-        inactiveScroll.setMaximumSize(new Dimension(300, 220));
+        inactiveScroll.setPreferredSize(new Dimension(400, 400));
+        inactiveScroll.setMaximumSize(new Dimension(400, 400));
         panel.add(inactiveScroll);
 
         return panel;
@@ -126,7 +127,7 @@ public class GameRecordListPanel extends JPanel {
         activeRecordLabel.setFont(ThemeManager.titleFont(14));
         activeRecordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(activeRecordLabel);
-        panel.add(Box.createVerticalStrut(4));
+        panel.add(Box.createVerticalStrut(10));
 
         activeRecordList.setFont(ThemeManager.bodyFont(16));
         activeRecordList.addListSelectionListener(e -> {
@@ -137,8 +138,8 @@ public class GameRecordListPanel extends JPanel {
         });
         JScrollPane activeRecordScroll = new JScrollPane(activeRecordList);
         activeRecordScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        activeRecordScroll.setPreferredSize(new Dimension(350, 140));
-        activeRecordScroll.setMaximumSize(new Dimension(350, 140));
+        activeRecordScroll.setPreferredSize(new Dimension(350, 300));
+        activeRecordScroll.setMaximumSize(new Dimension(350, 300));
         panel.add(activeRecordScroll);
 
         panel.add(Box.createVerticalStrut(10));
@@ -147,7 +148,7 @@ public class GameRecordListPanel extends JPanel {
         inactiveRecordLabel.setFont(ThemeManager.titleFont(14));
         inactiveRecordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(inactiveRecordLabel);
-        panel.add(Box.createVerticalStrut(4));
+        panel.add(Box.createVerticalStrut(10));
 
         inactiveRecordList.setFont(ThemeManager.bodyFont(16));
         inactiveRecordList.addListSelectionListener(e -> {
@@ -158,43 +159,53 @@ public class GameRecordListPanel extends JPanel {
         });
         JScrollPane inactiveRecordScroll = new JScrollPane(inactiveRecordList);
         inactiveRecordScroll.setAlignmentX(Component.CENTER_ALIGNMENT);
-        inactiveRecordScroll.setPreferredSize(new Dimension(350, 140));
-        inactiveRecordScroll.setMaximumSize(new Dimension(350, 140));
+        inactiveRecordScroll.setPreferredSize(new Dimension(350, 300));
+        inactiveRecordScroll.setMaximumSize(new Dimension(350, 300));
         panel.add(inactiveRecordScroll);
 
-        panel.add(Box.createVerticalStrut(20));
+        panel.add(Box.createVerticalStrut(10));
 
+        // 1번째 버튼 행: 삭제, 자세히 보기
         JPanel buttonRow1 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
         buttonRow1.setOpaque(false);
         buttonRow1.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        // 삭제 버튼 (상단 좌측)
+        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.DF_RED, Color.WHITE);
+        deleteBtn.setFont(ThemeManager.titleFont(16));
+        deleteBtn.addActionListener(e -> onDeleteClicked());
+
+        // 자세히 보기 버튼 (상단 우측)
         ThemeManager.RoundedButton detailBtn = greenButton("자세히 보기");
-        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
-        activateBtn.setFont(ThemeManager.titleFont(16));
-
         detailBtn.addActionListener(e -> onDetailClicked());
-        activateBtn.addActionListener(e -> onActivateClicked());
 
+        buttonRow1.add(deleteBtn);
         buttonRow1.add(detailBtn);
-        buttonRow1.add(activateBtn);
         panel.add(buttonRow1);
 
         panel.add(Box.createVerticalStrut(10));
 
+        // 2번째 버튼 행: 활성화, 비활성화, 뒤로가기
         JPanel buttonRow2 = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
         buttonRow2.setOpaque(false);
         buttonRow2.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        ThemeManager.RoundedButton activateBtn = new ThemeManager.RoundedButton("활성화", ThemeManager.MAIN_GREEN, Color.WHITE);
+        activateBtn.setFont(ThemeManager.titleFont(16));
+
         ThemeManager.RoundedButton inactivateBtn = new ThemeManager.RoundedButton("비활성화", new Color(180, 160, 140), Color.WHITE);
         inactivateBtn.setFont(ThemeManager.titleFont(16));
-        ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
-        deleteBtn.setFont(ThemeManager.titleFont(16));
+
+        ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로가기", new Color(150, 150, 150), Color.WHITE);
+        backBtn.setFont(ThemeManager.titleFont(16));
+        backBtn.addActionListener(e -> {mainFrame.showScreen("DASHBOARD");});
 
         inactivateBtn.addActionListener(e -> onInactivateClicked());
-        deleteBtn.addActionListener(e -> onDeleteClicked());
+        activateBtn.addActionListener(e -> onActivateClicked());
 
+        buttonRow2.add(activateBtn);
         buttonRow2.add(inactivateBtn);
-        buttonRow2.add(deleteBtn);
+        buttonRow2.add(backBtn);
         panel.add(buttonRow2);
 
         return panel;
@@ -206,7 +217,6 @@ public class GameRecordListPanel extends JPanel {
         return btn;
     }
 
-    // 💡 static 제거 (인스턴스 메서드)
     private void onMemberSelected(Elder elder) {
         this.selectedElder = elder;
         activeRecordModel.clear();

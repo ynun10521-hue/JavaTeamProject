@@ -3,6 +3,7 @@ package game.change;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -30,7 +31,7 @@ public class ChangeDifficultyPanel extends JPanel {
     private JLabel[] bottomTexts = new JLabel[3];
     private JLabel[] infoTexts = new JLabel[3];
     private JLabel[] unitTexts = new JLabel[3];
-    
+
     private int cardIndex = 0;
 
     // 난이도별 정보를 한 곳에 묶어서 관리
@@ -71,25 +72,25 @@ public class ChangeDifficultyPanel extends JPanel {
         // 난이도 정보
         DifficultyOption[] options = {
                 new DifficultyOption(
-                		"쉬움",
-                		"금액 범위: 1만원 내",
-                		"사용 화폐: 2종류",
-                		"계산 단위: 1,000원",
-                		ThemeManager.DF_GREEN, "EASY"),
-                
+                        "쉬움",
+                        "금액 범위: 1만원 내",
+                        "사용 화폐: 2종류",
+                        "계산 단위: 1,000원",
+                        ThemeManager.DF_GREEN, "EASY"),
+
                 new DifficultyOption(
-                		"보통",
-                		"금액 범위: 5만원 내",
-                		"사용 화폐: 5종류",
-                		"계산 단위: 100원",
-                		ThemeManager.DF_YELLOW, "NORMAL"),
-                
+                        "보통",
+                        "금액 범위: 5만원 내",
+                        "사용 화폐: 5종류",
+                        "계산 단위: 100원",
+                        ThemeManager.DF_YELLOW, "NORMAL"),
+
                 new DifficultyOption(
-                		"어려움",
-                		"금액 범위: 10만원 내",
-                		"사용 화폐: 8종류",
-                		"계산 단위: 10원",
-                		ThemeManager.DF_RED, "HARD")
+                        "어려움",
+                        "금액 범위: 10만원 내",
+                        "사용 화폐: 8종류",
+                        "계산 단위: 10원",
+                        ThemeManager.DF_RED, "HARD")
         };
 
         // 카드 3개
@@ -99,12 +100,12 @@ public class ChangeDifficultyPanel extends JPanel {
         for (DifficultyOption option : options) {
             cardRow.add(buildCard(option));
         }
-        
+
         innerPanel.add(titleLabel, BorderLayout.NORTH);
         innerPanel.add(cardRow, BorderLayout.CENTER);
 
         add(innerPanel, BorderLayout.CENTER);
-        
+
         addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
@@ -112,7 +113,7 @@ public class ChangeDifficultyPanel extends JPanel {
             }
         });
     }
-    
+
     private void resizeComponents() {
 
         double scale = game.getScale(getWidth(), getHeight());
@@ -140,11 +141,11 @@ public class ChangeDifficultyPanel extends JPanel {
         revalidate();
         repaint();
     }
-    
+
     private JComponent buildCard(DifficultyOption option) {
 
         ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(option.color(), Color.BLACK, 2, ThemeManager.ARC_MID);
-        
+
         card.setLayout(new BorderLayout());
         card.setPreferredSize(new Dimension(200, 250));
 
@@ -176,13 +177,13 @@ public class ChangeDifficultyPanel extends JPanel {
         unitText.setFont(ThemeManager.bodyFont(24));
         unitText.setForeground(ThemeManager.TEXT_DARK);
         unitText.setAlignmentX(Component.CENTER_ALIGNMENT);
-        
+
         // 반응형 처리를 위해 저장
         topTexts[cardIndex] = topText;
         bottomTexts[cardIndex] = bottomText;
         infoTexts[cardIndex] = infoText;
         unitTexts[cardIndex] = unitText;
-        
+
         cardIndex++;
 
         JPanel topWrap = new JPanel(new BorderLayout());
@@ -218,6 +219,13 @@ public class ChangeDifficultyPanel extends JPanel {
         wrapperBtn.setContentAreaFilled(false);
         wrapperBtn.setFocusPainted(false);
         wrapperBtn.setOpaque(false);
+        wrapperBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // 마우스 올렸을 때 카드 배경색을 직접 어둡게 바꿔줌
+        wrapperBtn.getModel().addChangeListener(e -> {
+            boolean hover = wrapperBtn.getModel().isRollover();
+            card.setBg(hover ? option.color().darker() : option.color());
+        });
 
         wrapperBtn.addActionListener(e -> {
             game.setDifficulty(option.key());

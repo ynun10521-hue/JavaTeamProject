@@ -1,0 +1,170 @@
+package view;
+
+import service.AuthService;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+
+public class AdminAuthPanel extends JPanel {
+
+    private final AuthService authService = new AuthService();
+    private final JPasswordField pwField = new JPasswordField(15);
+    private final String clickedScreen;
+
+    public AdminAuthPanel(MainFrame mainFrame, String clickedScreen) {
+        this.clickedScreen = clickedScreen;
+        setLayout(new GridBagLayout());
+        setBackground(ThemeManager.DARK_BG);
+
+        ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
+                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBorder(BorderFactory.createEmptyBorder(80, 110, 80, 110));
+
+        JLabel titleLabel = new JLabel("관리자 인증");
+        titleLabel.setFont(ThemeManager.titleFont(36));
+        ThemeManager.Responsive.registerFont(titleLabel);
+        titleLabel.setForeground(ThemeManager.TEXT_DARK);
+
+        JPanel titleWrap = new JPanel(new GridBagLayout());
+        titleWrap.setOpaque(false);
+        titleWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+        Dimension titleWrapSize = new Dimension(500, 56);
+        titleWrap.setPreferredSize(titleWrapSize);
+        ThemeManager.Responsive.registerSize(titleWrap);
+        titleWrap.add(titleLabel);
+        card.add(titleWrap);
+
+        card.add(Box.createVerticalStrut(45));
+
+        card.add(createPasswordRow("PW", pwField));
+        card.add(Box.createVerticalStrut(20));
+
+        card.add(Box.createVerticalStrut(40));
+
+        ThemeManager.RoundedButton okButton = new ThemeManager.RoundedButton(
+                "확인", ThemeManager.MAIN_GREEN, Color.WHITE);
+        okButton.setFont(ThemeManager.titleFont(26));
+        ThemeManager.Responsive.registerFont(okButton);
+
+        JPanel buttonWrap = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        buttonWrap.setOpaque(false);
+        buttonWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // 3. 패널 크기 지정
+        Dimension buttonWrapSize = new Dimension(500, 70);
+        buttonWrap.setPreferredSize(buttonWrapSize);
+        ThemeManager.Responsive.registerSize(buttonWrap);
+
+        buttonWrap.add(okButton);
+
+        card.add(buttonWrap);
+
+        // 로그인 처리 동작 분리
+        Runnable performAuth = () -> {
+            String pw = new String(pwField.getPassword()).trim();
+
+            try {
+                int adminId = currentAdminId();
+                boolean authSuccess = authService.authAdmin(adminId, pw);
+                if (authSuccess==true){
+                    mainFrame.showScreen(clickedScreen);
+                }
+            } catch (AuthService.LoginException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "관리자 인증 실패", JOptionPane.WARNING_MESSAGE);
+            }
+        };
+
+        Runnable LoginSighup = () ->{
+            AdminSignupPanel popup = new AdminSignupPanel(mainFrame);
+            popup.setVisible(true);
+        };
+
+
+        okButton.addActionListener(e -> performAuth.run());
+
+
+        // 엔터키 키 리스너 등록
+        KeyAdapter enterKeyListener = new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    performAuth.run();
+                }
+            }
+        };
+
+        pwField.addKeyListener(enterKeyListener);
+
+        add(card);
+
+        card.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && card.isShowing()) {
+                SwingUtilities.invokeLater(() -> {
+                    card.revalidate();
+                    card.repaint();
+                });
+            }
+        });
+    }
+
+    private int currentAdminId() {
+        Integer id = SessionContext.getInstance().getCurrentAdminId();
+        if (id == null) {
+            System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+            return -1;
+        }
+        return id;
+    }
+
+    // 비밀번호 입력창
+    private JPanel createPasswordRow(String labelText, JPasswordField pwField) {
+        JPanel rowPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
+        rowPanel.setOpaque(false);
+        rowPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel label = new JLabel(labelText);
+        label.setFont(ThemeManager.titleFont(24));
+        ThemeManager.Responsive.registerFont(label);
+        label.setForeground(ThemeManager.TEXT_DARK);
+        label.setPreferredSize(new Dimension(100, 44));
+        ThemeManager.Responsive.registerSize(label);
+
+        pwField.setFont(ThemeManager.bodyFont(20));
+        ThemeManager.Responsive.registerFont(pwField);
+
+        JLayeredPane fieldWrap = ThemeManager.wrapFieldRounded(pwField, 260, 44, ThemeManager.ARC_MID);
+        ThemeManager.Responsive.registerSize(fieldWrap);
+
+        char maskChar = pwField.getEchoChar();
+
+        ThemeManager.RoundedButton toggleBtn = new ThemeManager.RoundedButton(
+                "보기", ThemeManager.MAIN_GREEN, Color.WHITE);
+        toggleBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
+        toggleBtn.setFont(ThemeManager.bodyFont(18));
+        ThemeManager.Responsive.registerFont(toggleBtn);
+        toggleBtn.setPreferredSize(new Dimension(95, 44));
+        ThemeManager.Responsive.registerSize(toggleBtn);
+        toggleBtn.addActionListener(e -> {
+            if (pwField.getEchoChar() == 0) {
+                pwField.setEchoChar(maskChar);
+                toggleBtn.setText("보기");
+            } else {
+                pwField.setEchoChar((char) 0);
+                toggleBtn.setText("숨기기");
+            }
+        });
+
+        rowPanel.add(label);
+        rowPanel.add(fieldWrap);
+        rowPanel.add(toggleBtn);
+
+        Dimension rowSize = new Dimension(500, 44);
+        rowPanel.setPreferredSize(rowSize);
+        ThemeManager.Responsive.registerSize(rowPanel);
+
+        return rowPanel;
+    }
+}

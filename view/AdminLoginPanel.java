@@ -54,34 +54,62 @@ public class AdminLoginPanel extends JPanel {
                 "확인", ThemeManager.MAIN_GREEN, Color.WHITE);
         okButton.setFont(ThemeManager.titleFont(26));
         ThemeManager.Responsive.registerFont(okButton);
+        
+        ThemeManager.RoundedButton signupButton = new ThemeManager.RoundedButton(
+                "회원가입", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
+        signupButton.setFont(ThemeManager.titleFont(26));
+        ThemeManager.Responsive.registerFont(signupButton);
+        
+        JPanel buttonWrap = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        buttonWrap.setOpaque(false);
+        buttonWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel okWrap = new JPanel(new GridBagLayout());
-        okWrap.setOpaque(false);
-        okWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
-        Dimension okWrapSize = new Dimension(500, 70);
-        okWrap.setPreferredSize(okWrapSize);
-        ThemeManager.Responsive.registerSize(okWrap);
-        okWrap.add(okButton);
-        card.add(okWrap);
+        // 3. 패널 크기 지정
+        Dimension buttonWrapSize = new Dimension(500, 70);
+        buttonWrap.setPreferredSize(buttonWrapSize);
+        ThemeManager.Responsive.registerSize(buttonWrap);
 
-        // 🌟 로그인 처리 동작 분리
+        // 4. 하나의 패널에 두 버튼을 모두 추가
+        buttonWrap.add(okButton);
+        buttonWrap.add(signupButton);
+
+        // 5. 최종적으로 card에 패널 추가
+        card.add(buttonWrap);
+        
+        // 로그인 처리 동작 분리
         Runnable performLogin = () -> {
             String id = idField.getText().trim();
             String pw = new String(pwField.getPassword()).trim();
-            String facilityNo = facilityField.getText().trim();
+            String facilityNoText = facilityField.getText().trim();
 
             try {
-                int adminId = authService.loginAdmin(id, pw, facilityNo);
+                int adminId = authService.loginAdmin(id, pw, facilityNoText);
+
+                // 🛠️ 여기에 로그 추가!
+                System.out.println("👉 [DEBUG] 로그인 성공! AuthService가 리턴한 adminId: " + adminId);
+
                 SessionContext.getInstance().setCurrentAdminId(adminId);
+
+                // 🛠️ 세션에 잘 들어갔는지 바로 확인!
+                System.out.println("👉 [DEBUG] 세션에 저장된 직후의 adminId: " + SessionContext.getInstance().getCurrentAdminId());
+
                 mainFrame.showScreen("DASHBOARD");
             } catch (AuthService.LoginException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "로그인 실패", JOptionPane.WARNING_MESSAGE);
             }
         };
 
+        Runnable LoginSighup = () ->{
+        	AdminSignupPanel popup = new AdminSignupPanel(mainFrame);
+            popup.setVisible(true);
+        };
+        
+        
         okButton.addActionListener(e -> performLogin.run());
-
-        // 🌟 엔터키 키 리스너 등록
+        signupButton.addActionListener(e -> LoginSighup.run());
+        
+        
+        // 엔터키 키 리스너 등록
         KeyAdapter enterKeyListener = new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {

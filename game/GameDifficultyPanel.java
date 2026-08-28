@@ -57,7 +57,7 @@ public class GameDifficultyPanel extends JPanel {
     }
 
     /**
-     * 🎮 게임 종류(gameType)에 따라 switch 문으로 알맞은 난이도 패널을 생성해주는 편의 팩토리 메서드
+     * 게임 종류(gameType)에 따라 switch 문으로 알맞은 난이도 패널을 생성해주는 편의 팩토리 메서드
      * @param gameType "focus", "memory", "word", "picture", "flag", "change"
      * @param onSelectCallback 0: 쉬움, 1: 보통, 2: 어려움 선택 시 콜백
      */
@@ -166,6 +166,14 @@ public class GameDifficultyPanel extends JPanel {
         wrapperBtn.setBorder(BorderFactory.createEmptyBorder());
         wrapperBtn.setContentAreaFilled(false);
         wrapperBtn.setOpaque(false);
+        wrapperBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        // 마우스 올렸을 때 카드 배경색을 직접 어둡게 바꿔줌
+        wrapperBtn.getModel().addChangeListener(e -> {
+            boolean hover = wrapperBtn.getModel().isRollover();
+            card.setBg(hover ? color.darker() : color);
+        });
+
         wrapperBtn.addActionListener(clickListener);
 
         return wrapperBtn;

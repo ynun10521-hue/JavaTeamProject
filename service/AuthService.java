@@ -35,31 +35,119 @@ public class AuthService {
         if (facilityNoText == null || facilityNoText.isBlank()) {
             throw new LoginException("시설번호를 입력해주세요.");
         }
- 
-        int facilityNo;
+
+        int adminIdInput;
         try {
-            facilityNo = Integer.parseInt(facilityNoText.trim());
+            adminIdInput = Integer.parseInt(facilityNoText.trim());
         } catch (NumberFormatException ex) {
             throw new LoginException("시설번호는 숫자로 입력해주세요.");
         }
- 
+
+        // 데이터베이스의 admin_id와 login_id가 모두 일치하는 관리자를 정확히 조회
         String sql = "SELECT admin_id, login_pw FROM user_admin WHERE admin_id = ? AND login_id = ?";
+
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, facilityNo);
+
+            pstmt.setInt(1, adminIdInput);
             pstmt.setString(2, id);
+
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (!rs.next()) {
-                    throw new LoginException("존재하지 않는 ID이거나 시설번호가 일치하지 않습니다.");
+                    throw new LoginException("입력하신 관리자 번호 또는 ID가 일치하지 않습니다.");
                 }
+
                 String dbPw = rs.getString("login_pw");
                 if (!pw.equals(dbPw)) {
                     throw new LoginException("비밀번호가 일치하지 않습니다.");
                 }
+
+                // 정확한 DB상의 admin_id를 반환
                 return rs.getInt("admin_id");
             }
         } catch (SQLException e) {
             throw new LoginException("DB 연결에 실패했습니다: " + e.getMessage());
+        }
+    }
+    
+ // 1. 아이디 중복 확인
+    public boolean checkIdDuplicate(String loginId) {
+        String sql = "SELECT COUNT(*) FROM user_admin WHERE login_id = ?"; 
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, loginId);
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) == 0; 
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("아이디 중복확인 실패: " + e.getMessage());
+        }
+        return false;
+    }
+
+    // 2. 회원가입
+    public void signupAdmin(String adminName, String facilityName, String loginId, String loginPw) throws Exception {
+        String sql = "INSERT INTO user_admin (admin_name, facility_name, login_id, login_pw, created_at) VALUES (?, ?, ?, ?, NOW())"; // 요기 수정!
+        
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, adminName);
+            pstmt.setString(2, facilityName);
+            pstmt.setString(3, loginId);
+            pstmt.setString(4, loginPw);
+            
+            pstmt.executeUpdate(); 
+        }
+    }
+    
+    public boolean checkFacilityDuplicate(String facilityName) {
+        String sql = "SELECT COUNT(*) FROM user_admin WHERE facility_name = ?"; 
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, facilityName);
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) == 0; // 0이면 중복 없음(true), 1 이상이면 이미 존재함(false)
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("기관명 중복확인 실패: " + e.getMessage());
+        }
+        return false;
+    }
+
+    // 사이드바에서 관리자 메뉴 진입 시 (재인증)
+    public boolean authAdmin(int adminId, String pw) throws LoginException {
+        if (pw == null || pw.isBlank()) {
+            throw new LoginException("비밀번호를 입력해주세요.");
+        }
+
+        String sql = "SELECT login_pw FROM user_admin WHERE admin_id = ?";
+
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, adminId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    String dbPw = rs.getString("login_pw");
+
+                    if (!pw.equals(dbPw)) {
+                        throw new LoginException("비밀번호가 일치하지 않습니다.");
+                    }
+                    return true;
+                } else {
+                    throw new LoginException("존재하지 않는 관리자 정보입니다.");
+                }
+            }
+        } catch (SQLException e) {
+            throw new LoginException("DB 연결 및 조회에 실패했습니다: " + e.getMessage());
         }
     }
 }

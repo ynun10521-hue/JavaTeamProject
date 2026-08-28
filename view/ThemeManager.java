@@ -48,6 +48,12 @@ public class ThemeManager {
         return new Font(FONT_NAME, Font.PLAIN, size);
     }
 
+    // 🌟 버튼 계열 공용 마우스오버 색상 계산 (배경색을 살짝 어둡게)
+    private static Color hoverColor(Color base) {
+        if (base == null) return null;
+        return base.darker();
+    }
+
     // ===================== 공용 둥근 UI 부품 =====================
 
     /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 */
@@ -131,7 +137,6 @@ public class ThemeManager {
         }
     }
 
-    /** 배경/테두리까지 둥글게 채워 그리는 버튼 */
     public static class RoundedButton extends JButton {
         public RoundedButton(String text, Color bg, Color fg) {
             super(text);
@@ -143,22 +148,22 @@ public class ThemeManager {
             setContentAreaFilled(false);
             setBorderPainted(false);
             setBorder(BorderFactory.createEmptyBorder(14, 34, 14, 34));
+            setCursor(new Cursor(Cursor.HAND_CURSOR)); // 클릭 가능한 요소라는 걸 커서로도 알려줌
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(getBackground());
+            Color base = getBackground();
+            g2.setColor((isEnabled() && getModel().isRollover()) ? hoverColor(base) : base);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), ARC_MID, ARC_MID);
             g2.dispose();
             super.paintComponent(g);
         }
     }
 
-    /**
-     * 텍스트필드/비밀번호필드를 둥근 배경 위에 얹어서 반환
-     */
+    // 텍스트필드/비밀번호필드를 둥근 배경 위에 얹어서 반환
     public static JLayeredPane wrapFieldRounded(JTextField field, int width, int height, int arc) {
         JLayeredPane layered = new JLayeredPane();
         layered.setPreferredSize(new Dimension(width, height));
@@ -189,7 +194,7 @@ public class ThemeManager {
         return layered;
     }
 
-    /** 배경/테두리까지 둥글게 그리는 텍스트 입력창 */
+    // 배경/테두리까지 둥글게 그리는 텍스트 입력창
     public static class RoundedTextField extends JTextField {
         private final int arc;
 
@@ -222,43 +227,12 @@ public class ThemeManager {
         }
     }
 
-    /** 배경/테두리까지 둥글게 그리는 비밀번호 입력창 */
-    public static class RoundedPasswordField extends JPasswordField {
-        private final int arc;
 
-        public RoundedPasswordField(int columns, int arc) {
-            super(columns);
-            this.arc = arc;
-            setOpaque(false);
-            setBorder(BorderFactory.createEmptyBorder(8, 16, 8, 16));
-            setFont(bodyFont(SIZE_BODY));
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
-            g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
-            g2.dispose();
-            super.paintComponent(g);
-        }
-
-        @Override
-        protected void paintBorder(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(LINE_GRAY);
-            g2.setStroke(new BasicStroke(1.5f));
-            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, arc, arc);
-            g2.dispose();
-        }
-    }
-
-    /** 동그란 버튼 */
+    // 동그란 버튼 - 클릭 시 색이 바뀌던 것
     public static class CircleButton extends JButton {
         private final Color unClickBackground;
         private final Color clickBackground;
+        private final Color hoverBackground;
 
         int size = 45;
 
@@ -266,6 +240,7 @@ public class ThemeManager {
             super(text);
             this.unClickBackground = unClickBackground;
             this.clickBackground = clickBackground;
+            this.hoverBackground = hoverColor(unClickBackground);
 
             setPreferredSize(new Dimension(size, size));
             setOpaque(false);
@@ -275,6 +250,7 @@ public class ThemeManager {
             setBackground(unClickBackground);
             setForeground(foreground);
             setFont(bodyFont(15));
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
 
             setLayout(new GridBagLayout());
 
@@ -286,6 +262,18 @@ public class ThemeManager {
 
                 @Override
                 public void mouseReleased(MouseEvent e) {
+                    setBackground(contains(e.getPoint()) ? hoverBackground : unClickBackground);
+                }
+
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    if (getBackground() != clickBackground) {
+                        setBackground(hoverBackground);
+                    }
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
                     setBackground(unClickBackground);
                 }
             });
@@ -305,7 +293,7 @@ public class ThemeManager {
         }
     }
 
-    /** 배경만 둥글게 채워주는 버튼 */
+    // 배경만 둥글게 채워주는 버튼
     public static class RoundedCardButton extends JButton {
         private final int arc;
 
@@ -314,20 +302,22 @@ public class ThemeManager {
             setFocusPainted(false);
             setContentAreaFilled(false);
             setBorderPainted(false);
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(getBackground());
+            Color base = getBackground();
+            g2.setColor((isEnabled() && getModel().isRollover()) ? hoverColor(base) : base);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
             g2.dispose();
             super.paintComponent(g);
         }
     }
 
-    /** 점수 및 최고기록 차트 패널 */
+    // 점수 및 최고기록 차트 패널
     public static class ScoreRecordChart extends JPanel {
         private int scoreVal = 0;
         private int recordVal = 0;
@@ -413,9 +403,7 @@ public class ThemeManager {
         }
     }
 
-    /**
-     * 창 크기 변경 시 등록된 컴포넌트들의 폰트/크기를 비율에 맞춰 자동 조정
-     */
+    // 창 크기 변경 시 등록된 컴포넌트들의 폰트/크기를 비율에 맞춰 자동 조정
     public static class Responsive {
         private static final java.util.Map<Component, Font> fontBase = new java.util.IdentityHashMap<>();
         private static final java.util.Map<JComponent, Dimension> sizeBase = new java.util.IdentityHashMap<>();

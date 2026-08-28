@@ -12,6 +12,7 @@ public class SessionContext {
  
     private Elder currentMember;
     private Integer currentAdminId;
+    private String currentFacilityName;
  
     private SessionContext() {
     }
@@ -27,13 +28,12 @@ public class SessionContext {
     public Elder getCurrentMember() {
         return currentMember;
     }
- 
-    public void setCurrentAdminId(Integer adminId) {
-        this.currentAdminId = adminId;
-    }
+
+    public void setCurrentAdminId(Integer adminId) {this.currentAdminId = adminId;}
  
     public Integer getCurrentAdminId() {
         return currentAdminId;
     }
+
 }
  
