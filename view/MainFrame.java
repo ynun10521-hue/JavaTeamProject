@@ -96,7 +96,6 @@ public class MainFrame extends JFrame {
         GameSelectPanel gameSelectPanel = new GameSelectPanel(this);
         PictureDifficultyPanel difficultyPanel = new PictureDifficultyPanel(this);
         WordGameContainer wordGameContainer = new WordGameContainer(this);
-        GuardianManagePanel guardianManagePanel = new GuardianManagePanel(this);
         ShowOffPanel showOffPanel = new ShowOffPanel(this);
         memoryPanel = new MemoryPanel(this);
         changeGamePanel = new ChangeGamePanel(this);
@@ -104,7 +103,6 @@ public class MainFrame extends JFrame {
         FlagGamePanel flagGamePanel = new FlagGamePanel(this, false);
         PictureIntroPanel pictureIntroPanel = new PictureIntroPanel(this);
         PersonalStatsPanel personalstats = new PersonalStatsPanel(this);
-        GameRecordListPanel gameRecordListPanel = new GameRecordListPanel(this);
 
         // 2. 화면 관리 컨테이너에 등록
         registerScreen(adminLoginPanel, "ADMIN_LOGIN");
@@ -112,8 +110,6 @@ public class MainFrame extends JFrame {
         registerScreen(gameSelectPanel, "GAME_SELECT");
         registerScreen(difficultyPanel, "DIFFICULTY");
         registerScreen(wordGameContainer, "WORD_GAME");
-        registerScreen(guardianManagePanel, "GUARDIAN_MANAGE");
-        registerScreen(gameRecordListPanel, "GAME_RECORD");
         registerScreen(showOffPanel, "SHOW_OFF");
         registerScreen(memoryPanel, "MEMORY_GAME");
         registerScreen(changeGamePanel, "CHANGE_GAME");
@@ -491,6 +487,12 @@ public class MainFrame extends JFrame {
         } else if ("MEMBER_MANAGE".equals(screenId)) {
             MemberManagePanel memberManagePanel = new MemberManagePanel(this);
             registerScreen(memberManagePanel, "MEMBER_MANAGE");
+        } else if ("GUARDIAN_MANAGE".equals(screenId)) {
+            GuardianManagePanel guardianManagePanel = new GuardianManagePanel(this);
+            registerScreen(guardianManagePanel, "GUARDIAN_MANAGE");
+        } else if ("GAME_RECORD".equals(screenId)) {
+            GameRecordListPanel gameRecordListPanel = new GameRecordListPanel(this);
+            registerScreen(gameRecordListPanel, "GAME_RECORD");
         }
 
         if ("FOCUS_GAME".equals(screenId) || "FOCUS_DIFFICULTY".equals(screenId)) {

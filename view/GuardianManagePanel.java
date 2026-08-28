@@ -31,12 +31,18 @@ public class GuardianManagePanel extends JPanel {
     private final JTextField phoneField = new RoundedTextField(18);       // 전화번호 = login_id
     private final JPasswordField pwField = new RoundedPasswordField(18);  // login_pw
 
+    private int adminId;
+
     private Elder selectedElder;
     private Guardian selectedGuardian;
 
     private int currentAdminId() {
         Integer id = SessionContext.getInstance().getCurrentAdminId();
-        return id != null ? id : 1;
+        if (id == null) {
+            System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
+            return -1;
+        }
+        return id;
     }
 
     public GuardianManagePanel(MainFrame mainFrame) {
@@ -55,7 +61,6 @@ public class GuardianManagePanel extends JPanel {
         card.add(buildFormPanel(), BorderLayout.CENTER);
 
         add(card, BorderLayout.CENTER);
-        reloadMemberList();
     }
 
     private JPanel buildListPanel() {
@@ -303,8 +308,8 @@ public class GuardianManagePanel extends JPanel {
 
     private void reloadMemberList() {
         memberModel.clear();
-        List<Elder> active = memberService.getActiveMembers(currentAdminId());
-        List<Elder> inactive = memberService.getInactiveMembers(currentAdminId());
+        List<Elder> active = memberService.getActiveMembers(adminId);
+        List<Elder> inactive = memberService.getInactiveMembers(adminId);
         for (Elder e : active) memberModel.addElement(e);
         for (Elder e : inactive) memberModel.addElement(e);
     }
@@ -375,4 +380,21 @@ public class GuardianManagePanel extends JPanel {
             g2.dispose();
         }
     }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+
+        this.adminId = currentAdminId();
+
+        System.out.println("👉 [DEBUG] GuardianManagePanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
+
+        if (this.adminId != -1) {
+            reloadMemberList();
+        } else {
+            JOptionPane.showMessageDialog(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
+            mainFrame.showScreen("ADMIN_LOGIN");
+        }
+    }
+
 }
