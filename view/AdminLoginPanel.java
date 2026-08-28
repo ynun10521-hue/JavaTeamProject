@@ -29,13 +29,26 @@ public class AdminLoginPanel extends JPanel {
         ThemeManager.Responsive.registerFont(titleLabel);
         titleLabel.setForeground(ThemeManager.TEXT_DARK);
 
+        JLabel subTitleLabel = new JLabel("시설 관리자 계정 정보를 입력해주세요");
+        subTitleLabel.setFont(ThemeManager.bodyFont(15));
+        ThemeManager.Responsive.registerFont(subTitleLabel);
+        subTitleLabel.setForeground(new Color(110, 110, 110));
+
         JPanel titleWrap = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        titleWrap.add(titleLabel, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        titleWrap.add(subTitleLabel, gbc);
+
         titleWrap.setOpaque(false);
         titleWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
-        Dimension titleWrapSize = new Dimension(500, 56);
+        Dimension titleWrapSize = new Dimension(500, 65);
         titleWrap.setPreferredSize(titleWrapSize);
         ThemeManager.Responsive.registerSize(titleWrap);
-        titleWrap.add(titleLabel);
         card.add(titleWrap);
 
         card.add(Box.createVerticalStrut(45));
