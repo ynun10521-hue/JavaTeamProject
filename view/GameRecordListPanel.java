@@ -68,7 +68,7 @@ public class GameRecordListPanel extends JPanel {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
 
-        panel.add(sectionLabel("활성회원"));
+        panel.add(sectionLabel("활성 회원"));
         panel.add(Box.createVerticalStrut(8));
         activeList.setVisibleRowCount(6);
         activeList.setFont(ThemeManager.bodyFont(20));
@@ -85,7 +85,7 @@ public class GameRecordListPanel extends JPanel {
 
         panel.add(Box.createVerticalStrut(15));
 
-        panel.add(sectionLabel("비활성회원"));
+        panel.add(sectionLabel("비활성 회원"));
         panel.add(Box.createVerticalStrut(8));
         inactiveList.setVisibleRowCount(6);
         inactiveList.setFont(ThemeManager.bodyFont(20));
@@ -104,9 +104,9 @@ public class GameRecordListPanel extends JPanel {
     }
 
     private JLabel sectionLabel(String text) {
-        JLabel label = new JLabel("---------------" + text + "---------------", SwingConstants.CENTER);
-        label.setFont(ThemeManager.titleFont(16));
-        label.setForeground(ThemeManager.TEXT_DARK);
+        JLabel label = new JLabel(text, SwingConstants.CENTER);
+        label.setFont(ThemeManager.titleFont(20));
+        label.setForeground(ThemeManager.MAIN_GREEN);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
         return label;
     }
