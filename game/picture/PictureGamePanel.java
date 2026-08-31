@@ -22,6 +22,7 @@ import javax.swing.Timer;
 
 import view.MainFrame;
 import view.ThemeManager;
+import view.HelpIcon;
 
 public class PictureGamePanel extends JPanel {
 	private MainFrame mainFrame;
@@ -81,8 +82,23 @@ public class PictureGamePanel extends JPanel {
 		JLabel titleLabel = new JLabel("그림 맞추기 게임 (" + difficulty + ")", SwingConstants.LEFT);
 		titleLabel.setFont(new Font("맑은 고딕", Font.BOLD, 26));
 		titleLabel.setForeground(new Color(50, 60, 55));
-		topPanel.add(titleLabel, BorderLayout.WEST);
 
+		// 도움말
+		HelpIcon helpIcon = new HelpIcon(
+		        "- 카드를 눌러 그림을 확인해 주세요.<br>"
+		        + "- 같은 그림의 카드 두 장을 찾아 맞춰 주세요.<br>"
+		        + "- 모든 카드의 짝을 찾으면 게임이 완료됩니다."
+		);
+
+		// 제목 + 도움말 묶기
+		JPanel titleHelpPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+		titleHelpPanel.setOpaque(false);
+		titleHelpPanel.add(titleLabel);
+		titleHelpPanel.add(helpIcon);
+
+		// 기존 titleLabel 대신 묶음 패널 추가
+		topPanel.add(titleHelpPanel, BorderLayout.WEST);
+		
 		JPanel timerBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
 		timerBox.setOpaque(false);
 

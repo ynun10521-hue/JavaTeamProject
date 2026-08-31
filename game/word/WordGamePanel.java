@@ -12,6 +12,7 @@ import game.SoundManager;
 
 import model.Difficulty;
 import view.ThemeManager;
+import view.HelpIcon;
 
 public class WordGamePanel extends JPanel {
 
@@ -91,10 +92,22 @@ public class WordGamePanel extends JPanel {
         infoPanel.removeAll(); // 기존 세팅 지우기
         infoPanel.setLayout(new GridLayout(1, 3)); // 상단을 3등분으로 쪼개서 영역 분리!
         
+        //도움말 아이콘 추가 + 아이콘과 제목 공간 병합
+        HelpIcon helpIcon = new HelpIcon(
+                "- 그림과 설명을 보고 알맞은 낱말을 맞춰 주세요.<br>"
+                + "- 아래 글자를 눌러 빈칸에 낱말을 완성해 주세요.<br>"
+                + "- 틀려도 한 번 더 도전할 수 있습니다."
+        );
+
+        JPanel progressHelpPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        progressHelpPanel.setOpaque(false);
+        progressHelpPanel.add(progressLabel);
+        progressHelpPanel.add(helpIcon);
+        
         // 1. 왼쪽 구역 (33%): 현재 문제 진행도
         JPanel leftBox = new JPanel(new FlowLayout(FlowLayout.LEFT));
         leftBox.setOpaque(false);
-        leftBox.add(progressLabel);
+        leftBox.add(progressHelpPanel);
         
         // 2. 가운데 구역 (33%): 타이머 (화면 정중앙 고정 = 절대 안 겹치는 안전지대!)
         JPanel centerBox = new JPanel(new FlowLayout(FlowLayout.CENTER));
