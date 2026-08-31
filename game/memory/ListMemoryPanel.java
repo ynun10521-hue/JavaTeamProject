@@ -15,8 +15,10 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.Timer;
+import javax.swing.ToolTipManager;
 
 import view.ThemeManager;
+import view.HelpIcon;
 
 public class ListMemoryPanel extends JPanel {
 
@@ -35,7 +37,7 @@ public class ListMemoryPanel extends JPanel {
     private ThemeManager.RoundedPanel innerPanel;
     private JPanel timerPanel;
     private JPanel buttonPanel;
-
+    
     // 물품 이미지/라벨 반응형 처리
     private ArrayList<JLabel> itemLabels = new ArrayList<>();
     private ArrayList<Image> itemImages = new ArrayList<>();
@@ -61,9 +63,16 @@ public class ListMemoryPanel extends JPanel {
         innerPanel.setBorder(BorderFactory.createEmptyBorder(24, 40, 24, 40));
 
         // 제목
-        titleLabel = new JLabel("물품 목록", SwingConstants.CENTER);
+        titleLabel = new JLabel("다음 물품들을 기억하세요!", SwingConstants.CENTER);
         titleLabel.setFont(ThemeManager.titleFont(32));
 
+        //도움말 아이콘
+        HelpIcon helpIcon = new HelpIcon(
+                "- 목록의 물품을 잘 기억해 주세요.<br>"
+                + "- 시간제한은 없습니다.<br>"
+                + "- 준비가 되면 '장보러 가기'를 눌러 주세요."
+        );
+        
         // 제목 틀
         JPanel titlePanel = new JPanel();
         titlePanel.setOpaque(false);
@@ -119,6 +128,7 @@ public class ListMemoryPanel extends JPanel {
         // 물품 목록 영역
         itemPanel = new ThemeManager.RoundedPanel(Color.WHITE, Color.BLACK, 2, ThemeManager.ARC_MID);
         titlePanel.add(titleLabel);
+        titlePanel.add(helpIcon);
         buttonPanel.add(shoppingBtn);
 
         // 제목 / 목록 / 버튼을 묶는 영역
@@ -148,20 +158,13 @@ public class ListMemoryPanel extends JPanel {
 
     private void resizeComponents() {
 
-        double scale =
-                memoryPanel.getScale(
-                        getWidth(),
-                        getHeight()
-                );
+        double scale = memoryPanel.getScale(getWidth(), getHeight());
 
         // 지나치게 작아지는 것 방지
-        if (scale < 0.7) {
-            scale = 0.7;
-        }
+        if (scale < 0.7) scale = 0.7;
 
         // 내부 카드 여백
-        innerPanel.setBorder(
-                BorderFactory.createEmptyBorder(
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(
                         (int)(24 * scale),
                         (int)(40 * scale),
                         (int)(24 * scale),
@@ -171,6 +174,7 @@ public class ListMemoryPanel extends JPanel {
 
         // 제목
         titleLabel.setFont(ThemeManager.titleFont((int)(32 * scale)));
+
         // 타이머
         timerLabel.setFont(ThemeManager.titleFont((int)(36 * scale)));
         timerPanel.setPreferredSize(new Dimension((int)(160 * scale), (int)(100 * scale)));

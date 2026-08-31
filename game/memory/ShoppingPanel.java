@@ -24,6 +24,7 @@ import javax.swing.SwingConstants;
 import javax.swing.Timer;
 
 import view.ThemeManager;
+import view.HelpIcon;
 
 public class ShoppingPanel extends JPanel {
 
@@ -62,6 +63,13 @@ public class ShoppingPanel extends JPanel {
         shelfWrapper.setOpaque(false);
         shelfWrapper.setBorder(BorderFactory.createEmptyBorder(0, 40, 40, 40));
 
+        //도움말 아이콘
+        HelpIcon helpIcon = new HelpIcon(
+                "- 진열대에서 기억하신 물품을 바구니에 담아주세요.<br>"
+                + "- 바구니의 물품을 다시 클릭하면 진열대로 되돌아갑니다.<br>"
+                + "- 준비가 되면 '장보기 완료'를 눌러 주세요."
+        );
+        
         // 장보기 완료 버튼
         resultBtn = new ThemeManager.RoundedButton("장보기 완료", ThemeManager.MAIN_GREEN, Color.WHITE);
         resultBtn.setFont(ThemeManager.titleFont(28));
@@ -96,6 +104,13 @@ public class ShoppingPanel extends JPanel {
         timerLabel = new JLabel("00 : 00", SwingConstants.CENTER);
         timerLabel.setFont(ThemeManager.titleFont(36));
 
+        // 타이머 + 도움말 묶기
+        JPanel timerHelpPanel = new JPanel();
+        timerHelpPanel.setOpaque(false);
+
+        timerHelpPanel.add(timerLabel);
+        timerHelpPanel.add(helpIcon);
+        
         // 바구니
         basketPanel = new ThemeManager.RoundedPanel(Color.WHITE, Color.BLACK, 2, ThemeManager.ARC_MID);
         basketWrapper = new JPanel(new BorderLayout());
@@ -133,18 +148,18 @@ public class ShoppingPanel extends JPanel {
         gameAreaPanel.add(basketWrapper, BorderLayout.SOUTH);
         innerPanel.add(gameAreaPanel, BorderLayout.CENTER);
 
-        resultButtonPanel.add(timerLabel);
+        resultButtonPanel.add(timerHelpPanel);
         resultButtonPanel.add(resultBtn);
 
         add(innerPanel, BorderLayout.CENTER);
 
         // 화면 크기 변경 감지
         addComponentListener(new java.awt.event.ComponentAdapter() {
-                                 @Override
-                                 public void componentResized(java.awt.event.ComponentEvent e) {
-                                     resizeComponents();
-                                 }
-                             }
+	             @Override
+	             public void componentResized(java.awt.event.ComponentEvent e) {
+	                 resizeComponents();
+	             }
+	         }
         );
     }
 
