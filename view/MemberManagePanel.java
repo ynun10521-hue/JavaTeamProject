@@ -131,22 +131,14 @@ public class MemberManagePanel extends JPanel {
         return label;
     }
 
-    // =========================================================
-// 우측 회원 폼
-// GridBagLayout 기반 UI
-// ※ 회원 관리 로직은 기존 코드 그대로 유지
-// =========================================================
+    // 우측 회원 폼
     private JPanel buildFormPanel() {
 
-        // -----------------------------------------------------
-        // 전체 Wrapper
-        // -----------------------------------------------------
+        // Wrapper
         JPanel outerPanel = new JPanel(new GridBagLayout());
         outerPanel.setOpaque(false);
 
-        // -----------------------------------------------------
-        // 실제 폼 카드
-        // -----------------------------------------------------
+        // Form
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
         panel.setBorder(
@@ -161,11 +153,7 @@ public class MemberManagePanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-
-        // =====================================================
-        // 1. TITLE
-        // =====================================================
-
+        // TITLE
         JLabel title =
                 new JLabel("회원 관리");
 
@@ -190,10 +178,7 @@ public class MemberManagePanel extends JPanel {
         panel.add(title, gbc);
 
 
-        // -----------------------------------------------------
         // Subtitle
-        // -----------------------------------------------------
-
         JLabel subtitle =
                 new JLabel(
                         "회원의 기본 정보와 상태를 관리합니다."
@@ -215,10 +200,7 @@ public class MemberManagePanel extends JPanel {
         panel.add(subtitle, gbc);
 
 
-        // =====================================================
-        // 2. 구분선
-        // =====================================================
-
+        // 구분선
         JSeparator separator =
                 new JSeparator();
 
@@ -234,10 +216,7 @@ public class MemberManagePanel extends JPanel {
         panel.add(separator, gbc);
 
 
-        // =====================================================
-        // 3. 사진 영역
-        // =====================================================
-
+        // 사진 영역
         JLabel picLabel =
                 createGridFormLabel("사진");
 
@@ -259,10 +238,7 @@ public class MemberManagePanel extends JPanel {
         panel.add(picLabel, gbc);
 
 
-        // -----------------------------------------------------
         // 사진 오른쪽 영역
-        // -----------------------------------------------------
-
         JPanel photoContent =
                 new JPanel(
                         new GridBagLayout()
@@ -283,10 +259,7 @@ public class MemberManagePanel extends JPanel {
                 new Insets(0, 0, 0, 0);
 
 
-        // -----------------------------------------------------
         // Profile Image
-        // -----------------------------------------------------
-
         profileImageLabel =
                 new JLabel("No Image");
 
@@ -333,10 +306,7 @@ public class MemberManagePanel extends JPanel {
         );
 
 
-        // -----------------------------------------------------
         // 사진 설명 + 버튼
-        // -----------------------------------------------------
-
         JPanel photoInfo =
                 new JPanel();
 
@@ -461,10 +431,7 @@ public class MemberManagePanel extends JPanel {
         panel.add(photoContent, gbc);
 
 
-        // =====================================================
-        // 4. 이름
-        // =====================================================
-
+        // 이름
         gbc.gridy = 4;
 
         panel.add(
@@ -491,11 +458,7 @@ public class MemberManagePanel extends JPanel {
                 gbc
         );
 
-
-        // =====================================================
-        // 5. 별명
-        // =====================================================
-
+        // 별명
         gbc.gridx = 0;
         gbc.gridy = 5;
 
@@ -520,10 +483,7 @@ public class MemberManagePanel extends JPanel {
         );
 
 
-        // =====================================================
-        // 6. 성별
-        // =====================================================
-
+        // 성별
         JPanel genderPanel =
                 new JPanel(
                         new FlowLayout(
@@ -598,10 +558,7 @@ public class MemberManagePanel extends JPanel {
         );
 
 
-        // =====================================================
-        // 7. 생년월일
-        // =====================================================
-
+        // 생년월일
         JPanel birthPanel =
                 new JPanel(
                         new FlowLayout(
@@ -689,10 +646,7 @@ public class MemberManagePanel extends JPanel {
         );
 
 
-        // =====================================================
-        // 8. 구분선
-        // =====================================================
-
+        // 구분선
         JSeparator formSeparator =
                 new JSeparator();
 
@@ -719,10 +673,7 @@ public class MemberManagePanel extends JPanel {
         );
 
 
-        // =====================================================
-        // 9. 버튼
-        // =====================================================
-
+        // 버튼
         ThemeManager.RoundedButton newBtn =
                 greenButton("신규 추가");
 
@@ -759,11 +710,6 @@ public class MemberManagePanel extends JPanel {
                 ThemeManager.titleFont(17)
         );
 
-
-        // -----------------------------------------------------
-        // 버튼 크기 통일
-        // -----------------------------------------------------
-
         Dimension buttonSize =
                 new Dimension(0, 48);
 
@@ -773,12 +719,6 @@ public class MemberManagePanel extends JPanel {
         confirmBtn.setPreferredSize(buttonSize);
         toggleActiveBtn.setPreferredSize(buttonSize);
         backBtn.setPreferredSize(buttonSize);
-
-
-        // =====================================================
-        // 기존 로직 그대로
-        // =====================================================
-
         setFieldsEditable(false);
 
 
@@ -839,10 +779,7 @@ public class MemberManagePanel extends JPanel {
         });
 
 
-        // =====================================================
         // 버튼 Grid
-        // =====================================================
-
         JPanel buttonPanel =
                 new JPanel(
                         new GridLayout(
@@ -883,10 +820,7 @@ public class MemberManagePanel extends JPanel {
         );
 
 
-        // =====================================================
         // 최종
-        // =====================================================
-
         GridBagConstraints outerGbc =
                 new GridBagConstraints();
 
@@ -1209,8 +1143,8 @@ public class MemberManagePanel extends JPanel {
                     "알림", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        selectedElder.setActive(!selectedElder.isActive()); // 활성 상태 반전
-        memberService.updateInfo(selectedElder); // 정보 업데이트
+        selectedElder.setActive(!selectedElder.isActive());
+        memberService.updateInfo(selectedElder);
         clearForm();
         reloadLists();
     }
@@ -1222,10 +1156,10 @@ public class MemberManagePanel extends JPanel {
 
         nameField.setText("");
         nicknameField.setText("");
-        genderGroup.clearSelection(); // 성별 선택 초기화
-        yearBox.setSelectedIndex(0);  // 연도 초기화
-        monthBox.setSelectedIndex(0); // 월 초기화
-        dayBox.setSelectedIndex(0);   // 일 초기화
+        genderGroup.clearSelection();
+        yearBox.setSelectedIndex(0);
+        monthBox.setSelectedIndex(0);
+        dayBox.setSelectedIndex(0);
         toggleActiveBtn.setText("비활성화");
 
         profileImageLabel.setIcon(null);
@@ -1246,7 +1180,7 @@ public class MemberManagePanel extends JPanel {
     }
 
     private static class RoundedToggleButton extends JToggleButton {
-        private static final int ARC = 12; // 캡슐형(999) 대신 모서리가 부드러운 12px 라운드로 변경
+        private static final int ARC = 12;
 
         RoundedToggleButton(String text) {
             super(text);
@@ -1254,7 +1188,7 @@ public class MemberManagePanel extends JPanel {
             setContentAreaFilled(false);
             setFocusPainted(false);
             setBorderPainted(false);
-            setFont(ThemeManager.bodyFont(16)); // 폰트 크기 정돈
+            setFont(ThemeManager.bodyFont(16));
             setBorder(new EmptyBorder(8, 20, 8, 20)); // 여백 조절
         }
 
@@ -1264,20 +1198,16 @@ public class MemberManagePanel extends JPanel {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
             if (!isEnabled()) {
-                // 비활성 상태: 연한 회색 배경
                 g2.setColor(new Color(242, 242, 238));
                 setForeground(new Color(170, 170, 165));
             } else if (isSelected()) {
-                // 선택된 상태: 메인 그린 + 텍스트 화이트
                 g2.setColor(ThemeManager.MAIN_GREEN);
                 setForeground(Color.WHITE);
             } else {
-                // 기본 상태: 크림톤/화이트 카드 느낌의 배경
                 g2.setColor(Color.WHITE);
                 setForeground(ThemeManager.TEXT_DARK);
             }
 
-            // 배경 채우기 (Arc를 12로 주어 세련된 카드 모서리 구현)
             g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), ARC, ARC));
             g2.dispose();
 
@@ -1289,7 +1219,6 @@ public class MemberManagePanel extends JPanel {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            // 테두리 색상: 선택됐을 때는 메인 그린, 평소에는 은은한 고급 테두리 톤 (#E3E0D7)
             g2.setColor(isSelected() ? ThemeManager.MAIN_GREEN : new Color(227, 224, 215));
             g2.draw(new RoundRectangle2D.Float(0, 0, getWidth() - 1, getHeight() - 1, ARC, ARC));
 

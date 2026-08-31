@@ -27,9 +27,9 @@ public class GuardianManagePanel extends JPanel {
     private final JList<Elder> memberList = new JList<>(memberModel);
     private final JList<Guardian> guardianList = new JList<>(guardianModel);
 
-    private final JTextField nameField = new RoundedTextField(18);
-    private final JTextField phoneField = new RoundedTextField(18);       // 전화번호 = login_id
-    private final JPasswordField pwField = new RoundedPasswordField(18);  // login_pw
+    private final JTextField nameField = new RoundedTextField(15);
+    private final JTextField phoneField = new RoundedTextField(15);       // 전화번호 = login_id
+    private final JPasswordField pwField = new RoundedPasswordField(15);  // login_pw
 
     private int adminId;
 
@@ -50,12 +50,12 @@ public class GuardianManagePanel extends JPanel {
 
         setLayout(new BorderLayout());
         setBackground(ThemeManager.DARK_BG);
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                 ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
-        card.setLayout(new BorderLayout(30, 0));
-        card.setBorder(BorderFactory.createEmptyBorder(60, 70, 60, 70));
+        card.setLayout(new BorderLayout(20, 20));
+        card.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
 
         card.add(buildListPanel(), BorderLayout.WEST);
         card.add(buildFormPanel(), BorderLayout.CENTER);
@@ -113,27 +113,188 @@ public class GuardianManagePanel extends JPanel {
         return label;
     }
 
+    // 우측 폼
     private JPanel buildFormPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        // Wrapper
+        JPanel outerPanel = new JPanel(new GridBagLayout());
+        outerPanel.setOpaque(false);
+
+        // Form
+        JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        JLabel title = new JLabel("보호자 등록", SwingConstants.CENTER);
+        GridBagConstraints gbc = new GridBagConstraints();
+
+        gbc.insets = new Insets(0, 0, 0, 0);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.anchor = GridBagConstraints.WEST;
+
+        // Title
+        JLabel title = new JLabel("보호자 등록");
         title.setFont(ThemeManager.titleFont(34));
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        panel.add(title);
-        panel.add(Box.createVerticalStrut(40));
+        title.setForeground(ThemeManager.TEXT_DARK);
 
-        panel.add(formRow("이름", nameField));
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(formRow("전화번호", phoneField));
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(formRow("비밀번호", pwField));
-        panel.add(Box.createVerticalStrut(30));
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
 
-        ThemeManager.RoundedButton editBtn = greenButton("수정");
-        ThemeManager.RoundedButton confirmBtn = greenButton("확인");
+        gbc.weightx = 1.0;
+        gbc.weighty = 0;
+
+        gbc.insets =
+                new Insets(0, 0, 4, 0);
+
+        panel.add(title, gbc);
+
+        // Subtitle
+
+        JLabel subtitle =
+                new JLabel(
+                        "회원의 보호자 정보를 관리합니다."
+                );
+
+        subtitle.setFont(
+                ThemeManager.bodyFont(14)
+        );
+
+        subtitle.setForeground(
+                new Color(125, 125, 120)
+        );
+
+        gbc.gridy = 1;
+
+        gbc.insets =
+                new Insets(0, 0, 22, 0);
+
+        panel.add(subtitle, gbc);
+
+        // 구분선
+
+        JSeparator separator =
+                new JSeparator();
+
+        separator.setForeground(
+                new Color(225, 223, 215)
+        );
+
+        gbc.gridy = 2;
+
+        gbc.insets =
+                new Insets(0, 0, 22, 0);
+
+        panel.add(separator, gbc);
+
+        // 이름
+
+        gbc.gridy = 4;
+
+        panel.add(
+                createGridFormLabel("이름"),
+                createLabelGbc(gbc)
+        );
+
+        nameField.setPreferredSize(
+                new Dimension(0, 46)
+        );
+
+        gbc.gridx = 1;
+
+        gbc.fill =
+                GridBagConstraints.HORIZONTAL;
+
+        gbc.weightx = 1.0;
+
+        gbc.insets =
+                new Insets(0, 0, 14, 0);
+
+        panel.add(
+                nameField,
+                gbc
+        );
+
+        // 전화번호
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+
+        panel.add(
+                createGridFormLabel("전화번호"),
+                createLabelGbc(gbc)
+        );
+
+
+        phoneField.setPreferredSize(
+                new Dimension(0, 46)
+        );
+
+        gbc.gridx = 1;
+
+        gbc.insets =
+                new Insets(0, 0, 14, 0);
+
+        panel.add(
+                phoneField,
+                gbc
+        );
+
+        // 비밀번호
+
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+
+        panel.add(
+                createGridFormLabel("비밀번호"),
+                createLabelGbc(gbc)
+        );
+
+
+        pwField.setPreferredSize(
+                new Dimension(0, 46)
+        );
+
+        gbc.gridx = 1;
+
+        gbc.insets =
+                new Insets(0, 0, 14, 0);
+
+        panel.add(
+                pwField,
+                gbc
+        );
+
+
+        // 구분선 2
+
+        JSeparator formSeparator =
+                new JSeparator();
+
+        formSeparator.setForeground(
+                new Color(225, 223, 215)
+        );
+
+
+        gbc.gridx = 0;
+        gbc.gridy = 8;
+        gbc.gridwidth = 2;
+
+        gbc.weightx = 1.0;
+
+        gbc.fill =
+                GridBagConstraints.HORIZONTAL;
+
+        gbc.insets =
+                new Insets(0, 0, 18, 0);
+
+        panel.add(
+                formSeparator,
+                gbc
+        );
+
+
+        ThemeManager.RoundedButton editBtn = new ThemeManager.RoundedButton("수정", ThemeManager.MAIN_GREEN, Color.WHITE);
+        ThemeManager.RoundedButton confirmBtn = new ThemeManager.RoundedButton("확인", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
         ThemeManager.RoundedButton deleteBtn = new ThemeManager.RoundedButton("삭제", ThemeManager.DF_RED, Color.WHITE);
         deleteBtn.setFont(ThemeManager.titleFont(20));
         ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로 가기", new Color(150, 150, 150), Color.WHITE);
@@ -168,30 +329,72 @@ public class GuardianManagePanel extends JPanel {
         return panel;
     }
 
-    private JPanel formRow(String labelText, JComponent comp) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
-        row.setOpaque(false);
-        row.setAlignmentX(Component.CENTER_ALIGNMENT);
-        JLabel label = new JLabel(labelText, SwingConstants.RIGHT);
-        label.setFont(ThemeManager.titleFont(22));
-        label.setForeground(ThemeManager.TEXT_DARK);
-        label.setPreferredSize(new Dimension(110, 38));
+// =========================================================
+// GridBag용 라벨
+// =========================================================
 
-        if (comp instanceof JTextField) {
-            comp.setPreferredSize(new Dimension(340, 44));
-            comp.setFont(ThemeManager.bodyFont(20));
-        }
+    private JLabel createGridFormLabel(
+            String text
+    ) {
 
-        row.add(label);
-        row.add(comp);
-        return row;
+        JLabel label =
+                new JLabel(text);
+
+        label.setFont(
+                ThemeManager.titleFont(17)
+        );
+
+        label.setForeground(
+                ThemeManager.TEXT_DARK
+        );
+
+        label.setHorizontalAlignment(
+                SwingConstants.LEFT
+        );
+
+        label.setPreferredSize(
+                new Dimension(95, 46)
+        );
+
+        return label;
     }
 
-    private ThemeManager.RoundedButton greenButton(String text) {
-        ThemeManager.RoundedButton btn = new ThemeManager.RoundedButton(text, ThemeManager.MAIN_GREEN, Color.WHITE);
-        btn.setFont(ThemeManager.titleFont(20));
-        return btn;
+
+// =========================================================
+// 라벨용 GridBagConstraints
+// =========================================================
+
+    private GridBagConstraints createLabelGbc(
+            GridBagConstraints original
+    ) {
+
+        GridBagConstraints gbc =
+                (GridBagConstraints)
+                        original.clone();
+
+        gbc.gridx = 0;
+
+        gbc.gridwidth = 1;
+
+        gbc.weightx = 0;
+
+        gbc.fill =
+                GridBagConstraints.NONE;
+
+        gbc.anchor =
+                GridBagConstraints.WEST;
+
+        gbc.insets =
+                new Insets(
+                        0,
+                        0,
+                        14,
+                        18
+                );
+
+        return gbc;
     }
+
 
     private void setFieldsEditable(boolean editable) {
         nameField.setEditable(editable);

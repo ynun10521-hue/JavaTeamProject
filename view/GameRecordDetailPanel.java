@@ -54,9 +54,9 @@ public class GameRecordDetailPanel extends JPanel {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
 
-        JLabel title = new JLabel("--------------------게임기록--------------------", SwingConstants.CENTER);
-        title.setFont(ThemeManager.titleFont(16));
-        title.setForeground(ThemeManager.TEXT_DARK);
+        JLabel title = new JLabel("게임 기록", SwingConstants.CENTER);
+        title.setFont(ThemeManager.titleFont(20));
+        title.setForeground(ThemeManager.MAIN_GREEN);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(title);
         panel.add(Box.createVerticalStrut(8));
