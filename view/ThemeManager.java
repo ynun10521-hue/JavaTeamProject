@@ -341,9 +341,18 @@ public class ThemeManager {
             repaint();
         }
 
+        // [수정] 고정 크기 대신 최소 높이만 보장하고 가로는 부모에 맞게 유연하게 늘어나도록 변경
+        @Override
+        public Dimension getMinimumSize() {
+            return new Dimension(200, 180);
+        }
+
         @Override
         public Dimension getPreferredSize() {
-            return new Dimension(620, 220);
+            // 부모 패널의 가로 공간에 꽉 차도록 가로 크기를 유연하게 허용 (기본 높이만 220 유지)
+            Dimension parentSize = getParent() != null ? getParent().getSize() : new Dimension(620, 220);
+            int parentWidth = parentSize.width > 0 ? parentSize.width - 40 : 620; // 여백 고려
+            return new Dimension(parentWidth, 220);
         }
 
         @Override
@@ -355,8 +364,10 @@ public class ThemeManager {
             int w = getWidth();
             int h = getHeight();
             int chartStartX = LABEL_COL_WIDTH;
+
+            // [중요] 창이 넓어지면 이 chartMaxWidth가 자동으로 커지면서 바가 길어집니다.
             int chartMaxWidth = w - LABEL_COL_WIDTH - NUMBER_COL_WIDTH - 20;
-            int axisX = chartStartX + chartMaxWidth;
+            int axisX = chartStartX + Math.max(100, chartMaxWidth); // 너무 작아지는 것 방지
 
             int row1Y = (int) (h * 0.28);
             int row2Y = (int) (h * 0.72);
