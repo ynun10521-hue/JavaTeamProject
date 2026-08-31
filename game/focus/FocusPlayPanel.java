@@ -3,6 +3,8 @@ package game.focus;
 import javax.swing.*;
 import java.awt.*;
 
+import view.HelpIcon;
+
 import static game.focus.FocusUiComponents.*;
 
 /**
@@ -34,6 +36,18 @@ public class FocusPlayPanel extends JPanel {
         guideLabel.setFont(new Font("맑은 고딕", Font.BOLD, 26));
         guideLabel.setForeground(COLOR_TEXT);
 
+        // 도움말
+        HelpIcon helpIcon = new HelpIcon(
+                "- 목표 그림과 같은 그림을 찾아 눌러주세요.<br>"
+                + "- 목표가 아닌 그림을 누르면 오답으로 처리됩니다."
+        );
+        
+        // 안내문 + 도움말
+        JPanel guideHelpPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        guideHelpPanel.setOpaque(false);
+        guideHelpPanel.add(guideLabel);
+        guideHelpPanel.add(helpIcon);
+        
         clockLabel = new JLabel("남은시간: 30", SwingConstants.RIGHT);
         clockLabel.setFont(new Font("맑은 고딕", Font.BOLD, 26));
         clockLabel.setForeground(COLOR_TEXT);
@@ -54,7 +68,7 @@ public class FocusPlayPanel extends JPanel {
         leftSpacer.setOpaque(false);
         leftSpacer.setPreferredSize(new Dimension(clockPref.width, 1));
 
-        top.add(guideLabel, BorderLayout.CENTER);
+        top.add(guideHelpPanel, BorderLayout.CENTER);
         top.add(clockBox, BorderLayout.EAST);
         top.add(leftSpacer, BorderLayout.WEST);
 

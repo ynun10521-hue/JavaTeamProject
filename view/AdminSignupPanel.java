@@ -92,7 +92,7 @@ public class AdminSignupPanel extends JDialog {
 		card.add(Box.createVerticalStrut(15));
 
 		// =======================================================
-		// 🌟 2. 비밀번호 (실시간 보안 수준 표시 기능 추가)
+		// 2. 비밀번호 (실시간 보안 수준 표시 기능 추가)
 		JPanel pwHeaderPanel = new JPanel(new BorderLayout());
 		pwHeaderPanel.setOpaque(false);
 		pwHeaderPanel.setMaximumSize(new Dimension(400, 20));
@@ -111,7 +111,7 @@ public class AdminSignupPanel extends JDialog {
 		card.add(pwField);
 		card.add(Box.createVerticalStrut(15));
 
-		// 🌟 실시간 타이핑 감지 리스너
+		// 실시간 타이핑 감지 리스너
 		pwField.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent e) {
@@ -268,7 +268,7 @@ public class AdminSignupPanel extends JDialog {
 		}
 
 		// =======================================================
-		// 🌟 [수정된 로직] 특수문자는 필수가 아님! (최소 8자 이상, 영문+숫자 포함)
+		// [수정된 로직] 특수문자는 필수가 아님! (최소 8자 이상, 영문+숫자 포함)
 		String pwRegex = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$";
 
 		if (!pw.matches(pwRegex)) {
@@ -300,10 +300,19 @@ public class AdminSignupPanel extends JDialog {
 
 		// 연결
 		try {
-			authService.signupAdmin(name, facility, id, pw); // AuthService 호출
-			JOptionPane.showMessageDialog(this, name + " 관리자님, 환영합니다!", "가입 완료", JOptionPane.INFORMATION_MESSAGE);
-			dispose();
-		} catch (Exception ex) {
+	        // 1. 방금 가입된 시설번호를 변수에 저장합니다.
+	        int newAdminId = authService.signupAdmin(name, facility, id, pw); 
+	        
+	        // 2. 안내 메시지에 시설번호를 포함시킵니다.
+	        String successMessage = name + " 관리자님, 환영합니다!\n\n"
+	                              + "귀하의 고유 시설번호는 [ " + newAdminId + " ]번 입니다.\n"
+	                              + "관리자 로그인 시 반드시 필요하니 꼭 기억해 주세요.";
+	                              
+	        // 3. 팝업 띄우기
+	        JOptionPane.showMessageDialog(this, successMessage, "가입 완료", JOptionPane.INFORMATION_MESSAGE);
+	        
+	        dispose();
+	    } catch (Exception ex) {
 			JOptionPane.showMessageDialog(this, "회원가입 중 오류가 발생했습니다.\n" + ex.getMessage(), "가입 실패",
 					JOptionPane.ERROR_MESSAGE);
 			ex.printStackTrace();

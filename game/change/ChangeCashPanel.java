@@ -5,7 +5,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.awt.Insets;
@@ -24,6 +23,7 @@ import javax.swing.Timer;
 
 import game.SoundManager;
 import view.ThemeManager;
+import view.HelpIcon;
 
 public class ChangeCashPanel extends JPanel {
 
@@ -241,7 +241,16 @@ public class ChangeCashPanel extends JPanel {
         remainingCustomerLabel = new JLabel("남은 손님 수: 5",SwingConstants.CENTER);
         remainingCustomerLabel.setFont(ThemeManager.titleFont(18));
         remainingCustomerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-
+        
+        //도움말
+        HelpIcon helpIcon = new HelpIcon(
+                "- 받은 돈과 물건 가격을 확인해 주세요.<br>"
+                + "- 제한시간 안에 돌려줄 거스름돈만큼 화폐를 선택해 주세요.<br>"
+                + "- 잘못 선택했다면 우클릭으로 선택을 취소할 수 있습니다.<br>"
+                + "- '초기화'를 누르면 거스름돈이 0원이 됩니다.<br>"
+                + "- 계산이 끝나면 '제출하기'를 눌러 주세요."
+        );
+        
         // 타이머 하단에 남은 손님 수 영역
         ThemeManager.RoundedPanel timerInfoPanel =
                 new ThemeManager.RoundedPanel(
@@ -258,8 +267,9 @@ public class ChangeCashPanel extends JPanel {
         timerInfoPanel.add(Box.createVerticalStrut(8));
         timerInfoPanel.add(remainingCustomerLabel);
 
+        timerPanel.add(helpIcon);
         timerPanel.add(timerInfoPanel);
-
+        
         //지폐 버튼
         for (int i = 0; i < billBtns.length; i++) {
             ImageIcon originIcon = new ImageIcon(getClass().getResource(billImages[i]));
@@ -542,9 +552,9 @@ public class ChangeCashPanel extends JPanel {
         // 왼쪽 균형용 빈 공간
         JPanel leftSpace = new JPanel();
         leftSpace.setOpaque(false);
-        leftSpace.setPreferredSize(new Dimension(300, 0));
+        leftSpace.setPreferredSize(new Dimension(360, 0));
         // 오른쪽 타이머 영역
-        timerPanel.setPreferredSize(new Dimension(300, 0));
+        timerPanel.setPreferredSize(new Dimension(360, 0));
         // 중앙 정보
         gameArea.add(leftSpace, BorderLayout.WEST);
         gameArea.add(gameInfoPanel, BorderLayout.CENTER);
