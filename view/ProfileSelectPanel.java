@@ -371,14 +371,15 @@ public class ProfileSelectPanel extends JPanel {
             int h = getHeight();
             int arc = 20;
 
-            Shape roundRect = new RoundRectangle2D.Float(0, 0, w, h, arc, arc);
-            g2.clip(roundRect);
+            RoundRectangle2D roundRect = new RoundRectangle2D.Float(0, 0, w, h, arc, arc);
 
+            g2.setColor(PLACEHOLDER_GRAY);
+            g2.fill(roundRect);
+
+            g2.setColor(Color.WHITE);
+            g2.setClip(roundRect);
             if (photo != null) {
                 g2.drawImage(photo, 0, 0, w, h, this);
-            } else {
-                g2.setColor(PLACEHOLDER_GRAY);
-                g2.fillRect(0, 0, w, h);
             }
 
             if (getModel().isRollover()) {
@@ -405,7 +406,9 @@ public class ProfileSelectPanel extends JPanel {
             g2.setClip(null);
             g2.setColor(Color.WHITE);
             g2.setStroke(new BasicStroke(1.5f));
-            g2.draw(roundRect);
+
+            g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1f, h - 1f, arc, arc));
+
             g2.dispose();
         }
     }
