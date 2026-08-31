@@ -58,15 +58,24 @@ public class ProfileSelectPanel extends JPanel {
 
         ScrollableWrapper gridWrapper = new ScrollableWrapper();
 
-        cardGrid.setOpaque(false);
+        cardGrid.setOpaque(true);
+        cardGrid.setBackground(ThemeManager.CREAM_BG);
         gridWrapper.add(cardGrid, BorderLayout.NORTH);
 
         JScrollPane scroll = new JScrollPane(gridWrapper);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
+
+        scroll.setOpaque(true);
+        scroll.setBackground(ThemeManager.CREAM_BG);
+
+        JViewport viewport = scroll.getViewport();
+        viewport.setOpaque(true);
+        viewport.setBackground(ThemeManager.CREAM_BG);
+
+        viewport.setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER); // 가로 스크롤 금지
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
         scroll.getVerticalScrollBar().setUnitIncrement(20);
         scroll.getVerticalScrollBar().setUI(new RoundedScrollBarUI());
@@ -301,7 +310,8 @@ public class ProfileSelectPanel extends JPanel {
     // 반응형 폭
     private static class ScrollableWrapper extends JPanel implements Scrollable {
         ScrollableWrapper() {
-            setOpaque(false);
+            setOpaque(true); // false -> true로 변경
+            setBackground(ThemeManager.CREAM_BG); // mainFrame.creamBg 색상과 동일하게 맞춰주세요 (또는 원하는 배경색)
             setLayout(new BorderLayout());
         }
         @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
