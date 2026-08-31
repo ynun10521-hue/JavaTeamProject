@@ -204,4 +204,65 @@ public class AuthService {
 		}
 		return null; // 로그인 실패
 	}
+	
+	// ==========================================
+    // 계정 정보 찾기 전용 메서드
+    // ==========================================
+
+    // 1. 아이디 찾기
+    public String findLoginId(String adminName, int adminId, String facilityName) {
+        String sql = "SELECT login_id FROM user_admin WHERE admin_name = ? AND admin_id = ? AND facility_name = ?";
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, adminName);
+            pstmt.setInt(2, adminId);
+            pstmt.setString(3, facilityName);
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getString("login_id");
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return null;
+    }
+
+    // 2. 비밀번호 변경을 위한 본인 확인
+    public boolean verifyAdminForPwReset(String adminName, String loginId, int adminId) {
+        String sql = "SELECT COUNT(*) FROM user_admin WHERE admin_name = ? AND login_id = ? AND admin_id = ?";
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, adminName);
+            pstmt.setString(2, loginId);
+            pstmt.setInt(3, adminId);
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getInt(1) > 0;
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return false;
+    }
+
+    // 3. 새 비밀번호로 DB 업데이트
+    public boolean updatePassword(String loginId, String newPw) {
+        String sql = "UPDATE user_admin SET login_pw = ? WHERE login_id = ?";
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, newPw);
+            pstmt.setString(2, loginId);
+            return pstmt.executeUpdate() > 0;
+        } catch (Exception e) { e.printStackTrace(); }
+        return false;
+    }
+
+    // 4. 시설번호 찾기
+    public Integer findFacilityNo(String loginId, String loginPw, String facilityName) {
+        String sql = "SELECT admin_id FROM user_admin WHERE login_id = ? AND login_pw = ? AND facility_name = ?";
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, loginId);
+            pstmt.setString(2, loginPw);
+            pstmt.setString(3, facilityName); 
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) return rs.getInt("admin_id");
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return null;
+    }
 }
