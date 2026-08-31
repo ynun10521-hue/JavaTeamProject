@@ -78,9 +78,9 @@ public class FlagGamePanel extends JPanel {
 
     private static final int FLAG_IMG_W = 160;
     private static final int FLAG_IMG_H = 210;
-    private static final int WORD_CARD_SIZE = 130;
-    private static final int CIRCLE_BTN_SIZE = 70;
-    private static final int INPUT_SLOT_SIZE = 80;
+    private static final int WORD_CARD_SIZE = 150;
+    private static final int CIRCLE_BTN_SIZE = 100;
+    private static final int INPUT_SLOT_SIZE = 100;
 
     public FlagGamePanel(MainFrame mainFrame, boolean skipIntro) {
         this.mainFrame = mainFrame;
@@ -560,7 +560,8 @@ public class FlagGamePanel extends JPanel {
         saveScoreToDB(finalScore,finalScore);
 
         mainCard.removeAll();
-        mainCard.setLayout(new GridBagLayout());
+        mainCard.setLayout(new BorderLayout());
+        mainCard.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
         int bestScore = GameResultPanel.getBestScore("flag", selectedIdx);
 
@@ -576,7 +577,7 @@ public class FlagGamePanel extends JPanel {
             }
         });
 
-        mainCard.add(gameResultPanel);
+        mainCard.add(gameResultPanel, BorderLayout.CENTER);
         mainCard.revalidate();
         mainCard.repaint();
     }

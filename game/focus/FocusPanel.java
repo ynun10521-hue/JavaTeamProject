@@ -1,5 +1,7 @@
 package game.focus;
 
+import game.SoundManager;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
@@ -41,7 +43,7 @@ public class FocusPanel {
     private static final int SCORE_CORRECT = 10;
     private static final int SCORE_WRONG = -5;
 
-    // 아이템 풀 (실제 리소스 폴더: src/images/images.focusgame/*.png)
+    // 아이템 풀 (실제 리소스 폴더: /images/images.focusgame/*.png)
     private static final String[][] ITEM_POOL = {
             {"사과", "/images/images.focusgame/apple.png"}, {"바나나", "/images/images.focusgame/banana.png"}, {"맥주", "/images/images.focusgame/beer.png"},
             {"비빔밥", "/images/images.focusgame/bibimbap.png"}, {"치킨", "/images/images.focusgame/chicken.png"}, {"커피", "/images/images.focusgame/coffee.png"},
@@ -109,7 +111,7 @@ public class FocusPanel {
         ((CardLayout) cardContent.getLayout()).show(cardContent, name);
     }
 
-    // 사이드바 "난이도선택"처럼, 밖(MainFrame)에서 이 게임의 난이도 화면으로 바로 이동시킬 때 씀
+    // 밖(MainFrame)에서 이 게임의 난이도 화면으로 바로 이동시킬 때 씀
     public void showDifficultyScreen() {
         showCard("DIFFICULTY");
     }
@@ -196,6 +198,11 @@ public class FocusPanel {
 
             timeLeft--;
             updateClockLabel();
+
+            if (timeLeft > 0 && timeLeft <= 5) {
+                SoundManager.playSound("tick.wav"); // 5초 이하 카운트다운 효과음
+            }
+
             if (timeLeft <= 0) {
                 countdownTimer.stop();
                 cleared = false;
@@ -219,7 +226,7 @@ public class FocusPanel {
         }
     }
 
-    // 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 로직 적용)
+    // 타일에 아이템 배정 (상/하/좌/우 인접 칸 중복 방지 적용)
     private void assignRandomItemToTile(int index, boolean forceTarget) {
         String name;
         String imagePath;
@@ -285,9 +292,11 @@ public class FocusPanel {
         if (isCorrect) {
             score += SCORE_CORRECT;
             correctCount++;
+            SoundManager.playSound("correct.wav"); // 정답 효과음
         } else {
             score = Math.max(0, score + SCORE_WRONG);
             wrongCount++;
+            SoundManager.playSound("wrong.wav"); // 오답 효과음
         }
         updateStatusLabel();
 
@@ -365,7 +374,7 @@ public class FocusPanel {
     /**
      * G1-03 결과 처리: 점수 계산 + DB 저장.
      * @param isValid true면 정상 종료(시간초과/클리어)라서 결과 화면까지 보여줌.
-     *                false면 사이드바 등으로 화면을 벗어나 방치된 경우라서, DB에는 is_valid=0으로 남기되
+     *                false면 사이드바 등으로 화면을 벗어나 방치된 경우라서 DB에는 is_valid=0으로 남기되
      *                결과 화면으로 강제로 데려오지 않음*/
     private void endGame(boolean isValid) {
         int maxRawForDifficulty = difficulty.targetCount * SCORE_CORRECT;
@@ -374,8 +383,14 @@ public class FocusPanel {
         saveScoreToDB(score, displayScore, isValid);
 
         if (!isValid) {
-            // 화면에 없는 상태이므로 결과 화면 UI는 갱신하지 않고 조용히 저장만 하고 끝냄
             return;
+        }
+
+        // 클리어 성공 여부에 따라 다른 종료 효과음 재생
+        if (cleared) {
+            SoundManager.playSound("clear.wav");
+        } else {
+            SoundManager.playSound("timeover.wav");
         }
 
         int previousHighScore = highScoreMap.getOrDefault(difficulty, 0);
@@ -384,8 +399,6 @@ public class FocusPanel {
 
         resultPanel.resultDifficultyBadge.setText("난이도 " + difficulty.label);
         resultPanel.resultDifficultyBadge.setBg(difficulty.color);
-
-        // 막대그래프 축은 항상 100점 고정 -> 99점이어도 막대 끝~100 사이에 짧은 연결선이 항상 보임
         resultPanel.resultChart.setValues(displayScore, highScore, 100, difficulty.color);
 
         showCard("RESULT");
@@ -393,7 +406,6 @@ public class FocusPanel {
 
     private static final int FOCUS_GAME_ID = 2;
 
-    /** play_record 테이블에 이번 판 결과 저장. isValid=false면 is_valid 컬럼에 0으로 저장됨. */
     private void saveScoreToDB(int rawScore, int convertedScore, boolean isValid) {
         model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
         if (currentElder == null || currentElder.getSeniorId() == null) {
@@ -408,7 +420,7 @@ public class FocusPanel {
         try (java.sql.Connection conn = dao.DBUtil.getConnection();
              java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            int diffCode = difficulty.ordinal() + 1; // EASY=1, NORMAL=2, HARD=3 (그림맞추기 게임과 동일한 규칙)
+            int diffCode = difficulty.ordinal() + 1; // EASY=1, NORMAL=2, HARD=3
             int elapsedSec = Math.max(0, difficulty.timeLimitSec - timeLeft);
 
             pstmt.setInt(1, currentElder.getSeniorId());
@@ -420,17 +432,17 @@ public class FocusPanel {
             pstmt.setInt(7, rawScore);
             pstmt.setInt(8, rawScore);
             pstmt.setInt(9, convertedScore);
-            pstmt.setInt(10, isValid ? 1 : 0); // 🌟 방치되어 끝난 경우 0으로 저장됨
+            pstmt.setInt(10, isValid ? 1 : 0); // 방치되어 끝난 경우 0으로 저장됨
 
             pstmt.executeUpdate();
-            System.out.println("[FocusPanel] 점수 저장 성공! (is_valid=" + (isValid ? 1 : 0) + ")");
+            System.out.println("[FocusPanel] 점수 저장 성공! (유효여부=" + (isValid ? 1 : 0) + ")");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("[FocusPanel] 점수 저장 실패: " + e.getMessage());
         }
     }
 
-    // ===================== 단독 실행 테스트용 main =====================
+    // 단독 실행 테스트용 main
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("인지마루 v1.0");
