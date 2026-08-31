@@ -111,7 +111,7 @@ public class AdminSignupPanel extends JDialog {
 		card.add(pwField);
 		card.add(Box.createVerticalStrut(15));
 
-		// 🌟 실시간 타이핑 감지 리스너
+		// 실시간 타이핑 감지 리스너
 		pwField.getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent e) {
@@ -268,7 +268,7 @@ public class AdminSignupPanel extends JDialog {
 		}
 
 		// =======================================================
-		// 🌟 [수정된 로직] 특수문자는 필수가 아님! (최소 8자 이상, 영문+숫자 포함)
+		// [수정된 로직] 특수문자는 필수가 아님! (최소 8자 이상, 영문+숫자 포함)
 		String pwRegex = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$";
 
 		if (!pw.matches(pwRegex)) {
