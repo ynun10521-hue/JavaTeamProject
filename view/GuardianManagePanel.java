@@ -126,172 +126,13 @@ public class GuardianManagePanel extends JPanel {
         panel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
         GridBagConstraints gbc = new GridBagConstraints();
-
-        gbc.insets = new Insets(0, 0, 0, 0);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        // Title
+        // 타이틀
         JLabel title = new JLabel("보호자 등록");
         title.setFont(ThemeManager.titleFont(34));
         title.setForeground(ThemeManager.TEXT_DARK);
-
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-
-        gbc.weightx = 1.0;
-        gbc.weighty = 0;
-
-        gbc.insets =
-                new Insets(0, 0, 4, 0);
-
-        panel.add(title, gbc);
-
-        // Subtitle
-
-        JLabel subtitle =
-                new JLabel(
-                        "회원의 보호자 정보를 관리합니다."
-                );
-
-        subtitle.setFont(
-                ThemeManager.bodyFont(14)
-        );
-
-        subtitle.setForeground(
-                new Color(125, 125, 120)
-        );
-
-        gbc.gridy = 1;
-
-        gbc.insets =
-                new Insets(0, 0, 22, 0);
-
-        panel.add(subtitle, gbc);
-
-        // 구분선
-
-        JSeparator separator =
-                new JSeparator();
-
-        separator.setForeground(
-                new Color(225, 223, 215)
-        );
-
-        gbc.gridy = 2;
-
-        gbc.insets =
-                new Insets(0, 0, 22, 0);
-
-        panel.add(separator, gbc);
-
-        // 이름
-
-        gbc.gridy = 4;
-
-        panel.add(
-                createGridFormLabel("이름"),
-                createLabelGbc(gbc)
-        );
-
-        nameField.setPreferredSize(
-                new Dimension(0, 46)
-        );
-
-        gbc.gridx = 1;
-
-        gbc.fill =
-                GridBagConstraints.HORIZONTAL;
-
-        gbc.weightx = 1.0;
-
-        gbc.insets =
-                new Insets(0, 0, 14, 0);
-
-        panel.add(
-                nameField,
-                gbc
-        );
-
-        // 전화번호
-
-        gbc.gridx = 0;
-        gbc.gridy = 5;
-
-        panel.add(
-                createGridFormLabel("전화번호"),
-                createLabelGbc(gbc)
-        );
-
-
-        phoneField.setPreferredSize(
-                new Dimension(0, 46)
-        );
-
-        gbc.gridx = 1;
-
-        gbc.insets =
-                new Insets(0, 0, 14, 0);
-
-        panel.add(
-                phoneField,
-                gbc
-        );
-
-        // 비밀번호
-
-        gbc.gridx = 0;
-        gbc.gridy = 6;
-
-        panel.add(
-                createGridFormLabel("비밀번호"),
-                createLabelGbc(gbc)
-        );
-
-
-        pwField.setPreferredSize(
-                new Dimension(0, 46)
-        );
-
-        gbc.gridx = 1;
-
-        gbc.insets =
-                new Insets(0, 0, 14, 0);
-
-        panel.add(
-                pwField,
-                gbc
-        );
-
-
-        // 구분선 2
-
-        JSeparator formSeparator =
-                new JSeparator();
-
-        formSeparator.setForeground(
-                new Color(225, 223, 215)
-        );
-
-
-        gbc.gridx = 0;
-        gbc.gridy = 8;
-        gbc.gridwidth = 2;
-
-        gbc.weightx = 1.0;
-
-        gbc.fill =
-                GridBagConstraints.HORIZONTAL;
-
-        gbc.insets =
-                new Insets(0, 0, 18, 0);
-
-        panel.add(
-                formSeparator,
-                gbc
-        );
-
 
         ThemeManager.RoundedButton editBtn = new ThemeManager.RoundedButton("수정", ThemeManager.MAIN_GREEN, Color.WHITE);
         ThemeManager.RoundedButton confirmBtn = new ThemeManager.RoundedButton("확인", ThemeManager.MAIN_GREEN_DARK, Color.WHITE);
@@ -300,6 +141,110 @@ public class GuardianManagePanel extends JPanel {
         ThemeManager.RoundedButton backBtn = new ThemeManager.RoundedButton("뒤로 가기", new Color(150, 150, 150), Color.WHITE);
         backBtn.setFont(ThemeManager.titleFont(20));
 
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0)); // 우측 정렬로 깔끔하게 배치
+        buttonRow.setOpaque(false);
+        buttonRow.add(editBtn);
+        buttonRow.add(confirmBtn);
+        buttonRow.add(deleteBtn);
+        buttonRow.add(backBtn);
+
+        // 타이틀과 버튼을 한 행(gridy = 0)에 좌우로 배치하여 틀을 맞춤
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 1;
+        gbc.weightx = 1.0;
+        gbc.insets = new Insets(0, 0, 4, 0);
+        panel.add(title, gbc);
+
+        gbc.gridx = 1;
+        gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.EAST;
+        panel.add(buttonRow, gbc);
+
+        // 서브타이틀
+        JLabel subtitle = new JLabel("회원의 보호자 정보를 관리합니다.");
+        subtitle.setFont(ThemeManager.bodyFont(14));
+        subtitle.setForeground(new Color(125, 125, 120));
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.gridwidth = 2;
+        gbc.weightx = 1.0;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(0, 0, 15, 0);
+        panel.add(subtitle, gbc);
+
+        // 구분선
+        JSeparator separator = new JSeparator();
+        separator.setForeground(new Color(225, 223, 215));
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.gridwidth = 2;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 25, 0);
+        panel.add(separator, gbc);
+
+        //이름
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 1;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 14, 18);
+        panel.add(createGridFormLabel("이름"), gbc);
+
+        nameField.setPreferredSize(new Dimension(0, 46));
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 14, 0);
+        panel.add(nameField, gbc);
+
+        // 전화번호
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 14, 18);
+        panel.add(createGridFormLabel("전화번호"), gbc);
+
+        phoneField.setPreferredSize(new Dimension(0, 46));
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 14, 0);
+        panel.add(phoneField, gbc);
+
+        // 비밀번호
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.insets = new Insets(0, 0, 14, 18);
+        panel.add(createGridFormLabel("비밀번호"), gbc);
+
+        pwField.setPreferredSize(new Dimension(0, 46));
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 0, 14, 0);
+        panel.add(pwField, gbc);
+
+        // 구분선
+        JSeparator formSeparator = new JSeparator();
+        formSeparator.setForeground(new Color(225, 223, 215));
+
+        gbc.gridx = 0;
+        gbc.gridy = 6;
+        gbc.gridwidth = 2;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(10, 0, 18, 0);
+        panel.add(formSeparator, gbc);
+
+        // 이벤트 리스너 설정
         setFieldsEditable(false);
 
         editBtn.addActionListener(e -> {
@@ -317,16 +262,18 @@ public class GuardianManagePanel extends JPanel {
             mainFrame.showScreen("DASHBOARD");
         });
 
-        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
-        buttonRow.setOpaque(false);
-        buttonRow.setAlignmentX(Component.CENTER_ALIGNMENT);
-        buttonRow.add(editBtn);
-        buttonRow.add(confirmBtn);
-        buttonRow.add(deleteBtn);
-        buttonRow.add(backBtn);
+        // ----------------------------------------------------
+        // 전체 panel을 outerPanel에 꽉 차게 감싸기
+        // ----------------------------------------------------
+        GridBagConstraints outerGbc = new GridBagConstraints();
+        outerGbc.gridx = 0;
+        outerGbc.gridy = 0;
+        outerGbc.weightx = 1.0;
+        outerGbc.weighty = 1.0;
+        outerGbc.fill = GridBagConstraints.BOTH;
+        outerPanel.add(panel, outerGbc);
 
-        panel.add(buttonRow);
-        return panel;
+        return outerPanel;
     }
 
 // =========================================================
