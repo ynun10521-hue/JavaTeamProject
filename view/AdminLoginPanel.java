@@ -89,26 +89,44 @@ public class AdminLoginPanel extends JPanel {
         // 5. 최종적으로 card에 패널 추가
         card.add(buttonWrap);
         
-        // 로그인 처리 동작 분리
+     // 로그인 처리 동작 분리 (이 블록 하나만 남기세요!)
         Runnable performLogin = () -> {
             String id = idField.getText().trim();
             String pw = new String(pwField.getPassword()).trim();
             String facilityNoText = facilityField.getText().trim();
 
+            if (id.isEmpty() || pw.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "ID와 비밀번호를 입력해주세요.", "알림", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             try {
+                // 1. 관리자 로그인 시도
                 int adminId = authService.loginAdmin(id, pw, facilityNoText);
-
-                // 🛠️ 여기에 로그 추가!
-                System.out.println("👉 [DEBUG] 로그인 성공! AuthService가 리턴한 adminId: " + adminId);
-
+                SessionContext.getInstance().setRole("ADMIN"); 
                 SessionContext.getInstance().setCurrentAdminId(adminId);
-
-                // 🛠️ 세션에 잘 들어갔는지 바로 확인!
-                System.out.println("👉 [DEBUG] 세션에 저장된 직후의 adminId: " + SessionContext.getInstance().getCurrentAdminId());
-
                 mainFrame.showScreen("DASHBOARD");
+
             } catch (AuthService.LoginException ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage(), "로그인 실패", JOptionPane.WARNING_MESSAGE);
+                // 2. 관리자 실패 시 -> 보호자 로그인 시도
+                java.util.Map<String, Object> guardianInfo = authService.loginGuardian(id, pw);
+
+                if (guardianInfo != null) {
+                    String seniorName = (String) guardianInfo.get("senior_name");
+                    int seniorId = (int) guardianInfo.get("senior_id");
+                    int adminId = (int) guardianInfo.get("admin_id"); 
+
+                    // 🌟 보호자 정보 세션에 완벽 저장!
+                    SessionContext.getInstance().setRole("GUARDIAN");
+                    SessionContext.getInstance().setCurrentSeniorId(seniorId);
+                    SessionContext.getInstance().setCurrentSeniorName(seniorName);
+                    SessionContext.getInstance().setCurrentAdminId(adminId); 
+
+                    JOptionPane.showMessageDialog(this, seniorName + " 어르신의 보호자님, 환영합니다!", "로그인 성공", JOptionPane.INFORMATION_MESSAGE);
+                    mainFrame.showScreen("PERSONAL_STATS"); 
+                } else {
+                    JOptionPane.showMessageDialog(this, "입력하신 계정 정보(관리자/보호자)가 일치하지 않습니다.", "로그인 실패", JOptionPane.WARNING_MESSAGE);
+                }
             }
         };
 

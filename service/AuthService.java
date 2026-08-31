@@ -168,4 +168,34 @@ public class AuthService {
     public String getAdminName(int adminId) {
         return getAdminName(adminId);
     }
+    
+    public java.util.Map<String, Object> loginGuardian(String phone, String pw) {
+        java.util.Map<String, Object> resultMap = new java.util.HashMap<>();
+        
+        // user_guardian과 user_senior를 조인하여 연결된 어르신 ID와 이름, 소속 기관 ID를 가져옵니다.
+        String sql = "SELECT ug.guardian_id, us.senior_id, us.name AS senior_name, us.admin_id " +
+                     "FROM user_guardian ug " +
+                     "JOIN user_senior us ON ug.senior_id = us.senior_id " +
+                     "WHERE ug.login_id = ? AND ug.login_pw = ?";
+        
+        try (java.sql.Connection conn = dao.DBUtil.getConnection();
+             java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            
+            pstmt.setString(1, phone);
+            pstmt.setString(2, pw);
+            
+            try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    resultMap.put("role", "GUARDIAN");
+                    resultMap.put("senior_id", rs.getInt("senior_id"));
+                    resultMap.put("senior_name", rs.getString("senior_name"));
+                    resultMap.put("admin_id", rs.getInt("admin_id"));
+                    return resultMap; // 로그인 성공 시 정보 반환
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null; // 로그인 실패
+    }
 }

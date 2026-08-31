@@ -2,6 +2,8 @@ package view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
@@ -14,6 +16,11 @@ public class PersonalStatsPanel extends JPanel {
 	private MainFrame mainFrame;
 	private JComboBox<SeniorComboItem> seniorComboBox;
 	private JLabel seniorNameLabel;
+	private JComboBox<String> periodComboBox; 
+	
+	// 권한에 따라 숨기거나 보여줄 버튼들
+	private StyledButton nextBtn;
+	private StyledButton backBtn;
 
 	private final service.StatsService statsService = new service.StatsService();
 
@@ -22,29 +29,17 @@ public class PersonalStatsPanel extends JPanel {
 	private List<Integer> avgScoresRadar = Arrays.asList(0, 0, 0, 0, 0, 0); 
 	private String[] categories = {"기억력", "집중력", "시각능력", "언어능력", "집행기능", "계산능력"};
 
-	private int adminId;
 	private int currentSeniorId = 1;
 	private JLabel[] scoreLabels = new JLabel[6];
 	private JLabel[] statusLabels = new JLabel[6];
 
 	private RadarChartPanel radarChartPanel;
 	private LineChartPanel lineChartPanel;
-	private JComboBox<String> periodComboBox; 
 	private String currentCategory = "기억력"; 
 
-	// 통일된 테마 색상 정의
 	private final Color COLOR_USER = new Color(0, 168, 252); 
 	private final Color COLOR_AVG = new Color(46, 117, 89);  
-	private final Color COLOR_PAST = Color.RED;
-
-	private int currentAdminId() {
-		Integer id = SessionContext.getInstance().getCurrentAdminId();
-		if (id == null) {
-			System.err.println("[WARNING] 로그인된 관리자 ID가 없습니다!");
-			return -1;
-		}
-		return id;
-	}
+	private final Color COLOR_PAST = Color.RED;              
 
 	public PersonalStatsPanel(MainFrame mainFrame) {
 		this.mainFrame = mainFrame;
@@ -61,76 +56,69 @@ public class PersonalStatsPanel extends JPanel {
 		add(card, BorderLayout.CENTER);
 
 		// ====================================================================
-		// 1. 상단 헤더 (정렬, 간격, 높이, 디자인 완벽 통일!)
+		// 1. 상단 헤더 구성 (모든 요소를 미리 만들고 권한에 따라 숨김 처리)
 		// ====================================================================
-		
-		// 🌟 요소들 간의 가로 간격을 15로 맞추어 삐뚤빼뚤함을 잡습니다.
 		JPanel headerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 0));
 		headerPanel.setOpaque(false);
 		headerPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
-		boolean isAdmin = checkIsAdmin();
+		// 관리자용 콤보박스
+		seniorComboBox = new JComboBox<>();
+		seniorComboBox.setFont(new Font("맑은 고딕", Font.BOLD, 18)); 
+		seniorComboBox.setPreferredSize(new Dimension(170, 42)); 
+		seniorComboBox.setBackground(Color.WHITE);
+		seniorComboBox.setFocusable(false);
+		seniorComboBox.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 2)); 
 
-		service.MemberService memberService = new service.MemberService();
-		List<model.Elder> activeElders = memberService.getActiveMembers(1);
-
-		if (isAdmin) {
-			seniorComboBox = new JComboBox<>();
-			seniorComboBox.setFont(new Font("맑은 고딕", Font.BOLD, 18)); // 폰트 크기 조정
-			seniorComboBox.setPreferredSize(new Dimension(170, 42)); // 가로 170, 세로 42 고정
-			seniorComboBox.setBackground(Color.WHITE);
-			seniorComboBox.setFocusable(false);
-			seniorComboBox.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 2)); // 깔끔한 테두리
-
-			seniorComboBox.addActionListener(e -> {
+		seniorComboBox.addActionListener(e -> {
+			if (seniorComboBox.isVisible() && seniorComboBox.getSelectedItem() != null) {
 				SeniorComboItem selected = (SeniorComboItem) seniorComboBox.getSelectedItem();
-				if (selected != null) {
-					currentSeniorId = selected.id;
-					loadStatsData(selected.id, selected.name);
-				}
-			});
-			headerPanel.add(seniorComboBox);
+				currentSeniorId = selected.id;
+				loadStatsData(currentSeniorId, selected.name);
+			}
+		});
+		headerPanel.add(seniorComboBox);
 
-			String[] periods = {"1주 전과 비교", "2주 전과 비교", "3주 전과 비교", "1달 전과 비교 (기본)"};
-			periodComboBox = new JComboBox<>(periods);
-			periodComboBox.setSelectedIndex(3);
-			periodComboBox.setFont(new Font("맑은 고딕", Font.BOLD, 16));
-			periodComboBox.setPreferredSize(new Dimension(210, 42)); // 가로 210, 세로 42 고정
-			periodComboBox.setBackground(Color.WHITE);
-			periodComboBox.setFocusable(false);
-			periodComboBox.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 2));
+		// 보호자용 이름 라벨
+		seniorNameLabel = new JLabel("어르신 님");
+		seniorNameLabel.setFont(new Font("맑은 고딕", Font.BOLD, 26));
+		seniorNameLabel.setPreferredSize(new Dimension(170, 42)); 
+		headerPanel.add(seniorNameLabel);
 
-			periodComboBox.addActionListener(e -> {
+		// 기간 선택 콤보박스 (공통)
+		String[] periods = {"1주 전과 비교", "2주 전과 비교", "3주 전과 비교", "1달 전과 비교 (기본)"};
+		periodComboBox = new JComboBox<>(periods);
+		periodComboBox.setSelectedIndex(3);
+		periodComboBox.setFont(new Font("맑은 고딕", Font.BOLD, 16));
+		periodComboBox.setPreferredSize(new Dimension(210, 42)); 
+		periodComboBox.setBackground(Color.WHITE);
+		periodComboBox.setFocusable(false);
+		periodComboBox.setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 2));
+
+		periodComboBox.addActionListener(e -> {
+			if (checkIsAdmin()) {
 				SeniorComboItem selected = (SeniorComboItem) seniorComboBox.getSelectedItem();
-				if (selected != null) {
-					loadStatsData(selected.id, selected.name);
-				}
-			});
-			headerPanel.add(periodComboBox);
+				if (selected != null) loadStatsData(selected.id, selected.name);
+			} else {
+				loadStatsData(currentSeniorId, SessionContext.getInstance().getCurrentSeniorName());
+			}
+		});
+		headerPanel.add(periodComboBox);
 
-		} else {
-			String currentName = "박성연 님";
-			seniorNameLabel = new JLabel(currentName);
-			seniorNameLabel.setFont(new Font("맑은 고딕", Font.BOLD, 26));
-			seniorNameLabel.setPreferredSize(new Dimension(170, 42)); // 높이 맞춤
-			headerPanel.add(seniorNameLabel);
-		}
-
-		// 촌스러운 체크박스 대신, 통일감 있는 둥근 스위치 버튼으로 교체!
+		// 기관 평균 토글 버튼
 		StyledButton showAvgBtn = new StyledButton("기관 평균 ON", COLOR_AVG);
 		showAvgBtn.setFont(new Font("맑은 고딕", Font.BOLD, 15));
-		showAvgBtn.setPreferredSize(new Dimension(160, 42)); // 콤보박스들과 높이 완벽 통일
+		showAvgBtn.setPreferredSize(new Dimension(160, 42)); 
 
-		final boolean[] isShowAvg = {true}; // 토글 상태 저장
-
+		final boolean[] isShowAvg = {true}; 
 		showAvgBtn.addActionListener(e -> {
 			isShowAvg[0] = !isShowAvg[0];
 			if (isShowAvg[0]) {
 				showAvgBtn.setText("기관 평균 ON");
-				showAvgBtn.setBgColor(COLOR_AVG); // 켜졌을 땐 시그니처 초록색
+				showAvgBtn.setBgColor(COLOR_AVG); 
 			} else {
 				showAvgBtn.setText("기관 평균 OFF");
-				showAvgBtn.setBgColor(new Color(160, 160, 160)); // 꺼졌을 땐 차분한 회색
+				showAvgBtn.setBgColor(new Color(160, 160, 160)); 
 			}
 			lineChartPanel.setShowAverage(isShowAvg[0]);
 			radarChartPanel.setShowAverage(isShowAvg[0]);
@@ -138,13 +126,13 @@ public class PersonalStatsPanel extends JPanel {
 		headerPanel.add(showAvgBtn);
 
 		card.add(headerPanel, BorderLayout.NORTH);
-		// ====================================================================
 
-		// 2. 메인 콘텐츠 
+		// ====================================================================
+		// 2. 메인 콘텐츠
+		// ====================================================================
 		JPanel contentPanel = new JPanel(new GridLayout(1, 2, 30, 0));
 		contentPanel.setOpaque(false);
 
-		// --- 좌측 패널 ---
 		JPanel leftPanel = new ThemeManager.RoundedPanel(Color.WHITE, Color.LIGHT_GRAY, 2, ThemeManager.ARC_LARGE);
 		leftPanel.setLayout(new BorderLayout());
 		leftPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -159,7 +147,6 @@ public class PersonalStatsPanel extends JPanel {
 			JButton btn = new JButton(tab);
 			btn.setFont(new Font("맑은 고딕", Font.BOLD, 14));
 			btn.setBackground(Color.WHITE);
-
 			btn.addActionListener(e -> {
 				currentCategory = tab;
 				refreshLineChart(); 
@@ -169,7 +156,6 @@ public class PersonalStatsPanel extends JPanel {
 		leftPanel.add(tabPanel, BorderLayout.NORTH);
 		leftPanel.add(lineChartPanel, BorderLayout.CENTER);
 
-		// --- 우측 패널 ---
 		JPanel rightPanel = new JPanel(new BorderLayout(0, 20));
 		rightPanel.setOpaque(false);
 
@@ -212,21 +198,22 @@ public class PersonalStatsPanel extends JPanel {
 		contentPanel.add(rightPanel);
 		card.add(contentPanel, BorderLayout.CENTER);
 
+		// ====================================================================
 		// 3. 하단 버튼
+		// ====================================================================
 		JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 0));
 		bottomPanel.setOpaque(false);
 		bottomPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
-		StyledButton nextBtn = new StyledButton("다음", new Color(46, 117, 89));
+		nextBtn = new StyledButton("다음", new Color(46, 117, 89));
 		StyledButton exportBtn = new StyledButton("내보내기", new Color(46, 117, 89));
-		StyledButton backBtn = new StyledButton("뒤로가기", new Color(100, 100, 100));
+		backBtn = new StyledButton("뒤로가기", new Color(100, 100, 100));
 
-		nextBtn.addActionListener(e -> {
-			mainFrame.showScreen("FACILITY_STATS");
-		});
+		nextBtn.addActionListener(e -> mainFrame.showScreen("FACILITY_STATS"));
+		backBtn.addActionListener(e -> mainFrame.showScreen("DASHBOARD"));
 
 		exportBtn.addActionListener(e -> {
-			String targetName = isAdmin ? seniorComboBox.getSelectedItem().toString() : "박성연 님";
+			String targetName = checkIsAdmin() ? seniorComboBox.getSelectedItem().toString() : SessionContext.getInstance().getCurrentSeniorName();
 			String cleanName = targetName.replace(" 님", "");
 			String desktopPath = System.getProperty("user.home") + "/Desktop/";
 			String fileName = desktopPath + cleanName + "_통계리포트.png";
@@ -234,24 +221,12 @@ public class PersonalStatsPanel extends JPanel {
 			try {
 				BufferedImage image = new BufferedImage(card.getWidth(), card.getHeight(), BufferedImage.TYPE_INT_RGB);
 				Graphics2D g2 = image.createGraphics();
-				g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-				g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 				card.paint(g2);
-				g2.dispose();
-
-				File outputFile = new File(fileName);
-				ImageIO.write(image, "png", outputFile);
-
-				JOptionPane.showMessageDialog(this, targetName + "의 통계 리포트가 바탕화면에 저장되었습니다!\n파일명: " + cleanName + "_통계리포트.png",
-						"내보내기 완료", JOptionPane.INFORMATION_MESSAGE);
+				ImageIO.write(image, "png", new File(fileName));
+				JOptionPane.showMessageDialog(this, cleanName + " 님의 리포트가 바탕화면에 저장되었습니다!", "내보내기 완료", JOptionPane.INFORMATION_MESSAGE);
 			} catch (Exception ex) {
-				ex.printStackTrace();
-				JOptionPane.showMessageDialog(this, "내보내기 중 오류가 발생했습니다.", "오류", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(this, "오류가 발생했습니다.", "오류", JOptionPane.ERROR_MESSAGE);
 			}
-		});
-
-		backBtn.addActionListener(e -> {
-			mainFrame.showScreen("DASHBOARD"); 
 		});
 
 		bottomPanel.add(nextBtn);
@@ -259,20 +234,73 @@ public class PersonalStatsPanel extends JPanel {
 		bottomPanel.add(backBtn);
 		card.add(bottomPanel, BorderLayout.SOUTH);
 
-		if (isAdmin && seniorComboBox.getItemCount() > 0) {
-			SeniorComboItem firstItem = (SeniorComboItem) seniorComboBox.getItemAt(0);
-			currentSeniorId = firstItem.id;
-			loadStatsData(currentSeniorId, firstItem.name);
+		// 🌟 화면이 나타날 때마다 실행되는 스마트 리스너! (에러 완벽 방지)
+		this.addComponentListener(new ComponentAdapter() {
+			@Override
+			public void componentShown(ComponentEvent e) {
+				refreshOnShow();
+			}
+		});
+	}
+
+	// 🌟 세션 확인 및 화면 동적 세팅 (핵심 로직)
+	private void refreshOnShow() {
+		boolean isAdmin = checkIsAdmin();
+
+		// 권한에 따라 콤보박스와 버튼들의 숨김/보임 처리
+		seniorComboBox.setVisible(isAdmin);
+		seniorNameLabel.setVisible(!isAdmin);
+		nextBtn.setVisible(isAdmin);
+		backBtn.setVisible(isAdmin);
+
+		if (isAdmin) {
+			Integer adminId = SessionContext.getInstance().getCurrentAdminId();
+			if (adminId != null && adminId != -1) {
+				service.MemberService memberService = new service.MemberService();
+				List<model.Elder> activeElders = memberService.getActiveMembers(adminId);
+
+				// 콤보박스 아이템 교체 중 이벤트가 중복 실행되지 않도록 잠시 끄기
+				java.awt.event.ActionListener[] listeners = seniorComboBox.getActionListeners();
+				for (java.awt.event.ActionListener al : listeners) seniorComboBox.removeActionListener(al);
+
+				seniorComboBox.removeAllItems();
+				for (model.Elder elder : activeElders) {
+					seniorComboBox.addItem(new SeniorComboItem(elder.getSeniorId(), elder.getName()));
+				}
+
+				for (java.awt.event.ActionListener al : listeners) seniorComboBox.addActionListener(al);
+
+				if (seniorComboBox.getItemCount() > 0) {
+					SeniorComboItem firstItem = (SeniorComboItem) seniorComboBox.getItemAt(0);
+					currentSeniorId = firstItem.id;
+					loadStatsData(currentSeniorId, firstItem.name);
+				}
+			}
+		} else {
+			// 보호자 모드: 세션 정보로 즉시 그래프 로드
+			int sessionSeniorId = SessionContext.getInstance().getCurrentSeniorId();
+			String sessionSeniorName = SessionContext.getInstance().getCurrentSeniorName();
+
+			if (sessionSeniorId != -1 && sessionSeniorName != null) {
+				currentSeniorId = sessionSeniorId;
+				seniorNameLabel.setText(sessionSeniorName + " 님");
+				loadStatsData(currentSeniorId, sessionSeniorName);
+			} else {
+				// 예외 상황 시에만 경고창
+				JOptionPane.showMessageDialog(this, "로그인 정보가 만료되었습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
+				mainFrame.showScreen("ADMIN_LOGIN");
+			}
 		}
 	}
 
 	private boolean checkIsAdmin() {
-		return true;
+		return "ADMIN".equals(SessionContext.getInstance().getRole());
 	}
 
 	private void refreshLineChart() {
 		List<Integer> weekly = statsService.getWeeklyScoresByCategory(currentSeniorId, currentCategory);
-		List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(adminId, currentCategory);
+		Integer adminId = SessionContext.getInstance().getCurrentAdminId();
+		List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(adminId != null ? adminId : 1, currentCategory);
 
 		int periodIdx = (periodComboBox != null) ? periodComboBox.getSelectedIndex() : 3;
 		int startIndex = 3 - periodIdx;
@@ -287,16 +315,17 @@ public class PersonalStatsPanel extends JPanel {
 			displayAvgScores.add(avgWeekly.get(i)); 
 			displayLabels.add(allLabels[i]);
 		}
-		
 		lineChartPanel.setScores(displayScores, displayAvgScores, displayLabels); 
 	}
 
+	// ====================================================================
+	// 하위 컴포넌트 클래스들 (그대로 유지)
+	// ====================================================================
 	class RadarChartPanel extends JPanel {
 		private List<Integer> scores1; 
 		private List<Integer> scores2; 
 		private List<Integer> scores3; 
 		private String pastLabel = "1달 전";
-		
 		private boolean showAverage = true; 
 
 		public RadarChartPanel(List<Integer> scores1, List<Integer> scores2, List<Integer> scores3) {
@@ -443,12 +472,9 @@ public class PersonalStatsPanel extends JPanel {
 		private List<Integer> scores = Arrays.asList(0, 0, 0, 0, 0); 
 		private List<Integer> avgScores = Arrays.asList(0, 0, 0, 0, 0); 
 		private List<String> labels = Arrays.asList("4주 전", "3주 전", "2주 전", "1주 전", "이번 주");
-		
 		private boolean showAverage = true; 
 
-		public LineChartPanel() {
-			setOpaque(false);
-		}
+		public LineChartPanel() { setOpaque(false); }
 
 		public void setScores(List<Integer> scores, List<Integer> avgScores, List<String> labels) {
 			this.scores = scores;
@@ -650,7 +676,6 @@ public class PersonalStatsPanel extends JPanel {
 			setPreferredSize(new Dimension(140, 50));
 		}
 
-		// 배경색을 동적으로 변경할 수 있는 메서드 추가! (토글 기능용)
 		public void setBgColor(Color color) {
 			this.bgColor = color;
 			repaint();
@@ -696,13 +721,16 @@ public class PersonalStatsPanel extends JPanel {
 
 		int periodIdx = (periodComboBox != null) ? periodComboBox.getSelectedIndex() : 3;
 		int targetPastIndex = 3 - periodIdx;
+		
+		Integer adminId = SessionContext.getInstance().getCurrentAdminId(); 
+		int safeAdminId = (adminId != null) ? adminId : 1;
 
 		String rawSelected = (periodComboBox != null) ? (String) periodComboBox.getSelectedItem() : "1달 전과 비교";
 		String cleanPastLabel = rawSelected.split("과")[0].trim();
 
 		for (String category : categories) {
 			List<Integer> weekly = statsService.getWeeklyScoresByCategory(seniorId, category);
-			List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(adminId, category);
+			List<Integer> avgWeekly = statsService.getAdminWeeklyAverageByCategory(safeAdminId, category);
 
 			int past = weekly.get(targetPastIndex);
 
@@ -788,35 +816,5 @@ public class PersonalStatsPanel extends JPanel {
 		refreshLineChart(); 
 		revalidate();
 		repaint();
-	}
-
-	@Override
-	public void addNotify() {
-		super.addNotify();
-
-		this.adminId = currentAdminId();
-
-		System.out.println("👉 [DEBUG] GuardianManagePanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
-
-		if (this.adminId != -1) {
-			service.MemberService memberService = new service.MemberService();
-			List<model.Elder> activeElders = memberService.getActiveMembers(this.adminId);
-
-			if (seniorComboBox != null) {
-				seniorComboBox.removeAllItems();
-				for (model.Elder elder : activeElders) {
-					seniorComboBox.addItem(new SeniorComboItem(elder.getSeniorId(), elder.getName()));
-				}
-
-				if (seniorComboBox.getItemCount() > 0) {
-					SeniorComboItem firstItem = (SeniorComboItem) seniorComboBox.getItemAt(0);
-					currentSeniorId = firstItem.id;
-					loadStatsData(currentSeniorId, firstItem.name);
-				}
-			}
-		} else {
-			JOptionPane.showMessageDialog(this, "로그인 정보가 없습니다. 다시 로그인해주세요.", "경고", JOptionPane.WARNING_MESSAGE);
-			mainFrame.showScreen("ADMIN_LOGIN");
-		}
 	}
 }
