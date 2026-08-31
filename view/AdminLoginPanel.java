@@ -110,9 +110,11 @@ public class AdminLoginPanel extends JPanel {
         buttonWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
         buttonWrap.setPreferredSize(new Dimension(500, 70));
         
-        buttonWrap.add(okButton);
         buttonWrap.add(signupButton);
+        buttonWrap.add(okButton);
         card.add(buttonWrap);
+        ((FlowLayout) buttonWrap.getLayout()).setAlignment(FlowLayout.CENTER);
+        buttonWrap.setBorder(BorderFactory.createEmptyBorder(0, 150, 0, 0));
         
         // ========================================================
         // 4. 이벤트 리스너
@@ -125,17 +127,26 @@ public class AdminLoginPanel extends JPanel {
                 toggleModeBtn.setText("보호자 로그인 전환");
                 idLabel.setText("ID");
                 facilityRowPanel.setVisible(true); 
+                signupButton.setVisible(true);
+                ((FlowLayout) buttonWrap.getLayout()).setAlignment(FlowLayout.CENTER);
+                buttonWrap.setBorder(BorderFactory.createEmptyBorder(0, 150, 0, 0));
             } else {
                 titleLabel.setText("보호자 로그인");
                 subTitleLabel.setText("보호자 계정 정보를 입력해주세요");
                 toggleModeBtn.setText("관리자 로그인 전환");
                 idLabel.setText("전화번호");
                 facilityRowPanel.setVisible(false); 
+                signupButton.setVisible(false);((FlowLayout) buttonWrap.getLayout()).setAlignment(FlowLayout.RIGHT);
+                buttonWrap.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 200)); 
+                
             }
             idField.setText("");
             pwField.setText("");
             facilityField.setText("");
             idField.requestFocus();
+            
+            buttonWrap.revalidate();
+            buttonWrap.repaint();
         });
 
         Runnable performLogin = () -> {
