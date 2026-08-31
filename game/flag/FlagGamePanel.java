@@ -239,7 +239,7 @@ public class FlagGamePanel extends JPanel {
             case 2:
             default:
                 actions = new String[]{"올려", "내려", "올리지 말고", "내리지 말고", "올리지 마", "내리지 마"};
-                gameSpeed = 800;
+                gameSpeed = 100;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
         }
@@ -560,7 +560,8 @@ public class FlagGamePanel extends JPanel {
         saveScoreToDB(finalScore,finalScore);
 
         mainCard.removeAll();
-        mainCard.setLayout(new GridBagLayout());
+        mainCard.setLayout(new BorderLayout());
+        mainCard.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
         int bestScore = GameResultPanel.getBestScore("flag", selectedIdx);
 
@@ -576,7 +577,7 @@ public class FlagGamePanel extends JPanel {
             }
         });
 
-        mainCard.add(gameResultPanel);
+        mainCard.add(gameResultPanel, BorderLayout.CENTER);
         mainCard.revalidate();
         mainCard.repaint();
     }
