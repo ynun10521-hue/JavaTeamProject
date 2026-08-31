@@ -522,7 +522,17 @@ public class MainFrame extends JFrame {
         cardLayout.show(screenContainer, screenId);
 
         if (hamburgerBtn != null) {
-            hamburgerBtn.setVisible(!SCREENS_WITHOUT_SIDEBAR.contains(screenId));
+            // 1. 기존 로그인창 숨김 규칙 적용
+            boolean isHiddenScreen = SCREENS_WITHOUT_SIDEBAR.contains(screenId);
+            
+            // 2. 세션의 권한(Role)이 "GUARDIAN"이면 강제로 무조건 햄버거 버튼 숨기기!
+            boolean isGuardian = "GUARDIAN".equals(SessionContext.getInstance().getRole());
+            
+            if (isHiddenScreen || isGuardian) {
+                hamburgerBtn.setVisible(false); // 보호자이거나 로그인 창이면 버튼 증발
+            } else {
+                hamburgerBtn.setVisible(true);  // 관리자면 버튼 등장
+            }
         }
         if (sidebarPanel != null || gameSidebarPanel != null) {
             closeSidebar();
