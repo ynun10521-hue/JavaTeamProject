@@ -10,6 +10,7 @@ import game.GameIntroPanel;
 import game.GameResultPanel;
 import view.MainFrame;
 import view.ThemeManager;
+import view.HelpIcon;
 
 public class FlagGamePanel extends JPanel {
 
@@ -96,7 +97,7 @@ public class FlagGamePanel extends JPanel {
                 ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
         mainCard.setLayout(new BorderLayout(10, 10));
         mainCard.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
-
+        
         add(mainCard, BorderLayout.CENTER);
 
         if (skipIntro) {
@@ -260,10 +261,22 @@ public class FlagGamePanel extends JPanel {
         JPanel pnlNorth = new JPanel(new GridLayout(3, 1, 0, 6));
         pnlNorth.setOpaque(false);
 
-        lblTitle = new JLabel("청 기 백 기", SwingConstants.CENTER);
+        lblTitle = new JLabel("청 기 백 기");
         lblTitle.setFont(ThemeManager.titleFont(ThemeManager.SIZE_TITLE + 14));
         lblTitle.setForeground(ThemeManager.TEXT_DARK);
-        pnlNorth.add(lblTitle);
+
+        // 도움말
+        HelpIcon helpIcon = new HelpIcon(
+                "- 화면에 보이는 지시에 맞게 청기와 백기를 움직여 주세요.<br>"
+                + "- '올리지 마', '내리지 마'는 아무것도 누르지 말고 기다려 주세요."
+        );
+
+        // 제목 + 도움말
+        JPanel titleHelpPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        titleHelpPanel.setOpaque(false);
+        titleHelpPanel.add(lblTitle);
+        titleHelpPanel.add(helpIcon);
+        pnlNorth.add(titleHelpPanel);
 
         lblRound = new JLabel("Round: 1 / 10", SwingConstants.CENTER);
         lblRound.setFont(ThemeManager.titleFont(24));
