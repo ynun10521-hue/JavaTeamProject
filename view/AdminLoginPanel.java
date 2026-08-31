@@ -47,7 +47,7 @@ public class AdminLoginPanel extends JPanel {
                 "보호자 로그인 전환", new Color(130, 130, 130), Color.WHITE);
         toggleModeBtn.setFont(new Font("맑은 고딕", Font.BOLD, 14));
         
-        // 🌟 버튼 가로 길이를 170으로 늘려서 글씨 찌그러짐 방지!
+        // 버튼 가로 길이를 170으로 늘려서 글씨 찌그러짐 방지!
         toggleModeBtn.setPreferredSize(new Dimension(170, 36));
 
         JPanel titleWrap = new JPanel(new GridBagLayout());
