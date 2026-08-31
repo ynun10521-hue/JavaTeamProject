@@ -78,9 +78,9 @@ public class FlagGamePanel extends JPanel {
 
     private static final int FLAG_IMG_W = 160;
     private static final int FLAG_IMG_H = 210;
-    private static final int WORD_CARD_SIZE = 130;
-    private static final int CIRCLE_BTN_SIZE = 70;
-    private static final int INPUT_SLOT_SIZE = 80;
+    private static final int WORD_CARD_SIZE = 150;
+    private static final int CIRCLE_BTN_SIZE = 100;
+    private static final int INPUT_SLOT_SIZE = 100;
 
     public FlagGamePanel(MainFrame mainFrame, boolean skipIntro) {
         this.mainFrame = mainFrame;
@@ -239,7 +239,7 @@ public class FlagGamePanel extends JPanel {
             case 2:
             default:
                 actions = new String[]{"올려", "내려", "올리지 말고", "내리지 말고", "올리지 마", "내리지 마"};
-                gameSpeed = 100;
+                gameSpeed = 800;
                 gameLoopTimer.setDelay(gameSpeed);
                 break;
         }
