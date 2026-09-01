@@ -315,9 +315,10 @@ public class FlagGamePanel extends JPanel {
 
         JPanel pnlLeft = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
         pnlLeft.setOpaque(false);
-        lblBlueFlag = createFlagLabel("/images/flaggame/blueflag.png", "청기");
 
+        lblBlueFlag = createFlagLabel("/images/images.flaggame/blueflag.png", "청기");
         JPanel pnlBlueBtns = new JPanel(new GridLayout(2, 1, 0, 15));
+
         pnlBlueBtns.setOpaque(false);
         btnBlueUp = new ArrowButton(true, new Color(30, 80, 220));
         btnBlueDown = new ArrowButton(false, new Color(30, 80, 220));
@@ -355,7 +356,7 @@ public class FlagGamePanel extends JPanel {
 
         pnlWhiteBtns.add(btnWhiteUp);
         pnlWhiteBtns.add(btnWhiteDown);
-        lblWhiteFlag = createFlagLabel("/images/flaggame/whiteflag.png", "백기");
+        lblWhiteFlag = createFlagLabel("/images/images.flaggame/whiteflag.png", "백기");
         pnlRight.add(pnlWhiteBtns);
         pnlRight.add(lblWhiteFlag);
 
@@ -556,34 +557,41 @@ public class FlagGamePanel extends JPanel {
     }
 
     private void handleUserAction(String actionCommand, ArrowButton sourceBtn) {
+
         if (currentPhase != GamePhase.ANSWERING) return;
 
         String pressedFlag = actionCommand.startsWith("청기") ? "청기" : "백기";
 
         int targetIndex = -1;
 
+        // 현재 입력과 정확히 일치하는 지시를 먼저 찾음
         for (int i = 0; i < 2; i++) {
-            if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag)
-                    && actionCommand.equals(correctAnswers[i])) {
+            if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag) && actionCommand.equals(correctAnswers[i])) {
                 targetIndex = i;
                 break;
             }
         }
 
+        // 정확히 일치하는 지시를 찾지 못했을 때
+        // 해당 깃발이 한 곳에만 있다면 그 위치 사용
         if (targetIndex == -1) {
+
             int matchCount = 0;
             int lastMatch = -1;
+
             for (int i = 0; i < 2; i++) {
                 if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag)) {
                     matchCount++;
                     lastMatch = i;
                 }
             }
+
             if (matchCount == 1) {
                 targetIndex = lastMatch;
             }
         }
 
+        // 그래도 찾지 못했다면 같은 깃발의 첫 번째 빈 입력칸 사용
         if (targetIndex == -1) {
             for (int i = 0; i < 2; i++) {
                 if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag)) {
@@ -597,12 +605,16 @@ public class FlagGamePanel extends JPanel {
 
         userInputs[targetIndex] = actionCommand;
 
+        // 선택한 화살표를 입력 슬롯에 표시
         if (inputSlots[targetIndex] != null) {
+
             JPanel slot = inputSlots[targetIndex];
+
             slot.removeAll();
             slot.setLayout(new GridBagLayout());
 
             double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
+
             if (scale < 0.65) scale = 0.65;
             int size = (int) (CIRCLE_BTN_SIZE * scale);
 
@@ -614,14 +626,15 @@ public class FlagGamePanel extends JPanel {
             slot.repaint();
         }
 
+        // 깃발 이미지 상태 변경
         if (actionCommand.equals("청기올려")) {
-            updateFlagImage(lblBlueFlag, "/images/flaggame/blueflagup.png", "청기 (올림)");
+            updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflagup.png", "청기 (올림)");
         } else if (actionCommand.equals("청기내려")) {
-            updateFlagImage(lblBlueFlag, "/images/flaggame/blueflag.png", "청기 (내림)");
+            updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflag.png", "청기 (내림)");
         } else if (actionCommand.equals("백기올려")) {
-            updateFlagImage(lblWhiteFlag, "/images/flaggame/whiteflagup.png", "백기 (올림)");
+            updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflagup.png", "백기 (올림)");
         } else if (actionCommand.equals("백기내려")) {
-            updateFlagImage(lblWhiteFlag, "/images/flaggame/whiteflag.png", "백기 (내림)");
+            updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflag.png", "백기 (내림)");
         }
     }
 

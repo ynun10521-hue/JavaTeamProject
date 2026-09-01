@@ -1,32 +1,19 @@
 package view;
 
-import java.awt.*;
-import java.net.URL;
-
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JLayeredPane;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
-
-import game.change.ChangeDifficultyPanel;
 import game.change.ChangeGamePanel;
 import game.flag.FlagGamePanel;
 import game.focus.FocusPanel;
+import game.memory.MemoryPanel;
 import game.picture.PictureDifficultyPanel;
 import game.picture.PictureGamePanel;
-import game.memory.DifficultyPanel;
-import game.memory.MemoryPanel;
-import game.word.WordGameContainer;
 import game.picture.PictureIntroPanel;
+import game.word.WordGameContainer;
 import model.Elder;
 import model.GameRecord;
+
+import javax.swing.*;
+import java.awt.*;
+import java.net.URL;
 
 public class MainFrame extends JFrame {
     private CardLayout cardLayout;
@@ -60,9 +47,6 @@ public class MainFrame extends JFrame {
     Color mainGreen = new Color(46, 117, 89);
     Color creamBg = new Color(250, 248, 242);
     Color darkBg = new Color(235, 230, 220);
-    Color dfGreen = new Color(192, 227, 189);
-    Color dfYellow = new Color(249, 227, 179);
-    Color dfRed = new Color(234, 176, 176);
     Color lineGray = new Color(219, 219, 219);
 
     //커밋용 주석
