@@ -17,6 +17,7 @@ public class FlagGamePanel extends JPanel {
     private static final int BASE_H = 600;
 
     private JLabel introTitle;
+    private JPanel introTitlePanel;
     private JLabel introDescription;
     private ThemeManager.RoundedButton introStartBtn;
     private JPanel introButtonPanel;
@@ -89,8 +90,7 @@ public class FlagGamePanel extends JPanel {
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        mainCard = new ThemeManager.RoundedPanel(
-                ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
+        mainCard = new ThemeManager.RoundedPanel(ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
         mainCard.setLayout(new BorderLayout(10, 10));
         mainCard.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
@@ -121,9 +121,21 @@ public class FlagGamePanel extends JPanel {
         mainCard.setLayout(new BorderLayout());
 
         introTitle = new JLabel("집행기능 | 청기 백기", SwingConstants.CENTER);
-        introTitle.setFont(ThemeManager.titleFont(52));
+        introTitle.setFont(ThemeManager.titleFont(56));
         introTitle.setForeground(ThemeManager.TEXT_DARK);
 
+        // 제목 옆 이미지
+        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/images/images.flaggame/flaggame.png"));
+        Image resizedImage = originalIcon.getImage().getScaledInstance(90, 90, Image.SCALE_SMOOTH);
+        JLabel introTitleIcon = new JLabel(new ImageIcon(resizedImage));
+
+        // 제목 + 이미지
+        introTitlePanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        introTitlePanel.setOpaque(false);
+        introTitlePanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 40, 0));
+        introTitlePanel.add(introTitle);
+        introTitlePanel.add(introTitleIcon);
+        
         introDescription = new JLabel(
                 "<html><center>"
                         + "청기·백기 지시에 따라<br>"
@@ -133,15 +145,14 @@ public class FlagGamePanel extends JPanel {
                         + "</center></html>",
                 SwingConstants.CENTER
         );
-        introDescription.setFont(ThemeManager.bodyFont(26));
+        introDescription.setFont(ThemeManager.bodyFont(28));
         introDescription.setForeground(ThemeManager.TEXT_DARK);
 
         JPanel descriptionWrap = new JPanel(new GridBagLayout());
         descriptionWrap.setOpaque(false);
         descriptionWrap.add(introDescription);
 
-        introStartBtn = new ThemeManager.RoundedButton(
-                "게임시작", ThemeManager.MAIN_GREEN, Color.WHITE);
+        introStartBtn = new ThemeManager.RoundedButton("게임시작", ThemeManager.MAIN_GREEN, Color.WHITE);
         introStartBtn.setFont(ThemeManager.titleFont(36));
         introStartBtn.setBorder(BorderFactory.createEmptyBorder(20, 60, 20, 60));
         introStartBtn.addActionListener(e -> showDifficultyScreen());
@@ -150,7 +161,7 @@ public class FlagGamePanel extends JPanel {
         introButtonPanel.setOpaque(false);
         introButtonPanel.add(introStartBtn);
 
-        mainCard.add(introTitle, BorderLayout.NORTH);
+        mainCard.add(introTitlePanel, BorderLayout.NORTH);
         mainCard.add(descriptionWrap, BorderLayout.CENTER);
         mainCard.add(introButtonPanel, BorderLayout.SOUTH);
 
@@ -166,8 +177,9 @@ public class FlagGamePanel extends JPanel {
         double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
         if (scale < 0.7) scale = 0.7;
 
-        introTitle.setFont(ThemeManager.titleFont((int) (52 * scale)));
-        introDescription.setFont(ThemeManager.bodyFont((int) (26 * scale)));
+        introTitle.setFont(ThemeManager.titleFont((int) (56 * scale)));
+        introTitlePanel.setBorder(BorderFactory.createEmptyBorder(0, 0, (int) (40 * scale), 0));
+        introDescription.setFont(ThemeManager.bodyFont((int) (28 * scale)));
         introStartBtn.setFont(ThemeManager.titleFont((int) (36 * scale)));
 
         mainCard.revalidate();
@@ -407,8 +419,8 @@ public class FlagGamePanel extends JPanel {
         btnWhiteUp.setPreferredSize(btnSize);
         btnWhiteDown.setPreferredSize(btnSize);
 
-        updateFlagImage(lblBlueFlag, "/images/flaggame/blueflag.png", "청기");
-        updateFlagImage(lblWhiteFlag, "/images/flaggame/whiteflag.png", "백기");
+        updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflag.png", "청기");
+        updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflag.png", "백기");
 
         mainCard.revalidate();
         mainCard.repaint();

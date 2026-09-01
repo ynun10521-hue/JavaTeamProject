@@ -36,7 +36,7 @@ public class ChangeStartPanel extends JPanel {
 		//제목 옆에 추가할 미니카드 이미지
 		ImageIcon originIcon = new ImageIcon(getClass().getResource("/images/images.changegame/cashIcon.png"));
 		cashImage = originIcon.getImage();
-		Image resizedImage = cashImage.getScaledInstance(50, 50, Image.SCALE_SMOOTH);
+		Image resizedImage = cashImage.getScaledInstance(100, 100, Image.SCALE_SMOOTH);
 		ImageIcon cashIcon = new ImageIcon(resizedImage);
 	
 		// 바깥 배경
@@ -79,8 +79,8 @@ public class ChangeStartPanel extends JPanel {
         
         // 게임 시작 버튼
         startBtn = new ThemeManager.RoundedButton("게임시작", ThemeManager.MAIN_GREEN, Color.WHITE);
-        startBtn.setFont(ThemeManager.titleFont(38));
-        startBtn.setBorder(BorderFactory.createEmptyBorder(26, 70, 26, 70));
+        startBtn.setFont(ThemeManager.titleFont(36));
+        startBtn.setBorder(BorderFactory.createEmptyBorder(20, 60, 20, 60));
 				
 		// 시작버튼 클릭 이벤트
 		startBtn.addActionListener(e -> {
@@ -90,7 +90,6 @@ public class ChangeStartPanel extends JPanel {
 		// 버튼 영역
         buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(50, 0, 0, 0));
         buttonPanel.add(startBtn);
 		
 		//하얀 패널 안에 버튼과 텍스트가 들어가도록
@@ -123,10 +122,10 @@ public class ChangeStartPanel extends JPanel {
         description.setFont(ThemeManager.bodyFont((int)(28 * scale)));
         
         // 게임 시작 버튼 글자
-        startBtn.setFont(ThemeManager.titleFont((int)(38 * scale)));
+        startBtn.setFont(ThemeManager.titleFont((int)(36 * scale)));
         
         // 시작 버튼 내부 여백
-        startBtn.setBorder(BorderFactory.createEmptyBorder((int)(26 * scale), (int)(70 * scale), (int)(26 * scale), (int)(70 * scale)));
+        startBtn.setBorder(BorderFactory.createEmptyBorder((int)(20 * scale), (int)(60 * scale), (int)(20 * scale), (int)(60 * scale)));
         
         // 내부 카드 여백
         innerPanel.setBorder(BorderFactory.createEmptyBorder((int)(50 * scale), (int)(70 * scale), (int)(50 * scale), (int)(70 * scale)));
