@@ -27,10 +27,11 @@ public class ProfileSelectPanel extends JPanel {
     private static final Color BORDER_GRAY = new Color(0xDD, 0xDD, 0xDD);
     private static final Color PLACEHOLDER_GRAY = new Color(0xD9, 0xD9, 0xD9);
 
-    private static final String[] CHOSUNG_ROW1 = {"전체", "ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ"};
-    private static final String[] CHOSUNG_ROW2 = {"ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"};
+    private static final String[] CHOSUNG_ROW1 = {"전체", "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ"};
+    private static final String[] CHOSUNG_ROW2 = {"ㅂ", "ㅃ", "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ"};
+    private static final String[] CHOSUNG_ROW3 = {"ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"};
 
-    private static final String CHOSUNG_CHAR_SET = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ";
+    private static final String CHOSUNG_CHAR_SET = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
     private static final String[] CHOSUNG_TABLE = {
             "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ",
             "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
@@ -57,15 +58,24 @@ public class ProfileSelectPanel extends JPanel {
 
         ScrollableWrapper gridWrapper = new ScrollableWrapper();
 
-        cardGrid.setOpaque(false);
+        cardGrid.setOpaque(true);
+        cardGrid.setBackground(ThemeManager.CREAM_BG);
         gridWrapper.add(cardGrid, BorderLayout.NORTH);
 
         JScrollPane scroll = new JScrollPane(gridWrapper);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
+
+        scroll.setOpaque(true);
+        scroll.setBackground(ThemeManager.CREAM_BG);
+
+        JViewport viewport = scroll.getViewport();
+        viewport.setOpaque(true);
+        viewport.setBackground(ThemeManager.CREAM_BG);
+
+        viewport.setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER); // 가로 스크롤 금지
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
         scroll.getVerticalScrollBar().setUnitIncrement(20);
         scroll.getVerticalScrollBar().setUI(new RoundedScrollBarUI());
@@ -165,10 +175,17 @@ public class ProfileSelectPanel extends JPanel {
             chosungRow2.add(chosungButton(c));
         }
 
+        JPanel chosungRow3 = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 6));
+        chosungRow3.setOpaque(false);
+        for (String c : CHOSUNG_ROW3) {
+            chosungRow3.add(chosungButton(c));
+        }
+
         top.add(topBar);
         top.add(Box.createVerticalStrut(15));
         top.add(chosungRow1);
         top.add(chosungRow2);
+        top.add(chosungRow3);
         return top;
     }
 
@@ -293,7 +310,8 @@ public class ProfileSelectPanel extends JPanel {
     // 반응형 폭
     private static class ScrollableWrapper extends JPanel implements Scrollable {
         ScrollableWrapper() {
-            setOpaque(false);
+            setOpaque(true); // false -> true로 변경
+            setBackground(ThemeManager.CREAM_BG); // mainFrame.creamBg 색상과 동일하게 맞춰주세요 (또는 원하는 배경색)
             setLayout(new BorderLayout());
         }
         @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
@@ -371,14 +389,15 @@ public class ProfileSelectPanel extends JPanel {
             int h = getHeight();
             int arc = 20;
 
-            Shape roundRect = new RoundRectangle2D.Float(0, 0, w, h, arc, arc);
-            g2.clip(roundRect);
+            RoundRectangle2D roundRect = new RoundRectangle2D.Float(0, 0, w, h, arc, arc);
 
+            g2.setColor(PLACEHOLDER_GRAY);
+            g2.fill(roundRect);
+
+            g2.setColor(Color.WHITE);
+            g2.setClip(roundRect);
             if (photo != null) {
                 g2.drawImage(photo, 0, 0, w, h, this);
-            } else {
-                g2.setColor(PLACEHOLDER_GRAY);
-                g2.fillRect(0, 0, w, h);
             }
 
             if (getModel().isRollover()) {
@@ -405,7 +424,9 @@ public class ProfileSelectPanel extends JPanel {
             g2.setClip(null);
             g2.setColor(Color.WHITE);
             g2.setStroke(new BasicStroke(1.5f));
-            g2.draw(roundRect);
+
+            g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1f, h - 1f, arc, arc));
+
             g2.dispose();
         }
     }
@@ -469,7 +490,7 @@ public class ProfileSelectPanel extends JPanel {
 
         this.adminId = currentAdminId();
 
-        System.out.println("👉 [DEBUG] ProfileSelectPanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
+        System.out.println("[DEBUG] ProfileSelectPanel addNotify() 실행 - 현재 적용된 adminId: " + this.adminId);
 
         if (this.adminId != -1) {
             reloadCards(memberService.getActiveMembers(adminId));

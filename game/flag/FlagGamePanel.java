@@ -4,31 +4,30 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Random;
 
-import dao.GameRecordDao;
 import game.GameDifficultyPanel;
-import game.GameIntroPanel;
 import game.GameResultPanel;
+import game.SoundManager;
+import view.HelpIcon;
 import view.MainFrame;
 import view.ThemeManager;
-import view.HelpIcon;
 
 public class FlagGamePanel extends JPanel {
 
     private static final int BASE_W = 900;
     private static final int BASE_H = 600;
 
-    // 인트로 화면 반응형 처리를 위해 필드로 저장
     private JLabel introTitle;
     private JLabel introDescription;
     private ThemeManager.RoundedButton introStartBtn;
     private JPanel introButtonPanel;
     private boolean showingIntro = false;
+    private boolean showingGamePlay = false;
 
     private final MainFrame mainFrame;
     private int selectedIdx = 0;
-    private JLabel lblTitle;
     private JLabel lblRound;
     private JLabel lblFeedback;
+    private JLabel lblRoundTime;
     private JPanel pnlWordCards;
 
     private ArrowButton btnBlueUp;
@@ -36,68 +35,65 @@ public class FlagGamePanel extends JPanel {
     private ArrowButton btnWhiteUp;
     private ArrowButton btnWhiteDown;
 
-    private JPanel[] wordCardPanels = new JPanel[4];
-    private JPanel[] inputSlots = new JPanel[4];
+    private JPanel[] wordCardPanels = new JPanel[2];
+    private JPanel[] inputSlots = new JPanel[2];
 
     private String[] flags = {"청기", "백기"};
     private String[] actions = new String[]{};
     private String[] lastAction = {"올려", "내려", "올리지 마", "내리지 마"};
     private Random random = new Random();
 
-    // 메인 카드 패널 (다른 화면들과 동일한 둥근 크림색 배경)
     private ThemeManager.RoundedPanel mainCard;
 
-    // ================= 게임 제어 및 타이머 관련 변수 =================
-    private Timer gameLoopTimer;
+    private Timer roundTimer;
     private int playTimeSeconds;
+
+    private static final int[] ANSWER_TIME_SEC = {6, 4, 3};
 
     private enum GamePhase {
         IDLE,
-        SHOWING,
-        WAITING
+        ANSWERING
     }
 
     private GamePhase currentPhase = GamePhase.IDLE;
 
-    private int stepIndex = 0;
-    private int score = 100;
     private int goodCount = 0;
     private int missCount = 0;
     private int roundCount = 0;
     private long startTime;
 
     private final int MAX_ROUNDS = 10;
-    private int gameSpeed = 0;
+    private int remainingRoundTime;
+    private int currentHighlightIndex = -1;
 
-    private String[] currentRoundFlags = new String[4];
-    private String[] currentRoundActions = new String[4];
-    private String[] correctAnswers = new String[4];
-    private String[] userInputs = new String[4];
+    private String[] roundFlag = new String[2];
+    private String[] roundAction = new String[2];
+    private String[] correctAnswers = new String[2];
+    private String[] userInputs = new String[2];
 
     private JLabel lblBlueFlag;
     private JLabel lblWhiteFlag;
 
-    private static final int FLAG_IMG_W = 160;
-    private static final int FLAG_IMG_H = 210;
-    private static final int WORD_CARD_SIZE = 150;
-    private static final int CIRCLE_BTN_SIZE = 100;
-    private static final int INPUT_SLOT_SIZE = 100;
+    // 원본 디자인 비율 감안한 기준 크기
+    private static final int FLAG_IMG_W = 150;
+    private static final int FLAG_IMG_H = 190;
+    private static final int WORD_CARD_W = 250;
+    private static final int WORD_CARD_H = 130;
+    private static final int CIRCLE_BTN_SIZE = 90;
+    private static final int INPUT_SLOT_SIZE = 90;
 
     public FlagGamePanel(MainFrame mainFrame, boolean skipIntro) {
         this.mainFrame = mainFrame;
 
-
-        // 바깥 배경
         setBackground(ThemeManager.DARK_BG);
         setLayout(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        // 메인 둥근 크림색 카드 생성
         mainCard = new ThemeManager.RoundedPanel(
                 ThemeManager.CREAM_BG, ThemeManager.DARK_BG, 3, ThemeManager.ARC_LARGE);
         mainCard.setLayout(new BorderLayout(10, 10));
-        mainCard.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
-        
+        mainCard.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
+
         add(mainCard, BorderLayout.CENTER);
 
         if (skipIntro) {
@@ -112,20 +108,21 @@ public class FlagGamePanel extends JPanel {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
                 if (showingIntro) resizeIntroComponents();
+                else if (showingGamePlay) resizeGameplayComponents();
             }
         });
     }
 
     private void showIntroScreen() {
         showingIntro = true;
+        showingGamePlay = false;
         mainCard.removeAll();
-        mainCard.setBorder(BorderFactory.createEmptyBorder(50, 70, 50, 70));
+        mainCard.setBorder(BorderFactory.createEmptyBorder(40, 50, 40, 50));
         mainCard.setLayout(new BorderLayout());
 
         introTitle = new JLabel("집행기능 | 청기 백기", SwingConstants.CENTER);
-        introTitle.setFont(ThemeManager.titleFont(56));
+        introTitle.setFont(ThemeManager.titleFont(52));
         introTitle.setForeground(ThemeManager.TEXT_DARK);
-        introTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 40, 0));
 
         introDescription = new JLabel(
                 "<html><center>"
@@ -136,7 +133,7 @@ public class FlagGamePanel extends JPanel {
                         + "</center></html>",
                 SwingConstants.CENTER
         );
-        introDescription.setFont(ThemeManager.bodyFont(28));
+        introDescription.setFont(ThemeManager.bodyFont(26));
         introDescription.setForeground(ThemeManager.TEXT_DARK);
 
         JPanel descriptionWrap = new JPanel(new GridBagLayout());
@@ -145,13 +142,12 @@ public class FlagGamePanel extends JPanel {
 
         introStartBtn = new ThemeManager.RoundedButton(
                 "게임시작", ThemeManager.MAIN_GREEN, Color.WHITE);
-        introStartBtn.setFont(ThemeManager.titleFont(38));
-        introStartBtn.setBorder(BorderFactory.createEmptyBorder(26, 70, 26, 70));
+        introStartBtn.setFont(ThemeManager.titleFont(36));
+        introStartBtn.setBorder(BorderFactory.createEmptyBorder(20, 60, 20, 60));
         introStartBtn.addActionListener(e -> showDifficultyScreen());
 
         introButtonPanel = new JPanel();
         introButtonPanel.setOpaque(false);
-        introButtonPanel.setBorder(BorderFactory.createEmptyBorder(50, 0, 0, 0));
         introButtonPanel.add(introStartBtn);
 
         mainCard.add(introTitle, BorderLayout.NORTH);
@@ -170,19 +166,9 @@ public class FlagGamePanel extends JPanel {
         double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
         if (scale < 0.7) scale = 0.7;
 
-        introTitle.setFont(ThemeManager.titleFont((int) (56 * scale)));
-        introTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, (int) (40 * scale), 0));
-
-        introDescription.setFont(ThemeManager.bodyFont((int) (28 * scale)));
-
-        introStartBtn.setFont(ThemeManager.titleFont((int) (38 * scale)));
-        introStartBtn.setBorder(BorderFactory.createEmptyBorder(
-                (int) (26 * scale), (int) (70 * scale), (int) (26 * scale), (int) (70 * scale)));
-
-        mainCard.setBorder(BorderFactory.createEmptyBorder(
-                (int) (50 * scale), (int) (70 * scale), (int) (50 * scale), (int) (70 * scale)));
-
-        introButtonPanel.setBorder(BorderFactory.createEmptyBorder((int) (50 * scale), 0, 0, 0));
+        introTitle.setFont(ThemeManager.titleFont((int) (52 * scale)));
+        introDescription.setFont(ThemeManager.bodyFont((int) (26 * scale)));
+        introStartBtn.setFont(ThemeManager.titleFont((int) (36 * scale)));
 
         mainCard.revalidate();
         mainCard.repaint();
@@ -190,8 +176,9 @@ public class FlagGamePanel extends JPanel {
 
     private void showDifficultyScreen() {
         showingIntro = false;
+        showingGamePlay = false;
         mainCard.removeAll();
-        mainCard.setBorder(BorderFactory.createEmptyBorder(30, 40, 30, 40));
+        mainCard.setBorder(BorderFactory.createEmptyBorder(25, 30, 25, 30));
         mainCard.setLayout(new BorderLayout(10, 10));
 
         GameDifficultyPanel difficultyPanel = GameDifficultyPanel.createFor("flag", selectedIdx -> {
@@ -204,23 +191,25 @@ public class FlagGamePanel extends JPanel {
     }
 
     private void initGameTimer() {
-        gameLoopTimer = new Timer(gameSpeed, e -> {
-            switch (currentPhase) {
-                case SHOWING:
-                    processShowingPhase();
-                    break;
-                case WAITING:
-                    processWaitingPhase();
-                    break;
-                default:
-                    break;
+        roundTimer = new Timer(1000, e -> {
+            if (currentPhase != GamePhase.ANSWERING) return;
+
+            remainingRoundTime--;
+            updateRoundTimeLabel();
+
+            int half = ANSWER_TIME_SEC[selectedIdx] / 2;
+            if (remainingRoundTime == half && currentHighlightIndex == 0) {
+                highlightPair(1);
+            }
+
+            if (remainingRoundTime <= 0) {
+                finishRound();
             }
         });
     }
 
     public void startGame(int difficulty) {
         this.selectedIdx = difficulty;
-        score = 100;
         missCount = 0;
         goodCount = 0;
         roundCount = 0;
@@ -229,96 +218,107 @@ public class FlagGamePanel extends JPanel {
         switch (difficulty) {
             case 0:
                 actions = new String[]{"올려", "내려"};
-                gameSpeed = 2500;
-                gameLoopTimer.setDelay(gameSpeed);
                 break;
             case 1:
                 actions = new String[]{"올려", "내려", "올리지 마", "내리지 마"};
-                gameSpeed = 1500;
-                gameLoopTimer.setDelay(gameSpeed);
                 break;
             case 2:
             default:
                 actions = new String[]{"올려", "내려", "올리지 말고", "내리지 말고", "올리지 마", "내리지 마"};
-                gameSpeed = 800;
-                gameLoopTimer.setDelay(gameSpeed);
                 break;
         }
 
         mainCard.removeAll();
-        mainCard.setBorder(BorderFactory.createEmptyBorder(24, 30, 24, 30)); // 플레이 화면은 여백 줄여서 콘텐츠 공간 확보
+        mainCard.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
         initGamePlayUI();
         mainCard.revalidate();
         mainCard.repaint();
+
+        showingIntro = false;
+        showingGamePlay = true;
+        resizeGameplayComponents();
 
         startNewRound();
     }
 
     private void initGamePlayUI() {
-        mainCard.setLayout(new BorderLayout(10, 16));
+        mainCard.setLayout(new BorderLayout(0, 5));
 
-        // 상단 패널 (타이틀 + 라운드 표시 + 피드백 라벨)
-        JPanel pnlNorth = new JPanel(new GridLayout(3, 1, 0, 6));
+        JPanel pnlNorth = new JPanel(new GridLayout(2, 1, 0, 2));
         pnlNorth.setOpaque(false);
 
-        lblTitle = new JLabel("청 기 백 기");
-        lblTitle.setFont(ThemeManager.titleFont(ThemeManager.SIZE_TITLE + 14));
+        JLabel lblTitle = new JLabel("청 기 백 기", SwingConstants.CENTER);
+        lblTitle.setFont(ThemeManager.titleFont(32));
         lblTitle.setForeground(ThemeManager.TEXT_DARK);
 
-        // 도움말
+        // 도움말 아이콘: 청기/백기 게임 규칙 안내
         HelpIcon helpIcon = new HelpIcon(
-                "- 화면에 보이는 지시에 맞게 청기와 백기를 움직여 주세요.<br>"
-                + "- '올리지 마', '내리지 마'는 아무것도 누르지 말고 기다려 주세요."
+                "- 청기·백기 지시에 따라 맞는 깃발만 올리고 내리세요.<br>"
+                        + "- '올리지 마', '내리지 마' 지시엔 아무것도 누르지 않아야 정답입니다."
         );
 
-        // 제목 + 도움말
-        JPanel titleHelpPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
-        titleHelpPanel.setOpaque(false);
-        titleHelpPanel.add(lblTitle);
-        titleHelpPanel.add(helpIcon);
-        pnlNorth.add(titleHelpPanel);
+        JPanel pnlTitleRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        pnlTitleRow.setOpaque(false);
+        pnlTitleRow.add(lblTitle);
+        pnlTitleRow.add(helpIcon);
+        pnlNorth.add(pnlTitleRow);
 
-        lblRound = new JLabel("Round: 1 / 10", SwingConstants.CENTER);
-        lblRound.setFont(ThemeManager.titleFont(24));
+        JPanel pnlSubInfo = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 0));
+        pnlSubInfo.setOpaque(false);
+
+        lblRound = new JLabel("Round: 1 / 10");
+        lblRound.setFont(ThemeManager.titleFont(22));
         lblRound.setForeground(ThemeManager.TEXT_DARK);
-        pnlNorth.add(lblRound);
 
-        lblFeedback = new JLabel("", SwingConstants.CENTER);
-        lblFeedback.setFont(ThemeManager.titleFont(24));
+        lblRoundTime = new JLabel("남은시간: 0초");
+        lblRoundTime.setFont(ThemeManager.titleFont(22));
+        lblRoundTime.setForeground(ThemeManager.TEXT_DARK);
+
+        lblFeedback = new JLabel("");
+        lblFeedback.setFont(ThemeManager.titleFont(22));
         lblFeedback.setForeground(Color.RED);
-        pnlNorth.add(lblFeedback);
 
+        pnlSubInfo.add(lblRound);
+        pnlSubInfo.add(lblRoundTime);
+        pnlSubInfo.add(lblFeedback);
+
+        pnlNorth.add(pnlSubInfo);
         mainCard.add(pnlNorth, BorderLayout.NORTH);
 
-        // 중앙 컨텐츠 영역
-        JPanel pnlCenter = new JPanel();
+        JPanel pnlCenter = new JPanel(new GridBagLayout());
         pnlCenter.setOpaque(false);
-        pnlCenter.setLayout(new BoxLayout(pnlCenter, BoxLayout.Y_AXIS));
+        GridBagConstraints gbcCenter = new GridBagConstraints();
+        gbcCenter.fill = GridBagConstraints.BOTH;
+        gbcCenter.weightx = 1.0;
 
-        pnlWordCards = new JPanel(new FlowLayout(FlowLayout.CENTER, 22, 14));
+        pnlWordCards = new JPanel(new FlowLayout(FlowLayout.CENTER, 25, 10));
         pnlWordCards.setOpaque(false);
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 2; i++) {
             ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(
                     Color.WHITE, ThemeManager.LINE_GRAY, 1, ThemeManager.ARC_SMALL
             );
-            card.setPreferredSize(new Dimension(WORD_CARD_SIZE, WORD_CARD_SIZE));
+            card.setPreferredSize(new Dimension(WORD_CARD_W, WORD_CARD_H));
             wordCardPanels[i] = card;
             pnlWordCards.add(card);
         }
 
-        pnlCenter.add(Box.createVerticalStrut(20));
-        pnlCenter.add(pnlWordCards);
-        pnlCenter.add(Box.createVerticalStrut(28));
+        gbcCenter.gridy = 0;
+        gbcCenter.weighty = 0.35;
+        pnlCenter.add(pnlWordCards, gbcCenter);
 
-        // 하단 조작부
-        JPanel pnlGameBody = new JPanel(new GridLayout(1, 3, 30, 0));
+        JPanel pnlGameBody = new JPanel(new GridBagLayout());
         pnlGameBody.setOpaque(false);
+        GridBagConstraints gbcBody = new GridBagConstraints();
+        gbcBody.fill = GridBagConstraints.BOTH;
+        gbcBody.weighty = 1.0;
 
-        JPanel pnlLeft = new JPanel(new FlowLayout(FlowLayout.CENTER, 22, 14));
+        JPanel pnlLeft = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
         pnlLeft.setOpaque(false);
+
         lblBlueFlag = createFlagLabel("/images/images.flaggame/blueflag.png", "청기");
-        JPanel pnlBlueBtns = new JPanel(new GridLayout(2, 1, 0, 20));
+        JPanel pnlBlueBtns = new JPanel(new GridLayout(2, 1, 0, 15));
+
         pnlBlueBtns.setOpaque(false);
         btnBlueUp = new ArrowButton(true, new Color(30, 80, 220));
         btnBlueDown = new ArrowButton(false, new Color(30, 80, 220));
@@ -333,20 +333,20 @@ public class FlagGamePanel extends JPanel {
         pnlLeft.add(lblBlueFlag);
         pnlLeft.add(pnlBlueBtns);
 
-        JPanel pnlInputSlots = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 30));
+        JPanel pnlInputSlots = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 25));
         pnlInputSlots.setOpaque(false);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 2; i++) {
             JPanel slot = new ThemeManager.RoundedPanel(Color.WHITE, ThemeManager.LINE_GRAY, 1, ThemeManager.ARC_SMALL);
-            slot.setPreferredSize(new Dimension(INPUT_SLOT_SIZE, INPUT_SLOT_SIZE)); // 🌟 50 -> 80
+            slot.setPreferredSize(new Dimension(INPUT_SLOT_SIZE, INPUT_SLOT_SIZE));
             inputSlots[i] = slot;
             pnlInputSlots.add(slot);
         }
 
-        JPanel pnlRight = new JPanel(new FlowLayout(FlowLayout.CENTER, 22, 14));
+        JPanel pnlRight = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 5));
         pnlRight.setOpaque(false);
-        JPanel pnlWhiteBtns = new JPanel(new GridLayout(2, 1, 0, 20));
+        JPanel pnlWhiteBtns = new JPanel(new GridLayout(2, 1, 0, 15));
         pnlWhiteBtns.setOpaque(false);
-        btnWhiteUp = new ArrowButton(true, new Color(90, 90, 90)); // 흰색은 크림 배경에 안 보여서 진회색으로 구분
+        btnWhiteUp = new ArrowButton(true, new Color(90, 90, 90));
         btnWhiteDown = new ArrowButton(false, new Color(90, 90, 90));
         btnWhiteUp.setPreferredSize(new Dimension(CIRCLE_BTN_SIZE, CIRCLE_BTN_SIZE));
         btnWhiteDown.setPreferredSize(new Dimension(CIRCLE_BTN_SIZE, CIRCLE_BTN_SIZE));
@@ -360,17 +360,63 @@ public class FlagGamePanel extends JPanel {
         pnlRight.add(pnlWhiteBtns);
         pnlRight.add(lblWhiteFlag);
 
-        pnlGameBody.add(pnlLeft);
-        pnlGameBody.add(pnlInputSlots);
-        pnlGameBody.add(pnlRight);
+        gbcBody.weightx = 0.38; gbcBody.gridx = 0; pnlGameBody.add(pnlLeft, gbcBody);
+        gbcBody.weightx = 0.24; gbcBody.gridx = 1; pnlGameBody.add(pnlInputSlots, gbcBody);
+        gbcBody.weightx = 0.38; gbcBody.gridx = 2; pnlGameBody.add(pnlRight, gbcBody);
 
-        pnlCenter.add(pnlGameBody);
+        gbcCenter.gridy = 1;
+        gbcCenter.weighty = 0.65;
+        pnlCenter.add(pnlGameBody, gbcCenter);
+
         mainCard.add(pnlCenter, BorderLayout.CENTER);
     }
 
     private void updateRoundDisplay() {
         if (lblRound != null) {
             lblRound.setText("Round: " + roundCount + " / " + MAX_ROUNDS);
+        }
+    }
+
+    private void resizeGameplayComponents() {
+        if (wordCardPanels[0] == null || getWidth() == 0 || getHeight() == 0) return;
+
+        double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
+        if (scale < 0.65) scale = 0.65;
+
+        lblRound.setFont(ThemeManager.titleFont((int) (22 * scale)));
+        lblRoundTime.setFont(ThemeManager.titleFont((int) (22 * scale)));
+        lblFeedback.setFont(ThemeManager.titleFont((int) (22 * scale)));
+
+        Dimension cardSize = new Dimension((int) (WORD_CARD_W * scale), (int) (WORD_CARD_H * scale));
+        for (JPanel card : wordCardPanels) {
+            if (card == null) continue;
+            card.setPreferredSize(cardSize);
+            if (card.getComponentCount() > 0 && card.getComponent(0) instanceof JLabel) {
+                ((JLabel) card.getComponent(0)).setFont(ThemeManager.titleFont((int) (25 * scale)));
+            }
+        }
+
+        Dimension slotSize = new Dimension((int) (INPUT_SLOT_SIZE * scale), (int) (INPUT_SLOT_SIZE * scale));
+        for (JPanel slot : inputSlots) {
+            if (slot != null) slot.setPreferredSize(slotSize);
+        }
+
+        Dimension btnSize = new Dimension((int) (CIRCLE_BTN_SIZE * scale), (int) (CIRCLE_BTN_SIZE * scale));
+        btnBlueUp.setPreferredSize(btnSize);
+        btnBlueDown.setPreferredSize(btnSize);
+        btnWhiteUp.setPreferredSize(btnSize);
+        btnWhiteDown.setPreferredSize(btnSize);
+
+        updateFlagImage(lblBlueFlag, "/images/flaggame/blueflag.png", "청기");
+        updateFlagImage(lblWhiteFlag, "/images/flaggame/whiteflag.png", "백기");
+
+        mainCard.revalidate();
+        mainCard.repaint();
+    }
+
+    private void updateRoundTimeLabel() {
+        if (lblRoundTime != null) {
+            lblRoundTime.setText("남은시간: " + remainingRoundTime + "초");
         }
     }
 
@@ -382,9 +428,8 @@ public class FlagGamePanel extends JPanel {
         roundCount++;
         updateRoundDisplay();
         lblFeedback.setText("");
-        stepIndex = 0;
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 2; i++) {
             userInputs[i] = "무입력";
             if (inputSlots[i] != null) {
                 inputSlots[i].removeAll();
@@ -393,27 +438,19 @@ public class FlagGamePanel extends JPanel {
             }
         }
 
-        currentRoundFlags[0] = flags[random.nextInt(flags.length)];
-        currentRoundFlags[2] = flags[random.nextInt(flags.length)];
+        roundFlag[0] = flags[random.nextInt(flags.length)];
+        roundFlag[1] = flags[random.nextInt(flags.length)];
 
-        currentRoundActions[1] = actions[random.nextInt(actions.length)];
-        currentRoundActions[3] = lastAction[random.nextInt(lastAction.length)];
+        roundAction[0] = actions[random.nextInt(actions.length)];
+        roundAction[1] = lastAction[random.nextInt(lastAction.length)];
 
-        for (int i = 0; i < 4; i++) {
-            String cardText = "";
-            if (i == 0 || i == 2) {
-                cardText = currentRoundFlags[i];
-            } else {
-                cardText = currentRoundActions[i];
-                int flagIndex = (i == 1) ? 0 : 2;
-                currentRoundFlags[i] = currentRoundFlags[flagIndex];
-                correctAnswers[i] = currentRoundFlags[flagIndex] + currentRoundActions[i];
-            }
+        for (int i = 0; i < 2; i++) {
+            correctAnswers[i] = roundFlag[i] + roundAction[i];
 
             if (wordCardPanels[i] != null) {
                 wordCardPanels[i].removeAll();
-                JLabel lblWord = new JLabel(cardText, SwingConstants.CENTER);
-                lblWord.setFont(ThemeManager.titleFont(26)); // 🌟 16 -> 26
+                JLabel lblWord = new JLabel(roundFlag[i] + " " + roundAction[i], SwingConstants.CENTER);
+                lblWord.setFont(ThemeManager.titleFont(25));
                 lblWord.setForeground(ThemeManager.TEXT_DARK);
 
                 wordCardPanels[i].setLayout(new GridBagLayout());
@@ -423,114 +460,217 @@ public class FlagGamePanel extends JPanel {
             }
         }
 
-        currentPhase = GamePhase.SHOWING;
-        gameLoopTimer.start();
+        remainingRoundTime = ANSWER_TIME_SEC[selectedIdx];
+        updateRoundTimeLabel();
+
+        resizeGameplayComponents();
+
+        currentPhase = GamePhase.ANSWERING;
+        highlightPair(0);
+        roundTimer.start();
     }
 
-    private void processShowingPhase() {
-        if (stepIndex < 4) {
-            if (stepIndex > 0) {
-                highlightWordCard(stepIndex - 1, false);
-            }
-            highlightWordCard(stepIndex, true);
-            stepIndex++;
+    private void finishRound() {
+        roundTimer.stop();
+        currentPhase = GamePhase.IDLE;
+
+        boolean correct0 = judgeInput(0);
+        boolean correct1 = judgeInput(1);
+        showRoundFeedback(correct0, correct1);
+        clearHighlight();
+
+        Timer feedbackDelay = new Timer(1200, e -> startNewRound());
+        feedbackDelay.setRepeats(false);
+        feedbackDelay.start();
+    }
+
+    private void showRoundFeedback(boolean correct0, boolean correct1) {
+        if (correct0 && correct1) {
+            lblFeedback.setForeground(new Color(46, 204, 113));
+            lblFeedback.setText("정답!");
+            SoundManager.playSound("correct.wav");
+        } else if (!correct0 && !correct1) {
+            lblFeedback.setForeground(Color.RED);
+            lblFeedback.setText("오답!");
+            SoundManager.playSound("wrong.wav");
         } else {
-            highlightWordCard(3, false);
-            stepIndex = 0;
-            currentPhase = GamePhase.WAITING;
+            lblFeedback.setForeground(new Color(230, 126, 34));
+            String wrongSide = !correct0 ? roundFlag[0] : roundFlag[1];
+            lblFeedback.setText(wrongSide + " 오답!");
+            SoundManager.playSound("wrong.wav");
         }
     }
 
-    private void processWaitingPhase() {
-        if (stepIndex < 4) {
-            if (stepIndex > 0) {
-                highlightInputSlot(stepIndex - 1, false);
-            }
-            highlightInputSlot(stepIndex, true);
-
-            if (stepIndex == 1 || stepIndex == 3) {
-                String input = userInputs[stepIndex];
-                String action = currentRoundActions[stepIndex];
-                String flagName = currentRoundFlags[stepIndex];
-
-                boolean isCorrect = false;
-
-                if (action.contains("마") || action.contains("말고")) {
-                    if (input.equals("무입력")) {
-                        isCorrect = true;
-                    }
-                } else {
-                    if (input.equals(correctAnswers[stepIndex])) {
-                        isCorrect = true;
-                    }
-                }
-
-                if (isCorrect) {
-                    lblFeedback.setForeground(new Color(46, 204, 113));
-                    lblFeedback.setText("정답!");
-                    goodCount++;
-                } else {
-                    lblFeedback.setForeground(Color.RED);
-                    lblFeedback.setText("오답!");
-                    missCount++;
-                }
-            }
-            stepIndex++;
-        } else {
-            highlightInputSlot(3, false);
-            stepIndex = 0;
-            startNewRound();
+    private void highlightPair(int index) {
+        if (currentHighlightIndex != -1 && currentHighlightIndex != index) {
+            highlightWordCard(currentHighlightIndex, false);
+            highlightInputSlot(currentHighlightIndex, false);
         }
+        highlightWordCard(index, true);
+        highlightInputSlot(index, true);
+        currentHighlightIndex = index;
+    }
+
+    private void clearHighlight() {
+        highlightWordCard(0, false);
+        highlightWordCard(1, false);
+        highlightInputSlot(0, false);
+        highlightInputSlot(1, false);
+        currentHighlightIndex = -1;
+    }
+
+    private void highlightWordCard(int index, boolean highlight) {
+        setHighlight(wordCardPanels[index], highlight);
+    }
+
+    private void highlightInputSlot(int index, boolean highlight) {
+        setHighlight(inputSlots[index], highlight);
+    }
+
+    private void setHighlight(JPanel panel, boolean highlight) {
+        if (panel == null) return;
+        Color color = highlight ? new Color(74, 144, 226) : ThemeManager.LINE_GRAY;
+        int thickness = highlight ? 2 : 1;
+        ThemeManager.RoundedPanel roundedPanel = (ThemeManager.RoundedPanel) panel;
+        roundedPanel.setBorderColor(color);
+        roundedPanel.setBorderWidth(thickness);
+        roundedPanel.repaint();
+    }
+
+    private boolean judgeInput(int idx) {
+        String input = userInputs[idx];
+        String action = roundAction[idx];
+
+        boolean isCorrect;
+        if (action.contains("마") || action.contains("말고")) {
+            isCorrect = input.equals("무입력");
+        } else {
+            isCorrect = input.equals(correctAnswers[idx]);
+        }
+
+        if (isCorrect) {
+            goodCount++;
+        } else {
+            missCount++;
+        }
+        return isCorrect;
     }
 
     private void handleUserAction(String actionCommand, ArrowButton sourceBtn) {
-        if (currentPhase == GamePhase.WAITING) {
-            if (stepIndex == 1 || stepIndex == 3) {
-                userInputs[stepIndex] = actionCommand;
 
-                if (inputSlots[stepIndex] != null) {
-                    JPanel slot = inputSlots[stepIndex];
-                    slot.removeAll();
-                    slot.setLayout(new GridBagLayout());
+        if (currentPhase != GamePhase.ANSWERING) return;
 
-                    ArrowButton clonedBtn = new ArrowButton(sourceBtn.isPointingUp(), sourceBtn.getArrowColor());
-                    clonedBtn.setPreferredSize(new Dimension(CIRCLE_BTN_SIZE, CIRCLE_BTN_SIZE));
-                    clonedBtn.setEnabled(false);
-                    slot.add(clonedBtn);
-                    slot.revalidate();
-                    slot.repaint();
-                }
+        String pressedFlag = actionCommand.startsWith("청기") ? "청기" : "백기";
 
-                if (actionCommand.equals("청기올려")) {
-                    updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflagup.png", "청기 (올림)");
-                } else if (actionCommand.equals("청기내려")) {
-                    updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflag.png", "청기 (내림)");
-                } else if (actionCommand.equals("백기올려")) {
-                    updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflagup.png", "백기 (올림)");
-                } else if (actionCommand.equals("백기내려")) {
-                    updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflag.png", "백기 (내림)");
+        int targetIndex = -1;
+
+        // 현재 입력과 정확히 일치하는 지시를 먼저 찾음
+        for (int i = 0; i < 2; i++) {
+            if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag) && actionCommand.equals(correctAnswers[i])) {
+                targetIndex = i;
+                break;
+            }
+        }
+
+        // 정확히 일치하는 지시를 찾지 못했을 때
+        // 해당 깃발이 한 곳에만 있다면 그 위치 사용
+        if (targetIndex == -1) {
+
+            int matchCount = 0;
+            int lastMatch = -1;
+
+            for (int i = 0; i < 2; i++) {
+                if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag)) {
+                    matchCount++;
+                    lastMatch = i;
                 }
             }
+
+            if (matchCount == 1) {
+                targetIndex = lastMatch;
+            }
+        }
+
+        // 그래도 찾지 못했다면 같은 깃발의 첫 번째 빈 입력칸 사용
+        if (targetIndex == -1) {
+            for (int i = 0; i < 2; i++) {
+                if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag)) {
+                    targetIndex = i;
+                    break;
+                }
+            }
+        }
+
+        if (targetIndex == -1) return;
+
+        userInputs[targetIndex] = actionCommand;
+
+        // 선택한 화살표를 입력 슬롯에 표시
+        if (inputSlots[targetIndex] != null) {
+
+            JPanel slot = inputSlots[targetIndex];
+
+            slot.removeAll();
+            slot.setLayout(new GridBagLayout());
+
+            double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
+
+            if (scale < 0.65) scale = 0.65;
+            int size = (int) (CIRCLE_BTN_SIZE * scale);
+
+            ArrowButton clonedBtn = new ArrowButton(sourceBtn.isPointingUp(), sourceBtn.getArrowColor());
+            clonedBtn.setPreferredSize(new Dimension(size, size));
+            clonedBtn.setEnabled(false);
+            slot.add(clonedBtn);
+            slot.revalidate();
+            slot.repaint();
+        }
+
+        // 깃발 이미지 상태 변경
+        if (actionCommand.equals("청기올려")) {
+            updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflagup.png", "청기 (올림)");
+        } else if (actionCommand.equals("청기내려")) {
+            updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflag.png", "청기 (내림)");
+        } else if (actionCommand.equals("백기올려")) {
+            updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflagup.png", "백기 (올림)");
+        } else if (actionCommand.equals("백기내려")) {
+            updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflag.png", "백기 (내림)");
+        }
+    }
+
+    private ImageIcon loadScaledFlagIcon(String fileName) {
+        try {
+            java.net.URL imgUrl = getClass().getResource(fileName);
+            if (imgUrl == null) return null;
+            ImageIcon originalIcon = new ImageIcon(imgUrl);
+
+            double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
+            if (scale < 0.65) scale = 0.65;
+
+            int targetW = (int) (FLAG_IMG_W * scale);
+            int targetH = (int) (FLAG_IMG_H * scale);
+
+            Image scaledImg = originalIcon.getImage().getScaledInstance(targetW, targetH, Image.SCALE_SMOOTH);
+            return new ImageIcon(scaledImg);
+        } catch (Exception e) {
+            return null;
         }
     }
 
     private void updateFlagImage(JLabel label, String fileName, String fallbackText) {
-        try {
-            java.net.URL imgUrl = getClass().getResource(fileName);
-            if (imgUrl != null) {
-                ImageIcon originalIcon = new ImageIcon(imgUrl);
-                Image scaledImg = originalIcon.getImage().getScaledInstance(FLAG_IMG_W, FLAG_IMG_H, Image.SCALE_SMOOTH); // 🌟 100x130 -> 160x210
-                label.setIcon(new ImageIcon(scaledImg));
-            } else {
-                label.setText(fallbackText);
-            }
-        } catch (Exception e) {
+        ImageIcon icon = loadScaledFlagIcon(fileName);
+        if (icon != null) {
+            label.setIcon(icon);
+            label.setText("");
+        } else {
+            label.setIcon(null);
             label.setText(fallbackText);
+            label.setFont(ThemeManager.titleFont(20));
+            label.setForeground(ThemeManager.TEXT_DARK);
         }
     }
 
     private void saveScoreToDB(int rawScore, int convertedScore) {
-
         model.Elder currentElder = view.SessionContext.getInstance().getCurrentMember();
         if (currentElder == null || currentElder.getSeniorId() == null) {
             System.out.println("선택된 어르신이 없어서 기록을 저장하지 않음");
@@ -546,7 +686,7 @@ public class FlagGamePanel extends JPanel {
 
             pstmt.setInt(1, currentElder.getSeniorId());
             pstmt.setInt(2, 5);
-            pstmt.setInt(3, selectedIdx+1);
+            pstmt.setInt(3, selectedIdx + 1);
             pstmt.setInt(4, playTimeSeconds);
             pstmt.setInt(5, goodCount);
             pstmt.setInt(6, missCount);
@@ -563,14 +703,14 @@ public class FlagGamePanel extends JPanel {
     }
 
     private void endGame() {
-        gameLoopTimer.stop();
+        roundTimer.stop();
         currentPhase = GamePhase.IDLE;
+        showingGamePlay = false;
         long endTime = System.currentTimeMillis();
         playTimeSeconds = (int) (endTime - startTime) / 1000;
 
-
         int finalScore = Math.max(0, 100 - (missCount * 10));
-        saveScoreToDB(finalScore,finalScore);
+        saveScoreToDB(finalScore, finalScore);
 
         mainCard.removeAll();
         mainCard.setLayout(new BorderLayout());
@@ -595,47 +735,10 @@ public class FlagGamePanel extends JPanel {
         mainCard.repaint();
     }
 
-    private void highlightWordCard(int index, boolean highlight) {
-        Color color = highlight ? new Color(74, 144, 226) : ThemeManager.LINE_GRAY;
-        int thickness = highlight ? 2 : 1;
-        if (wordCardPanels[index] != null) {
-            ThemeManager.RoundedPanel card = (ThemeManager.RoundedPanel) wordCardPanels[index];
-            card.setBorderColor(color);
-            card.setBorderWidth(thickness);
-            card.repaint();
-        }
-    }
-
-    private void highlightInputSlot(int index, boolean highlight) {
-        Color color = highlight ? new Color(74, 144, 226) : ThemeManager.LINE_GRAY;
-        int thickness = highlight ? 2 : 1;
-        if (inputSlots[index] != null) {
-            ThemeManager.RoundedPanel slot = (ThemeManager.RoundedPanel) inputSlots[index];
-            slot.setBorderColor(color);
-            slot.setBorderWidth(thickness);
-            slot.repaint();
-        }
-    }
-
     private JLabel createFlagLabel(String fileName, String fallbackText) {
         JLabel label = new JLabel();
         label.setHorizontalAlignment(SwingConstants.CENTER);
-        try {
-            java.net.URL imgUrl = getClass().getResource(fileName);
-            if (imgUrl != null) {
-                ImageIcon originalIcon = new ImageIcon(imgUrl);
-                Image scaledImg = originalIcon.getImage().getScaledInstance(FLAG_IMG_W, FLAG_IMG_H, Image.SCALE_SMOOTH); // 🌟 100x130 -> 160x210
-                label.setIcon(new ImageIcon(scaledImg));
-            } else {
-                label.setText(fallbackText);
-                label.setFont(ThemeManager.titleFont(22));
-                label.setForeground(ThemeManager.TEXT_DARK);
-                label.setPreferredSize(new Dimension(FLAG_IMG_W, FLAG_IMG_H));
-            }
-        } catch (Exception e) {
-            label.setText(fallbackText);
-            label.setPreferredSize(new Dimension(FLAG_IMG_W, FLAG_IMG_H));
-        }
+        updateFlagImage(label, fileName, fallbackText);
         return label;
     }
 
@@ -673,7 +776,6 @@ public class FlagGamePanel extends JPanel {
             int h = getHeight();
             int cx = w / 2;
 
-            // 화살표 비율: 전체 높이의 60%가 삼각형 머리, 나머지가 막대(축)
             int headH = (int) (h * 0.5);
             int headW = (int) (w * 0.7);
             int shaftW = (int) (w * 0.22);
