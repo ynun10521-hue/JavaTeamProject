@@ -72,7 +72,7 @@ public class GameRecordService {
 	public void deleteRecord(String recordId) {
 		try {
 			int id = Integer.parseInt(recordId);
-			gameRecordDao.delete(id); // 🌟 이 부분이 반드시 있어야 DAO의 DB 삭제 쿼리가 실행됩니다!
+			gameRecordDao.delete(id); // 이 부분이 반드시 있어야 DAO의 DB 삭제 쿼리가 실행됩니다!
 		} catch (NumberFormatException e) {
 			System.err.println("[GameRecordService] 기록 ID 형식이 올바르지 않습니다: " + recordId);
 		}

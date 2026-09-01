@@ -16,7 +16,7 @@ import view.HelpIcon;
 
 public class WordGamePanel extends JPanel {
 
-    // 🌟 게임 종료 신호와 점수를 메인 화면으로 전달할 리스너
+    // 게임 종료 신호와 점수를 메인 화면으로 전달할 리스너
 	public interface WordGameListener {
         void onGameOver(int score, int correctCount, int errorCount, int playTimeSec, boolean isValid);
     }
@@ -248,7 +248,7 @@ public class WordGamePanel extends JPanel {
             c.setPreferredSize(new Dimension(slotSize, slotSize));
         }
 
-        // 🌟 이미지 크기 동적 조절 (가로로 긴 속담/사자성어 이미지 대응 완벽 패치!)
+        // 이미지 크기 동적 조절 (가로로 긴 속담/사자성어 이미지 대응 완벽 패치!)
         if (currentImage != null) {
             int originalW = currentImage.getWidth(null);
             int originalH = currentImage.getHeight(null);
