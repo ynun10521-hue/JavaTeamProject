@@ -3,7 +3,9 @@ package game.memory;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dialog;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.util.ArrayList;
@@ -17,10 +19,12 @@ import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import view.ThemeManager;
@@ -74,25 +78,55 @@ public class ShoppingPanel extends JPanel {
         resultBtn = new ThemeManager.RoundedButton("장보기 완료", ThemeManager.MAIN_GREEN, Color.WHITE);
         resultBtn.setFont(ThemeManager.titleFont(28));
         resultBtn.addActionListener(e -> {
-            Object[] options = {"네", "아니요"};
-            int result = JOptionPane.showOptionDialog(
-                    this,
-                    "선택을 완료하고 결과를 확인하실건가요?",
-                    "알림",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    options,
-                    null
+            JLabel message = new JLabel(
+                    "<html><center>"
+                    + "선택을 완료하고<br>"
+                    + "결과를 확인하시겠습니까?"
+                    + "</center></html>"
             );
 
-            if (result == 0) {
+            message.setFont(ThemeManager.bodyFont(28));
+            message.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
+
+            JButton yesBtn = new JButton("네");
+            JButton noBtn = new JButton("아니요");
+
+            yesBtn.setFont(ThemeManager.bodyFont(24));
+            noBtn.setFont(ThemeManager.bodyFont(24));
+
+            Dimension buttonSize = new Dimension(120, 55);
+
+            yesBtn.setPreferredSize(buttonSize);
+            noBtn.setPreferredSize(buttonSize);
+
+            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 10));
+
+            buttonPanel.add(yesBtn);
+            buttonPanel.add(noBtn);
+
+            JPanel contentPanel = new JPanel(new BorderLayout());
+            contentPanel.add(message, BorderLayout.CENTER);
+            contentPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+            JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this), "알림", Dialog.ModalityType.APPLICATION_MODAL);
+
+            dialog.setContentPane(contentPanel);
+            dialog.pack();
+            dialog.setLocationRelativeTo(this);
+            dialog.setResizable(false);
+
+            yesBtn.addActionListener(event -> {
+                dialog.dispose();
                 timer.stop();
                 memoryPanel.setShoppingTime(elapsedSeconds);
                 calculateResult();
                 memoryPanel.finishGame();
                 memoryPanel.showResultScreen();
-            }
+            });
+            noBtn.addActionListener(event -> {
+                dialog.dispose();
+            });
+            dialog.setVisible(true);
         });
 
         // 완료 버튼 + 타이머 영역
