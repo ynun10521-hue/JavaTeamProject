@@ -68,6 +68,8 @@ public class FocusPanel {
     boolean cleared = false;
     int targetsSpawnedSoFar; // 지금까지 판에 등장시킨 목표그림 누적 개수(스폰 총량 제한용)
 
+    private boolean gameEnded = false;
+    
     private final FocusIntroPanel introPanel;
     private final FocusDifficultyPanel difficultyPanel;
     private final FocusPlayPanel playPanel;
@@ -128,6 +130,9 @@ public class FocusPanel {
 
     // 난이도 선택 시 호출: 해당 난이도로 게임을 초기화하고 플레이 화면으로 전환
     void initGame(Difficulty d) {
+    	
+    	gameEnded = false;
+    	
         difficulty = d;
         score = 0;
         correctCount = 0;
@@ -377,6 +382,14 @@ public class FocusPanel {
      *                false면 사이드바 등으로 화면을 벗어나 방치된 경우라서 DB에는 is_valid=0으로 남기되
      *                결과 화면으로 강제로 데려오지 않음*/
     private void endGame(boolean isValid) {
+    	
+    	 // 이미 종료 처리가 끝났다면 중복 실행 방지
+        if (gameEnded) {
+            return;
+        }
+
+        gameEnded = true;
+    	
         int maxRawForDifficulty = difficulty.targetCount * SCORE_CORRECT;
         int displayScore = Math.max(0, Math.min(100, Math.round(score * 100f / maxRawForDifficulty)));
 
