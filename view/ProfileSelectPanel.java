@@ -261,7 +261,7 @@ public class ProfileSelectPanel extends JPanel {
 
         leftWrap.setOpaque(false);
 
-        leftWrap.add(backBtn);
+        //leftWrap.add(backBtn); //[뒤로가기]버튼
 
 
         int searchW = 440;
