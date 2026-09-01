@@ -20,6 +20,7 @@ public class WordIntroPanel extends JPanel {
     private ThemeManager.RoundedButton startBtn;
     private ThemeManager.RoundedPanel innerPanel;
     private JPanel buttonPanel;
+    private JPanel titlePanel;
 
     public WordIntroPanel(IntroListener listener) {
         // 바깥 배경
@@ -33,11 +34,21 @@ public class WordIntroPanel extends JPanel {
         innerPanel.setLayout(new BorderLayout());
         innerPanel.setBorder(BorderFactory.createEmptyBorder(50, 70, 50, 70));
 
-        // 제목
         title = new JLabel("언어 능력 | 낱말 맞추기", SwingConstants.CENTER);
         title.setFont(ThemeManager.titleFont(56));
         title.setForeground(ThemeManager.TEXT_DARK);
-        title.setBorder(BorderFactory.createEmptyBorder(0, 0, 40, 0));
+
+        // 제목 옆 이미지
+        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/images/images.wordgame/wordgame.png"));
+        Image resizedImage = originalIcon.getImage().getScaledInstance(90, 90, Image.SCALE_SMOOTH);
+        JLabel titleIcon = new JLabel(new ImageIcon(resizedImage));
+
+        // 제목 + 이미지 패널
+        titlePanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
+        titlePanel.setOpaque(false);
+        titlePanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 40, 0));
+        titlePanel.add(title);
+        titlePanel.add(titleIcon);
 
         // 설명
         description = new JLabel(
@@ -57,8 +68,8 @@ public class WordIntroPanel extends JPanel {
 
         // 게임 시작 버튼
         startBtn = new ThemeManager.RoundedButton("게임시작", ThemeManager.MAIN_GREEN, Color.WHITE);
-        startBtn.setFont(ThemeManager.titleFont(38));
-        startBtn.setBorder(BorderFactory.createEmptyBorder(26, 70, 26, 70));
+        startBtn.setFont(ThemeManager.titleFont(36));
+        startBtn.setBorder(BorderFactory.createEmptyBorder(20, 60, 20, 60));
         startBtn.addActionListener(e -> {
             if (listener != null) listener.onStartClicked();
         });
@@ -68,7 +79,7 @@ public class WordIntroPanel extends JPanel {
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(50, 0, 0, 0));
         buttonPanel.add(startBtn);
 
-        innerPanel.add(title, BorderLayout.NORTH);
+        innerPanel.add(titlePanel, BorderLayout.NORTH);
         innerPanel.add(descriptionWrap, BorderLayout.CENTER);
         innerPanel.add(buttonPanel, BorderLayout.SOUTH);
 
@@ -90,13 +101,13 @@ public class WordIntroPanel extends JPanel {
         if (scale < 0.7) scale = 0.7;
 
         title.setFont(ThemeManager.titleFont((int) (56 * scale)));
-        title.setBorder(BorderFactory.createEmptyBorder(0, 0, (int) (40 * scale), 0));
+        titlePanel.setBorder(BorderFactory.createEmptyBorder(0, 0, (int) (40 * scale), 0));
 
         description.setFont(ThemeManager.bodyFont((int) (28 * scale)));
 
-        startBtn.setFont(ThemeManager.titleFont((int) (38 * scale)));
+        startBtn.setFont(ThemeManager.titleFont((int) (36 * scale)));
         startBtn.setBorder(BorderFactory.createEmptyBorder(
-                (int) (26 * scale), (int) (70 * scale), (int) (26 * scale), (int) (70 * scale)));
+                (int) (20 * scale), (int) (60 * scale), (int) (20 * scale), (int) (60 * scale)));
 
         innerPanel.setBorder(BorderFactory.createEmptyBorder(
                 (int) (50 * scale), (int) (70 * scale), (int) (50 * scale), (int) (70 * scale)));
