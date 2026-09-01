@@ -267,15 +267,14 @@ public class MainFrame extends JFrame {
             btnLabel.setForeground(ThemeManager.TEXT_DARK);
             btn.add(btnLabel, BorderLayout.CENTER);
 
-            btn.addActionListener(e -> {
+            /*btn.addActionListener(e -> {
                 if (screenId != null){
                     showScreen(screenId);
                 }
                 closeSidebar();
-            });
+            });*/
 
-            // 관리자 재인증 주석입니다: 지우지 말 것!
-            /*
+
             btn.addActionListener(e -> {
                 if (screenId != null && screenId != "PROFILE_SELECT") {
                     showAdminAuthPanel(screenId);
@@ -284,7 +283,6 @@ public class MainFrame extends JFrame {
                 }
                 closeSidebar();
             });
-             */
 
             sidebar.add(btn);
             sidebar.add(Box.createVerticalStrut(8));
