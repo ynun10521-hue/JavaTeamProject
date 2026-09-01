@@ -65,6 +65,7 @@ public class FlagGamePanel extends JPanel {
 
     private final int MAX_ROUNDS = 10;
     private int remainingRoundTime;
+    // 지금 하이라이트된 지시문/정답칸 인덱스. 버튼을 누르면 항상 이 칸에 기록됨 (색깔로 필터링하지 않음)
     private int currentHighlightIndex = -1;
 
     private String[] roundFlag = new String[2];
@@ -135,7 +136,7 @@ public class FlagGamePanel extends JPanel {
         introTitlePanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 40, 0));
         introTitlePanel.add(introTitle);
         introTitlePanel.add(introTitleIcon);
-        
+
         introDescription = new JLabel(
                 "<html><center>"
                         + "청기·백기 지시에 따라<br>"
@@ -568,65 +569,24 @@ public class FlagGamePanel extends JPanel {
         return isCorrect;
     }
 
+    // 청기/백기 버튼은 항상 둘 다 눌림 (색깔로 필터링하지 않음).
+    // 지금 하이라이트된 칸(currentHighlightIndex)에 그대로 기록하고, 그 칸의 정답과 비교해서 채점함.
+    // -> 엉뚱한 색을 누르면 correctAnswers와 안 맞아서 자연스럽게 오답 처리됨 (색깔 헷갈리는 것도 게임의 함정)
     private void handleUserAction(String actionCommand, ArrowButton sourceBtn) {
-
         if (currentPhase != GamePhase.ANSWERING) return;
+        if (currentHighlightIndex < 0) return;
 
-        String pressedFlag = actionCommand.startsWith("청기") ? "청기" : "백기";
-
-        int targetIndex = -1;
-
-        // 현재 입력과 정확히 일치하는 지시를 먼저 찾음
-        for (int i = 0; i < 2; i++) {
-            if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag) && actionCommand.equals(correctAnswers[i])) {
-                targetIndex = i;
-                break;
-            }
-        }
-
-        // 정확히 일치하는 지시를 찾지 못했을 때
-        // 해당 깃발이 한 곳에만 있다면 그 위치 사용
-        if (targetIndex == -1) {
-
-            int matchCount = 0;
-            int lastMatch = -1;
-
-            for (int i = 0; i < 2; i++) {
-                if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag)) {
-                    matchCount++;
-                    lastMatch = i;
-                }
-            }
-
-            if (matchCount == 1) {
-                targetIndex = lastMatch;
-            }
-        }
-
-        // 그래도 찾지 못했다면 같은 깃발의 첫 번째 빈 입력칸 사용
-        if (targetIndex == -1) {
-            for (int i = 0; i < 2; i++) {
-                if (userInputs[i].equals("무입력") && roundFlag[i].equals(pressedFlag)) {
-                    targetIndex = i;
-                    break;
-                }
-            }
-        }
-
-        if (targetIndex == -1) return;
+        int targetIndex = currentHighlightIndex;
 
         userInputs[targetIndex] = actionCommand;
 
         // 선택한 화살표를 입력 슬롯에 표시
         if (inputSlots[targetIndex] != null) {
-
             JPanel slot = inputSlots[targetIndex];
-
             slot.removeAll();
             slot.setLayout(new GridBagLayout());
 
             double scale = Math.min(getWidth() / (double) BASE_W, getHeight() / (double) BASE_H);
-
             if (scale < 0.65) scale = 0.65;
             int size = (int) (CIRCLE_BTN_SIZE * scale);
 
