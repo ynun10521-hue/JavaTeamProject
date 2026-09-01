@@ -317,7 +317,7 @@ public class FlagGamePanel extends JPanel {
 
         JPanel pnlLeft = new JPanel(new FlowLayout(FlowLayout.CENTER, 22, 14));
         pnlLeft.setOpaque(false);
-        lblBlueFlag = createFlagLabel("/images/flaggame/blueflag.png", "청기");
+        lblBlueFlag = createFlagLabel("/images/images.flaggame/blueflag.png", "청기");
         JPanel pnlBlueBtns = new JPanel(new GridLayout(2, 1, 0, 20));
         pnlBlueBtns.setOpaque(false);
         btnBlueUp = new ArrowButton(true, new Color(30, 80, 220));
@@ -356,7 +356,7 @@ public class FlagGamePanel extends JPanel {
 
         pnlWhiteBtns.add(btnWhiteUp);
         pnlWhiteBtns.add(btnWhiteDown);
-        lblWhiteFlag = createFlagLabel("/images/flaggame/whiteflag.png", "백기");
+        lblWhiteFlag = createFlagLabel("/images/images.flaggame/whiteflag.png", "백기");
         pnlRight.add(pnlWhiteBtns);
         pnlRight.add(lblWhiteFlag);
 
@@ -502,13 +502,13 @@ public class FlagGamePanel extends JPanel {
                 }
 
                 if (actionCommand.equals("청기올려")) {
-                    updateFlagImage(lblBlueFlag, "/images/flaggame/blueflagup.png", "청기 (올림)");
+                    updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflagup.png", "청기 (올림)");
                 } else if (actionCommand.equals("청기내려")) {
-                    updateFlagImage(lblBlueFlag, "/images/flaggame/blueflag.png", "청기 (내림)");
+                    updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflag.png", "청기 (내림)");
                 } else if (actionCommand.equals("백기올려")) {
-                    updateFlagImage(lblWhiteFlag, "/images/flaggame/whiteflagup.png", "백기 (올림)");
+                    updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflagup.png", "백기 (올림)");
                 } else if (actionCommand.equals("백기내려")) {
-                    updateFlagImage(lblWhiteFlag, "/images/flaggame/whiteflag.png", "백기 (내림)");
+                    updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflag.png", "백기 (내림)");
                 }
             }
         }
