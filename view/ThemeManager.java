@@ -31,6 +31,7 @@ public class ThemeManager {
     public static final int ARC_LARGE = 40; // 화면 전체를 감싸는 큰 카드용
     public static final int ARC_MID = 22;   // 버튼/카드용
     public static final int ARC_SMALL = 14; // 작은 타일용
+    public static int CARD_BORDER_WIDTH = 5;
 
     // ===== 폰트 =====
     public static final String FONT_NAME = "맑은 고딕";
@@ -48,15 +49,13 @@ public class ThemeManager {
         return new Font(FONT_NAME, Font.PLAIN, size);
     }
 
-    // 🌟 버튼 계열 공용 마우스오버 색상 계산 (배경색을 살짝 어둡게)
+    // 버튼 계열 공용 마우스오버 색상 계산 (배경색을 살짝 어둡게)
     private static Color hoverColor(Color base) {
         if (base == null) return null;
         return base.darker();
     }
 
     // ===================== 공용 둥근 UI 부품 =====================
-
-    /** 배경 + 테두리를 진짜로 둥글게 채워 그리는 패널 */
     public static class RoundedPanel extends JPanel {
         private Color bg;
         private Color borderColor;
@@ -66,7 +65,7 @@ public class ThemeManager {
         public RoundedPanel(Color bg, Color borderColor, int borderWidth, int arc) {
             this.bg = bg;
             this.borderColor = borderColor;
-            this.borderWidth = borderWidth;
+            this.borderWidth = (borderColor == DARK_BG) ? CARD_BORDER_WIDTH : borderWidth;
             this.arc = arc;
             setOpaque(false);
         }
@@ -95,15 +94,35 @@ public class ThemeManager {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth(), h = getHeight();
-            g2.setColor(bg);
-            g2.fill(new RoundRectangle2D.Double(0, 0, w, h, arc, arc));
+            g2.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+
+            int w = getWidth();
+            int h = getHeight();
+
+            // 테두리가 있을 경우 외곽선 두께만큼 오프셋 및 수치 보정
             if (borderColor != null && borderWidth > 0) {
-                g2.setStroke(new BasicStroke(borderWidth));
+                double stroke = borderWidth;
+                double halfStroke = stroke / 2.0;
+
+                // 내부 배경 채우기 (테두리 내부 영역에 딱 맞게 채움)
+                g2.setColor(bg);
+                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, arc, arc));
+                g2.setStroke(new BasicStroke((float) stroke));
                 g2.setColor(borderColor);
-                g2.draw(new RoundRectangle2D.Double(borderWidth / 2.0, borderWidth / 2.0,
-                        w - borderWidth, h - borderWidth, arc, arc));
+                g2.draw(new RoundRectangle2D.Double(
+                        halfStroke,
+                        halfStroke,
+                        w - stroke,
+                        h - stroke,
+                        Math.max(0, arc - stroke),
+                        Math.max(0, arc - stroke)
+                ));
+            } else {
+                // 테두리가 없는 단순 배경일 때
+                g2.setColor(bg);
+                g2.fill(new RoundRectangle2D.Double(0, 0, w, h, arc, arc));
             }
+
             g2.dispose();
             super.paintComponent(g);
         }
@@ -148,7 +167,7 @@ public class ThemeManager {
             setContentAreaFilled(false);
             setBorderPainted(false);
             setBorder(BorderFactory.createEmptyBorder(14, 34, 14, 34));
-            setCursor(new Cursor(Cursor.HAND_CURSOR)); // 클릭 가능한 요소라는 걸 커서로도 알려줌
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
         }
 
         @Override
@@ -178,7 +197,6 @@ public class ThemeManager {
         layered.add(bg, Integer.valueOf(0));
         layered.add(field, Integer.valueOf(1));
 
-        // 크기가 변경될 때 내부 컴포넌트 크기도 동적으로 재설정
         layered.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
@@ -213,7 +231,6 @@ public class ThemeManager {
             g2.setColor(isEnabled() ? Color.WHITE : DARK_BG);
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), arc, arc);
             g2.dispose();
-            super.paintComponent(g);
         }
 
         @Override
@@ -227,8 +244,7 @@ public class ThemeManager {
         }
     }
 
-
-    // 동그란 버튼 - 클릭 시 색이 바뀌던 것
+    // 동그란 버튼
     public static class CircleButton extends JButton {
         private final Color unClickBackground;
         private final Color clickBackground;
@@ -341,7 +357,6 @@ public class ThemeManager {
             repaint();
         }
 
-        // [수정] 고정 크기 대신 최소 높이만 보장하고 가로는 부모에 맞게 유연하게 늘어나도록 변경
         @Override
         public Dimension getMinimumSize() {
             return new Dimension(200, 180);
@@ -349,9 +364,8 @@ public class ThemeManager {
 
         @Override
         public Dimension getPreferredSize() {
-            // 부모 패널의 가로 공간에 꽉 차도록 가로 크기를 유연하게 허용 (기본 높이만 220 유지)
             Dimension parentSize = getParent() != null ? getParent().getSize() : new Dimension(620, 220);
-            int parentWidth = parentSize.width > 0 ? parentSize.width - 40 : 620; // 여백 고려
+            int parentWidth = parentSize.width > 0 ? parentSize.width - 40 : 620;
             return new Dimension(parentWidth, 220);
         }
 
@@ -364,10 +378,8 @@ public class ThemeManager {
             int w = getWidth();
             int h = getHeight();
             int chartStartX = LABEL_COL_WIDTH;
-
-            // [중요] 창이 넓어지면 이 chartMaxWidth가 자동으로 커지면서 바가 길어집니다.
             int chartMaxWidth = w - LABEL_COL_WIDTH - NUMBER_COL_WIDTH - 20;
-            int axisX = chartStartX + Math.max(100, chartMaxWidth); // 너무 작아지는 것 방지
+            int axisX = chartStartX + Math.max(100, chartMaxWidth);
 
             int row1Y = (int) (h * 0.28);
             int row2Y = (int) (h * 0.72);
@@ -414,7 +426,7 @@ public class ThemeManager {
         }
     }
 
-    // 창 크기 변경 시 등록된 컴포넌트들의 폰트/크기를 비율에 맞춰 자동 조정
+    // 반응형 서포트
     public static class Responsive {
         private static final java.util.Map<Component, Font> fontBase = new java.util.IdentityHashMap<>();
         private static final java.util.Map<JComponent, Dimension> sizeBase = new java.util.IdentityHashMap<>();

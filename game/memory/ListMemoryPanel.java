@@ -2,7 +2,9 @@ package game.memory;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dialog;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.util.ArrayList;
@@ -10,12 +12,13 @@ import java.util.Collections;
 
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import javax.swing.ToolTipManager;
 
 import view.ThemeManager;
 import view.HelpIcon;
@@ -100,24 +103,61 @@ public class ListMemoryPanel extends JPanel {
         // 다음 화면으로 넘어가기 전 알림창
         shoppingBtn.addActionListener(e -> {
 
-            Object[] options = {"네", "아니요"};
-
-            int result = JOptionPane.showOptionDialog(
-                    this,
-                    "목록 확인을 마치고 장보기를 시작하실건가요?",
-                    "알림",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    options,
-                    null
+            JLabel message = new JLabel(
+                    "<html><center>"
+                    + "목록 확인을 마치고<br>"
+                    + "장보기를 시작하시겠습니까?"
+                    + "</center></html>"
             );
 
-            if (result == 0) {
+            message.setFont(ThemeManager.bodyFont(28));
+            message.setBorder(
+                    BorderFactory.createEmptyBorder(20, 30, 20, 30)
+            );
+
+            JButton yesBtn = new JButton("네");
+            JButton noBtn = new JButton("아니요");
+
+            yesBtn.setFont(ThemeManager.bodyFont(24));
+            noBtn.setFont(ThemeManager.bodyFont(24));
+
+            Dimension buttonSize = new Dimension(120, 50);
+
+            yesBtn.setPreferredSize(buttonSize);
+            noBtn.setPreferredSize(buttonSize);
+
+            JPanel buttonPanel = new JPanel(
+                    new FlowLayout(FlowLayout.CENTER, 30, 10)
+            );
+
+            buttonPanel.add(yesBtn);
+            buttonPanel.add(noBtn);
+
+            JPanel contentPanel = new JPanel(new BorderLayout());
+            contentPanel.add(message, BorderLayout.CENTER);
+            contentPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+            JDialog dialog = new JDialog(
+                    SwingUtilities.getWindowAncestor(this),
+                    "알림",
+                    Dialog.ModalityType.APPLICATION_MODAL
+            );
+
+            dialog.setContentPane(contentPanel);
+            dialog.pack();
+            dialog.setLocationRelativeTo(this);
+            dialog.setResizable(false);
+
+            yesBtn.addActionListener(event -> {
+                dialog.dispose();
                 timer.stop();
                 memoryPanel.setMemoryTime(elapsedSeconds);
                 memoryPanel.startShoppingScreen();
-            }
+            });
+            noBtn.addActionListener(event -> {
+                dialog.dispose();
+            });
+            dialog.setVisible(true);
         });
 
         // 장보러 가기 버튼 영역

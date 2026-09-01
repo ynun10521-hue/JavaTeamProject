@@ -1,15 +1,15 @@
 package game.flag;
 
-import javax.swing.*;
-import java.awt.*;
-import java.util.Random;
-
 import game.GameDifficultyPanel;
 import game.GameResultPanel;
 import game.SoundManager;
 import view.HelpIcon;
 import view.MainFrame;
 import view.ThemeManager;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Random;
 
 public class FlagGamePanel extends JPanel {
 
@@ -508,8 +508,8 @@ public class FlagGamePanel extends JPanel {
             SoundManager.playSound("wrong.wav");
         } else {
             lblFeedback.setForeground(new Color(230, 126, 34));
-            String wrongSide = !correct0 ? roundFlag[0] : roundFlag[1];
-            lblFeedback.setText(wrongSide + " 오답!");
+            int wrongIndex = !correct0 ? 1 : 2;
+            lblFeedback.setText(wrongIndex + "번 칸 오답!");
             SoundManager.playSound("wrong.wav");
         }
     }
@@ -569,9 +569,7 @@ public class FlagGamePanel extends JPanel {
         return isCorrect;
     }
 
-    // 청기/백기 버튼은 항상 둘 다 눌림 (색깔로 필터링하지 않음).
-    // 지금 하이라이트된 칸(currentHighlightIndex)에 그대로 기록하고, 그 칸의 정답과 비교해서 채점함.
-    // -> 엉뚱한 색을 누르면 correctAnswers와 안 맞아서 자연스럽게 오답 처리됨 (색깔 헷갈리는 것도 게임의 함정)
+
     private void handleUserAction(String actionCommand, ArrowButton sourceBtn) {
         if (currentPhase != GamePhase.ANSWERING) return;
         if (currentHighlightIndex < 0) return;
@@ -592,7 +590,6 @@ public class FlagGamePanel extends JPanel {
 
             ArrowButton clonedBtn = new ArrowButton(sourceBtn.isPointingUp(), sourceBtn.getArrowColor());
             clonedBtn.setPreferredSize(new Dimension(size, size));
-            clonedBtn.setEnabled(false);
             slot.add(clonedBtn);
             slot.revalidate();
             slot.repaint();
