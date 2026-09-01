@@ -2,6 +2,9 @@ package view;
 
 import java.awt.*;
 
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
@@ -24,9 +27,14 @@ public class GameSelectPanel extends JPanel {
 
         // 버튼에 들어갈 텍스트 배열 정의
         String[] buttonTitles = { "집중 타겟", "마트에서 장보기", "낱말 초성카드 맞추기", "그림카드 짝 맞추기", "청기 백기", "거스름돈 주기" };
-
+        String[] cognitiveAreas = { "집중력", "기억력", "언어능력", "시각인지", "집행기능", "계산능력" };
+        
         // 반복문을 통해 버튼 생성 및 공통 옵션 설정 후 패널에 추가
-        for (String title : buttonTitles) {
+        for (int i = 0; i < buttonTitles.length; i++) {
+        	
+        	String title = buttonTitles[i];
+            String cognitiveArea = cognitiveAreas[i];
+        	
             // 각진 흰 버튼 대신, 둥근 카드 위에 큰 글씨를 얹는 방식으로 교체
             ThemeManager.RoundedCardButton button = new ThemeManager.RoundedCardButton(ThemeManager.ARC_LARGE);
             button.setLayout(new BorderLayout());
@@ -35,11 +43,64 @@ public class GameSelectPanel extends JPanel {
             button.setBackground(Color.WHITE);
             button.setFocusPainted(false);
 
+            // 게임 제목 + 대표 이미지를 담을 영역
+            JPanel gameContentPanel = new JPanel();
+            gameContentPanel.setOpaque(false);
+            gameContentPanel.setLayout(new BoxLayout(gameContentPanel, BoxLayout.Y_AXIS));
+
+            // 게임 제목
             JLabel label = new JLabel(title, SwingConstants.CENTER);
             label.setFont(ThemeManager.titleFont(32));
             label.setForeground(ThemeManager.TEXT_DARK);
-            button.add(label, BorderLayout.CENTER);
+            label.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+            gameContentPanel.add(Box.createVerticalGlue());
+            gameContentPanel.add(label);
+            gameContentPanel.add(Box.createVerticalStrut(20));
+
+            // 대표 이미지
+            JLabel imageLabel = new JLabel();
+            imageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+            String imagePath = null;
+
+            if (title.equals("마트에서 장보기")) {
+                imagePath = "/images/images.memorygame/mini-cart.png";
+            } else if (title.equals("거스름돈 주기")) {
+                imagePath = "/images/images.changegame/cashIcon.png";
+            } else if (title.equals("낱말 초성카드 맞추기")) {
+                imagePath = "/images/images.wordgame/wordgame.png";
+            } else if (title.equals("그림카드 짝 맞추기")) {
+                imagePath = "/images/images.picturegame/cardgame.png";
+            } else if (title.equals("청기 백기")) {
+                imagePath = "/images/images.flaggame/flaggame.png";
+            } else if (title.equals("집중 타겟")) {
+                imagePath = "/images/images.focusgame/targetgame.png";
+            }
+
+            if (imagePath != null) {
+                ImageIcon originalIcon = new ImageIcon(getClass().getResource(imagePath));
+                Image resizedImage =originalIcon.getImage().getScaledInstance(150, 150, Image.SCALE_SMOOTH);
+                imageLabel.setIcon(new ImageIcon(resizedImage));
+                gameContentPanel.add(imageLabel);
+            }
+
+            gameContentPanel.add(Box.createVerticalGlue());
+            button.add(gameContentPanel, BorderLayout.CENTER);
+
+            //인지영역 패널 생성
+            JPanel cognitivePanel = new JPanel(new BorderLayout());
+            cognitivePanel.setOpaque(false);
+            // 게임 영역과 인지영역 사이 구분선
+            cognitivePanel.setBorder(javax.swing.BorderFactory.createMatteBorder(2, 0, 0, 0, ThemeManager.DARK_BG));
+            JLabel cognitiveLabel = new JLabel(cognitiveArea, SwingConstants.CENTER);
+            cognitiveLabel.setFont(ThemeManager.titleFont(24));
+            cognitiveLabel.setForeground(ThemeManager.MAIN_GREEN);
+            // 인지영역 내부 여백
+            cognitivePanel.add(cognitiveLabel, BorderLayout.CENTER);
+            cognitivePanel.setPreferredSize(new Dimension(0, 65));
+            button.add(cognitivePanel, BorderLayout.SOUTH);
+            
             // 기존에는 showScreen(고정ID)로 예전 인스턴스를 재사용해서
             // 사이드바로 나갔다가 다시 들어오면 마지막으로 보던 내부 화면(난이도 등)이
             // 그대로 남아있는 문제가 있었음.
@@ -86,6 +147,19 @@ public class GameSelectPanel extends JPanel {
                     break;
             }
 
+            // 버튼 바깥 테두리용 패널
+            ThemeManager.RoundedPanel buttonBorderPanel =
+                    new ThemeManager.RoundedPanel(
+                            Color.WHITE,
+                            ThemeManager.DARK_BG,
+                            2,
+                            ThemeManager.ARC_LARGE
+                    );
+
+            buttonBorderPanel.setLayout(new BorderLayout());
+            // 테두리가 보이도록 버튼을 안쪽으로 살짝 넣기
+            buttonBorderPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(2, 2, 2, 2));
+            buttonBorderPanel.add(button, BorderLayout.CENTER);
             card.add(button);
         }
 
