@@ -642,11 +642,11 @@ public class FlagGamePanel extends JPanel {
         if (actionCommand.equals("청기올려")) {
             updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflagup.png", "청기 (올림)");
         } else if (actionCommand.equals("청기내려")) {
-            updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflag.png", "청기 (내림)");
+            updateFlagImage(lblBlueFlag, "/images/images.flaggame/blueflagdown.png", "청기 (내림)");
         } else if (actionCommand.equals("백기올려")) {
             updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflagup.png", "백기 (올림)");
         } else if (actionCommand.equals("백기내려")) {
-            updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflag.png", "백기 (내림)");
+            updateFlagImage(lblWhiteFlag, "/images/images.flaggame/whiteflagdown.png", "백기 (내림)");
         }
     }
 
