@@ -9,6 +9,7 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -72,21 +73,21 @@ public class ChangeDifficultyPanel extends JPanel {
         // 난이도 정보
         DifficultyOption[] options = {
                 new DifficultyOption(
-                        "쉬움",
+                        "쉬  움",
                         "금액 범위: 1만원 내",
                         "사용 화폐: 2종류",
                         "계산 단위: 1,000원",
                         ThemeManager.DF_GREEN, "EASY"),
 
                 new DifficultyOption(
-                        "보통",
+                        "보  통",
                         "금액 범위: 5만원 내",
                         "사용 화폐: 5종류",
                         "계산 단위: 100원",
                         ThemeManager.DF_YELLOW, "NORMAL"),
 
                 new DifficultyOption(
-                        "어려움",
+                        "어 려 움",
                         "금액 범위: 10만원 내",
                         "사용 화폐: 8종류",
                         "계산 단위: 10원",
@@ -131,7 +132,7 @@ public class ChangeDifficultyPanel extends JPanel {
         );
 
         for (int i = 0; i < 3; i++) {
-            topTexts[i].setFont(ThemeManager.titleFont((int)(32 * scale)));
+            topTexts[i].setFont(ThemeManager.titleFont((int)(56 * scale)));
             bottomTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
             infoTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
             topTexts[i].setPreferredSize(new Dimension((int)(100 * scale), (int)(90 * scale)));
@@ -152,7 +153,7 @@ public class ChangeDifficultyPanel extends JPanel {
         // 난이도 이름
         JLabel topText = new JLabel(option.label(), SwingConstants.CENTER);
 
-        topText.setFont(ThemeManager.titleFont(32));
+        topText.setFont(ThemeManager.titleFont(56));
         topText.setForeground(ThemeManager.TEXT_DARK);
         topText.setPreferredSize(new Dimension(100, 90));
 
@@ -197,15 +198,16 @@ public class ChangeDifficultyPanel extends JPanel {
         JPanel textStack = new JPanel();
         textStack.setOpaque(false);
         textStack.setLayout(new BoxLayout(textStack, BoxLayout.Y_AXIS));
-        textStack.add(javax.swing.Box.createVerticalGlue());
+        textStack.add(Box.createVerticalGlue());
         textStack.add(bottomText);
-        textStack.add(javax.swing.Box.createVerticalStrut(10));
+        textStack.add(Box.createVerticalStrut(50));
         textStack.add(infoText);
-        textStack.add(javax.swing.Box.createVerticalStrut(10));
+        textStack.add(Box.createVerticalStrut(50));
         textStack.add(unitText);
 
         JPanel centerWrap = new JPanel(new GridBagLayout());
         centerWrap.setOpaque(false);
+        centerWrap.setBorder(BorderFactory.createEmptyBorder(0, 0, 100, 0));
         centerWrap.add(textStack);
 
         card.add(topWrap, BorderLayout.NORTH);
