@@ -21,9 +21,9 @@ public class FocusPanel {
 
     // 난이도 정의: 격자 크기, 제한시간, 목표 개수, 색상
     public enum Difficulty {
-        EASY("쉬움", 3, 30, 10, DIFF_EASY),
-        NORMAL("보통", 4, 30, 15, DIFF_NORMAL),
-        HARD("어려움", 5, 25, 20, DIFF_HARD);
+        EASY("쉬 움", 3, 30, 10, DIFF_EASY),
+        NORMAL("보 통", 4, 30, 15, DIFF_NORMAL),
+        HARD("어 려 움", 5, 25, 20, DIFF_HARD);
 
         final String label;
         final int gridSize;
