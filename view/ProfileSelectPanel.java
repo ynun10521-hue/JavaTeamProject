@@ -482,7 +482,31 @@ public class ProfileSelectPanel extends JPanel {
 
         searchWrap.add(backspaceBtn);
 
+        JPanel leftDummy =
+                new JPanel();
 
+        leftDummy.setOpaque(false);
+
+        leftDummy.setPreferredSize(
+                new Dimension(
+                        130,
+                        42
+                )
+        );
+
+        leftDummy.setMinimumSize(
+                new Dimension(
+                        130,
+                        42
+                )
+        );
+
+        leftDummy.setMaximumSize(
+                new Dimension(
+                        130,
+                        42
+                )
+        );
 
         JPanel rightDummy =
                 new JPanel();
@@ -512,7 +536,7 @@ public class ProfileSelectPanel extends JPanel {
 
 
         topBar.add(
-                leftWrap,
+                leftDummy,
                 BorderLayout.WEST
         );
 
