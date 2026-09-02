@@ -24,24 +24,34 @@ public class GameDifficultyPanel extends JPanel {
     }
 
     private static final String DEFAULT_TITLE = "난이도를 선택하세요!";
-    private static final String[] LABELS = {"쉬움", "보통", "어려움"};
+    private static final String[] LABELS = {"쉬  움", "보  통", "어 려 움"};
     private static final Color[] COLORS = {
             ThemeManager.DF_GREEN,
             ThemeManager.DF_YELLOW,
             ThemeManager.DF_RED
     };
 
+    // 화면 비율에 따른 반응형 조정을 위한 컴포넌트 배열
+    private final JLabel titleLabel;
+    private final JLabel[] topTexts = new JLabel[3];
+    private final JLabel[] mainTexts = new JLabel[3];
+    private final JLabel[] subTexts = new JLabel[3];
+    private final JPanel innerPanel;
+
     /**
      * @param contents [쉬움용 컨텐츠, 보통용 컨텐츠, 어려움용 컨텐츠] 총 3개 배열
      */
     public GameDifficultyPanel(DifficultyContent[] contents, java.util.function.Consumer<Integer> onSelectCallback) {
-        setLayout(new BorderLayout(0, 40));
+        setLayout(new BorderLayout());
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(50, 60, 60, 60));
 
-        JLabel title = new JLabel(DEFAULT_TITLE, SwingConstants.CENTER);
-        title.setFont(new Font(ThemeManager.FONT_NAME, Font.BOLD, 34));
-        title.setForeground(ThemeManager.TEXT_DARK);
+        innerPanel = new JPanel(new BorderLayout(0, 40));
+        innerPanel.setOpaque(false);
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(50, 60, 60, 60));
+
+        titleLabel = new JLabel(DEFAULT_TITLE, SwingConstants.CENTER);
+        titleLabel.setFont(ThemeManager.titleFont(34));
+        titleLabel.setForeground(ThemeManager.TEXT_DARK);
 
         JPanel cardRow = new JPanel(new GridLayout(1, 3, 24, 0));
         cardRow.setOpaque(false);
@@ -49,11 +59,20 @@ public class GameDifficultyPanel extends JPanel {
         for (int i = 0; i < 3; i++) {
             final int index = i;
             DifficultyContent content = contents[i];
-            cardRow.add(buildCard(LABELS[i], COLORS[i], content, e -> onSelectCallback.accept(index)));
+            cardRow.add(buildCard(LABELS[i], COLORS[i], content, e -> onSelectCallback.accept(index), i));
         }
 
-        add(title, BorderLayout.NORTH);
-        add(cardRow, BorderLayout.CENTER);
+        innerPanel.add(titleLabel, BorderLayout.NORTH);
+        innerPanel.add(cardRow, BorderLayout.CENTER);
+        add(innerPanel, BorderLayout.CENTER);
+
+        // 컴포넌트 크기 변경 감지 리스너 추가 (반응형 대응)
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                resizeComponents();
+            }
+        });
     }
 
     /**
@@ -114,16 +133,18 @@ public class GameDifficultyPanel extends JPanel {
         return new GameDifficultyPanel(contents, onSelectCallback);
     }
 
-    private JComponent buildCard(String label, Color color, DifficultyContent content, ActionListener clickListener) {
+    private JComponent buildCard(String label, Color color, DifficultyContent content, ActionListener clickListener, int index) {
         ThemeManager.RoundedPanel card = new ThemeManager.RoundedPanel(color, Color.BLACK, 2, ThemeManager.ARC_MID);
         card.setLayout(new BorderLayout());
         card.setPreferredSize(new Dimension(200, 250));
 
+        // 난이도 이름 (다른 분 코드의 56 사이즈와 타이틀 폰트 적용)
         JLabel topText = new JLabel(label, SwingConstants.CENTER);
-        topText.setFont(new Font(ThemeManager.FONT_NAME, Font.BOLD, 32));
+        topText.setFont(ThemeManager.titleFont(56));
         topText.setForeground(ThemeManager.TEXT_DARK);
         topText.setPreferredSize(new Dimension(100, 90));
 
+        // 구분선
         JPanel divider = new JPanel();
         divider.setOpaque(true);
         divider.setBackground(Color.BLACK);
@@ -134,27 +155,32 @@ public class GameDifficultyPanel extends JPanel {
         topWrap.add(topText, BorderLayout.CENTER);
         topWrap.add(divider, BorderLayout.SOUTH);
 
-        JLabel mainTextLabel = new JLabel("<html><center><span style='font-size:22px;'><b>"
-                + content.getMainText() + "</b></span></center></html>", SwingConstants.CENTER);
-        mainTextLabel.setFont(new Font(ThemeManager.FONT_NAME, Font.PLAIN, 20));
+        // 메인 텍스트 및 서브 텍스트 (다른 분 코드의 bodyFont 24 사이즈 적용)
+        JLabel mainTextLabel = new JLabel(content.getMainText(), SwingConstants.CENTER);
+        mainTextLabel.setFont(ThemeManager.bodyFont(24));
         mainTextLabel.setForeground(ThemeManager.TEXT_DARK);
-
-        JLabel subTextLabel = new JLabel("<html><center>" + content.getSubText() + "</center></html>", SwingConstants.CENTER);
-        subTextLabel.setFont(new Font(ThemeManager.FONT_NAME, Font.BOLD, 18));
-        subTextLabel.setForeground(ThemeManager.TEXT_DARK);
-
         mainTextLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel subTextLabel = new JLabel(content.getSubText(), SwingConstants.CENTER);
+        subTextLabel.setFont(ThemeManager.bodyFont(24));
+        subTextLabel.setForeground(ThemeManager.TEXT_DARK);
         subTextLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // 반응형 조정을 위해 레퍼런스 저장
+        topTexts[index] = topText;
+        mainTexts[index] = mainTextLabel;
+        subTexts[index] = subTextLabel;
 
         JPanel textStack = new JPanel();
         textStack.setOpaque(false);
         textStack.setLayout(new BoxLayout(textStack, BoxLayout.Y_AXIS));
         textStack.add(mainTextLabel);
-        textStack.add(Box.createVerticalStrut(10));
+        textStack.add(Box.createVerticalStrut(20)); // 간격 조정
         textStack.add(subTextLabel);
 
         JPanel centerWrap = new JPanel(new GridBagLayout());
         centerWrap.setOpaque(false);
+        centerWrap.setBorder(BorderFactory.createEmptyBorder(0, 0, 40, 0));
         centerWrap.add(textStack);
 
         card.add(topWrap, BorderLayout.NORTH);
@@ -165,6 +191,7 @@ public class GameDifficultyPanel extends JPanel {
         wrapperBtn.add(card, BorderLayout.CENTER);
         wrapperBtn.setBorder(BorderFactory.createEmptyBorder());
         wrapperBtn.setContentAreaFilled(false);
+        wrapperBtn.setFocusPainted(false);
         wrapperBtn.setOpaque(false);
         wrapperBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
@@ -177,5 +204,35 @@ public class GameDifficultyPanel extends JPanel {
         wrapperBtn.addActionListener(clickListener);
 
         return wrapperBtn;
+    }
+
+    /**
+     * 화면 비율에 따른 크기 조정 (다른 분 코드의 resizeComponents 구조 반영)
+     */
+    private void resizeComponents() {
+        // 패널 크기 기반 스케일 계산 (기준 크기 가령 800x600 혹은 현재 크기 대비 비율 연동)
+        double scale = Math.min((double) getWidth() / 800, (double) getHeight() / 600);
+        if (Double.isNaN(scale) || scale <= 0) scale = 1.0;
+
+        // 제목 폰트 크기 조절
+        titleLabel.setFont(ThemeManager.titleFont((int)(34 * scale)));
+
+        // 내부 여백 조절
+        innerPanel.setBorder(BorderFactory.createEmptyBorder(
+                (int)(50 * scale), (int)(60 * scale), (int)(60 * scale), (int)(60 * scale)
+        ));
+
+        // 난이도 카드 내부 글자 및 컴포넌트 크기 조절
+        for (int i = 0; i < 3; i++) {
+            if (topTexts[i] != null && mainTexts[i] != null && subTexts[i] != null) {
+                topTexts[i].setFont(ThemeManager.titleFont((int)(56 * scale)));
+                mainTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
+                subTexts[i].setFont(ThemeManager.bodyFont((int)(24 * scale)));
+                topTexts[i].setPreferredSize(new Dimension((int)(100 * scale), (int)(90 * scale)));
+            }
+        }
+
+        revalidate();
+        repaint();
     }
 }
