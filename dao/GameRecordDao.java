@@ -1,13 +1,13 @@
 package dao;
 
-import model.GameRecord;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import model.GameRecord;
+import view.SessionContext;
 
 public class GameRecordDao extends GenericFileDAO<GameRecord> {
 
@@ -61,7 +61,7 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 					int diffValue = rs.getInt("difficulty") - 1;
 					record.setDifficulty(parseDifficulty(diffValue));
 
-					// 💡 6. is_valid 매핑 추가 (DB 컬럼 'is_valid'가 1이면 true, 0이면 false)
+					// 6. is_valid 매핑 추가 (DB 컬럼 'is_valid'가 1이면 true, 0이면 false)
 					int isValidVal = rs.getInt("is_valid");
 					record.setValid(isValidVal == 1);
 
@@ -115,17 +115,20 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 	public List<String[]> getTopRankings(int gameId, int difficulty, int limit) {
 		List<String[]> rankings = new ArrayList<>();
 		String sql = "SELECT u.name, u.nickname, MAX(r.final_score) as highest_score, MIN(r.play_time_sec) as best_time "
-				+ "FROM play_record r " + "JOIN user_senior u ON r.senior_id = u.senior_id "
-				+ "WHERE r.game_id = ? AND r.difficulty = ? AND r.is_valid = 1 "
-				+ "GROUP BY u.senior_id, u.name, u.nickname " + "ORDER BY highest_score DESC, best_time ASC "
-				+ "LIMIT ?";
+		           + "FROM play_record r " 
+		           + "JOIN user_senior u ON r.senior_id = u.senior_id "
+		           + "WHERE r.game_id = ? AND r.difficulty = ? AND r.is_valid = 1 AND u.admin_id = ? " // 🌟 admin_id 조건 추가
+		           + "GROUP BY u.senior_id, u.name, u.nickname " 
+		           + "ORDER BY highest_score DESC, best_time ASC "
+		           + "LIMIT ?";
 
 		try (java.sql.Connection conn = dao.DBUtil.getConnection();
 				java.sql.PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
 			pstmt.setInt(1, gameId);
 			pstmt.setInt(2, difficulty);
-			pstmt.setInt(3, limit);
+			pstmt.setInt(3, SessionContext.getInstance().getAdminId()); 
+			pstmt.setInt(4, limit);
 
 			try (java.sql.ResultSet rs = pstmt.executeQuery()) {
 				int rank = 1;
@@ -204,7 +207,7 @@ public class GameRecordDao extends GenericFileDAO<GameRecord> {
 		}
 	}
 
-	// 🌟 DB에서 특정 게임 기록 삭제
+	// DB에서 특정 게임 기록 삭제
 	public void delete(int recordId) {
 		String sql = "DELETE FROM play_record WHERE record_id = ?";
 

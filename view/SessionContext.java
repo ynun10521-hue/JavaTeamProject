@@ -77,4 +77,14 @@ public class SessionContext {
     public void setCurrentSeniorName(String currentSeniorName) { 
         this.currentSeniorName = currentSeniorName; 
     }
+    
+    private int adminId;
+
+    public int getAdminId() {
+        return adminId;
+    }
+
+    public void setAdminId(int adminId) {
+        this.adminId = adminId;
+    }
 }

@@ -1,14 +1,14 @@
 package service;
 
-import dao.AdminDao;
-import model.Admin;
-import dao.DBUtil;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Optional;
+
+import dao.AdminDao;
+import dao.DBUtil;
+import model.Admin;
 
 /**
  * 관리자 로그인 검증 서비스. DB의 user_admin 테이블(admin_id, facility_name, login_id,
@@ -66,7 +66,10 @@ public class AuthService {
 				}
 
 				// 정확한 DB상의 admin_id를 반환
-				return rs.getInt("admin_id");
+				int loggedInAdminId = rs.getInt("admin_id");
+                view.SessionContext.getInstance().setAdminId(loggedInAdminId); // 🌟 관리자 시설 번호 저장
+                return loggedInAdminId;
+				
 			}
 		} catch (SQLException e) {
 			throw new LoginException("DB 연결에 실패했습니다: " + e.getMessage());
@@ -196,6 +199,7 @@ public class AuthService {
 					resultMap.put("senior_id", rs.getInt("senior_id"));
 					resultMap.put("senior_name", rs.getString("senior_name"));
 					resultMap.put("admin_id", rs.getInt("admin_id"));
+					view.SessionContext.getInstance().setAdminId(rs.getInt("admin_id"));
 					return resultMap; // 로그인 성공 시 정보 반환
 				}
 			}
